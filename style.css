@@ -199,6 +199,9 @@ small { font-size: .78em; color: var(--muted); }
 .map-tip .st.one, .map-tip .st.far { color: var(--no); }
 .map-tip .hint { margin-top: 4px; font-size: 11px; color: var(--muted); }
 .map-note { margin: 10px 0 0; font-size: 12.5px; color: var(--muted); }
+.map-bar[hidden] { display: none; }
+.map-svg .quad-link { cursor: pointer; outline: none; }
+.map-svg .quad-link:hover .quad, .map-svg .quad-link:focus-visible .quad { fill: var(--ink); text-decoration: underline; }
 
 .foot { text-align: center; color: var(--muted); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; padding: 48px 24px 40px; }
 

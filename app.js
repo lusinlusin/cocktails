@@ -298,10 +298,11 @@
     x: { lo: ["Bitter", "苦"], hi: ["Sweet", "甜"], at: f => f.sweet - f.bitter },
     y: { lo: ["Easy-drinking", "好入口"], hi: ["Strong", "烈"], at: f => f.strong - f.refreshing }
   };
-  const QUADS = [ // [left/right, top/bottom, name, Chinese]
-    [-1, 1, "Bitter & strong", "苦而烈"], [1, 1, "Sweet & strong", "甜而烈"],
-    [-1, -1, "Bitter & easy", "苦而好入口"], [1, -1, "Sweet & easy", "甜而好入口"]
+  const QUADS = [ // [key, left/right, top/bottom, name, Chinese]
+    ["lt", -1, 1, "Bitter & strong", "苦而烈"], ["rt", 1, 1, "Sweet & strong", "甜而烈"],
+    ["lb", -1, -1, "Bitter & easy", "苦而好入口"], ["rb", 1, -1, "Sweet & easy", "甜而好入口"]
   ];
+  let mapZoom = null;       // a QUADS key while that quadrant fills the map
   let returnToMap = false; // a drink opened from the map closes back to the map
   // On touch screens the first tap on a dot names it, the second opens it.
   let lastPointer = "mouse", armedDot = null, showMapTip = () => {};
@@ -309,16 +310,15 @@
   const unit = (s, k) => { let h = 2166136261 ^ k; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return (h >>> 0) / 4294967296; }; // stable 0–1 per drink
 
   function renderPick() {
-    const barOn = state.have.size > 0, filtered = recipes.some(r => !matches(r));
     $("#detail").className = "detail wide";
     $("#detail").innerHTML = `
       <button class="close" id="closeDetail" aria-label="Close">✕</button>
       <p class="eyebrow">Help me pick · 帮我选</p>
       <h2 class="d-title">Taste map</h2>
       <p class="d-zh">Roughly where each drink sits: bitter to sweet across, easy-drinking to strong up and down. Pick one to open its recipe.</p>
-      ${barOn ? `<div class="map-bar"><span class="map-legend"><span class="k ok">Ready to make</span><span class="k one">One away</span><span class="k far">Further</span></span></div>` : ""}
+      <div class="map-bar" id="mapBar"></div>
       <div class="map" id="map"></div>
-      ${filtered ? `<p class="map-note">Faded dots don't match your current filters.</p>` : ""}`;
+      <p class="map-note" id="mapNote"></p>`;
     $("#overlay").hidden = false;
     document.body.classList.add("noscroll");
     drawMap();
@@ -330,69 +330,111 @@
     measureCtx.font = font;
     return measureCtx.measureText(s).width;
   };
+  // Push apart dots that sit too close to read or tap, keeping them inside the box.
+  function relax(list, [x0, y0, x1, y1], gap = 18) {
+    for (let k = 0; k < 80; k++) {
+      let moved = false;
+      for (let a = 0; a < list.length; a++) for (let b = a + 1; b < list.length; b++) {
+        const A = list[a], B = list[b];
+        let dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy);
+        if (d >= gap) continue;
+        if (d < 0.01) { const t = unit(B.r.id, 3) * 2 * Math.PI; dx = Math.cos(t); dy = Math.sin(t); d = 1; }
+        const push = (gap - d) / 2;
+        A.x -= dx / d * push; A.y -= dy / d * push; B.x += dx / d * push; B.y += dy / d * push;
+        moved = true;
+      }
+      list.forEach(p => { p.x = Math.min(x1, Math.max(x0, p.x)); p.y = Math.min(y1, Math.max(y0, p.y)); });
+      if (!moved) break;
+    }
+  }
+
   function drawMap() {
     const box = $("#map");
     if (!box) return;
     const W = Math.round(box.clientWidth), small = W < 520;
-    const H = Math.round(small ? W * 1.1 : Math.min(500, Math.max(340, W * 0.6)));
+    const zq = mapZoom && QUADS.find(q => q[0] === mapZoom);
+    const Ho = Math.round(small ? W * 1.1 : Math.min(500, Math.max(340, W * 0.6))); // the whole map
+    const H = zq && small ? Math.round(W * 1.45) : Ho;                              // a zoomed quadrant gets more height on a phone
     const FS = small ? 11 : 12, QS = small ? 14 : 16;
     const sans = getComputedStyle(document.body).fontFamily;
     const serif = getComputedStyle(document.documentElement).getPropertyValue("--serif");
     const P = { l: 10, r: 10, t: 26, b: 26 }; // room for the pole names above and below
-    const cx = (P.l + W - P.r) / 2, cy = (P.t + H - P.b) / 2;
-    const iw = (W - P.l - P.r) / 2 - 16, ih = (H - P.t - P.b) / 2 - 16;
+    const cx = (P.l + W - P.r) / 2, cy = (P.t + Ho - P.b) / 2;
+    const iw = (W - P.l - P.r) / 2 - 16, ih = (Ho - P.t - P.b) / 2 - 16;
     const barOn = state.have.size > 0;
     const status = p => !barOn ? "" : !p.miss.length ? "ok" : p.miss.length === 1 ? "one" : "far";
 
-    const pts = recipes.map((r, i) => ({
-      i, r, miss: missing(r), on: matches(r),
+    // The whole map is always laid out first, so a zoomed quadrant keeps the same arrangement, only bigger.
+    const pts = recipes.map(r => ({
+      r, miss: missing(r), on: matches(r),
       vx: AXES.x.at(r.flavor) + (unit(r.id, 1) - 0.5) * 0.7,
       vy: AXES.y.at(r.flavor) + (unit(r.id, 2) - 0.5) * 0.7
     }));
     // Both halves of an axis share one scale, set by the drink farthest from the middle.
     const xm = Math.max(...pts.map(p => Math.abs(p.vx))) + 0.8, ym = Math.max(...pts.map(p => Math.abs(p.vy))) + 0.8;
     pts.forEach(p => { p.x = cx + p.vx / xm * iw; p.y = cy - p.vy / ym * ih; });
-    // Push apart dots that land too close to read or tap.
-    const GAP = 18;
-    for (let k = 0; k < 80; k++) {
-      let moved = false;
-      for (let a = 0; a < pts.length; a++) for (let b = a + 1; b < pts.length; b++) {
-        const A = pts[a], B = pts[b];
-        let dx = B.x - A.x, dy = B.y - A.y, d = Math.hypot(dx, dy);
-        if (d >= GAP) continue;
-        if (d < 0.01) { const t = unit(B.r.id, 3) * 2 * Math.PI; dx = Math.cos(t); dy = Math.sin(t); d = 1; }
-        const push = (GAP - d) / 2;
-        A.x -= dx / d * push; A.y -= dy / d * push; B.x += dx / d * push; B.y += dy / d * push;
-        moved = true;
-      }
-      pts.forEach(p => { p.x = Math.min(W - P.r - 8, Math.max(P.l + 8, p.x)); p.y = Math.min(H - P.b - 8, Math.max(P.t + 8, p.y)); });
-      if (!moved) break;
+    relax(pts, [P.l + 8, P.t + 8, W - P.r - 8, Ho - P.b - 8]);
+    pts.forEach(p => {
+      p.q = (p.x < cx ? "l" : "r") + (p.y < cy ? "t" : "b");
+      p.reach = Math.hypot((p.x - cx) / iw, (p.y - cy) / ih); // how far from "balanced"
+    });
+    const count = q => pts.filter(p => p.q === q).length;
+
+    let shown = pts;
+    if (zq) {
+      // Zoom from the centre corner out to just past this quadrant's farthest drinks.
+      const [, sx, sy] = zq;
+      shown = pts.filter(p => p.q === mapZoom);
+      const xs = shown.map(p => p.x), ys = shown.map(p => p.y), m = 24;
+      const minW = 0.4 * (W - P.r - cx), minH = 0.4 * (Ho - P.b - cy);
+      const x0 = sx < 0 ? Math.max(P.l, Math.min(cx - minW, Math.min(...xs) - m)) : cx;
+      const x1 = sx < 0 ? cx : Math.min(W - P.r, Math.max(cx + minW, Math.max(...xs) + m));
+      const y0 = sy > 0 ? Math.max(P.t, Math.min(cy - minH, Math.min(...ys) - m)) : cy;
+      const y1 = sy > 0 ? cy : Math.min(Ho - P.b, Math.max(cy + minH, Math.max(...ys) + m));
+      shown.forEach(p => { p.x = P.l + (p.x - x0) / (x1 - x0) * (W - P.l - P.r); p.y = P.t + (p.y - y0) / (y1 - y0) * (H - P.t - P.b); });
+      relax(shown, [P.l + 12, P.t + 12, W - P.r - 12, H - P.b - 12]);
     }
 
-    // Pole names at the four ends of the cross, quadrant names in the corners.
-    const taken = pts.map(p => [p.x - 6, p.y - 6, p.x + 6, p.y + 6]);
+    // Everything that a name must not cover: dots, pole names, quadrant names.
+    const taken = shown.map(p => ({ b: [p.x - 6, p.y - 6, p.x + 6, p.y + 6], own: p }));
     const textBox = (x, y, anchor, w, h) => { const x0 = anchor === "start" ? x : anchor === "end" ? x - w : x - w / 2; return [x0, y - h, x0 + w, y + 2]; };
-    const poleText = ([en, zh], x, y, anchor) => {
-      taken.push(textBox(x, y, anchor, textWidth(`${en} ${zh}`, `600 ${FS}px ${sans}`), FS));
+    const pole = ([en, zh], x, y, anchor) => {
+      taken.push({ b: textBox(x, y, anchor, textWidth(`${en} ${zh}`, `600 ${FS}px ${sans}`), FS) });
       return `<text class="pole" font-size="${FS}" x="${n1(x)}" y="${n1(y)}" text-anchor="${anchor}">${en} <tspan class="zh">${zh}</tspan></text>`;
     };
-    const poles = poleText(AXES.x.lo, P.l, cy - 8, "start") + poleText(AXES.x.hi, W - P.r, cy - 8, "end")
-      + poleText(AXES.y.hi, cx, P.t - 10, "middle") + poleText(AXES.y.lo, cx, H - 8, "middle");
-    const quads = QUADS.map(([sx, sy, en, zh]) => {
+    const quadName = ([key, sx, sy, en, zh], link) => {
       const x = sx < 0 ? P.l + 2 : W - P.r - 2, y = sy > 0 ? P.t + QS : H - P.b - 4, anchor = sx < 0 ? "start" : "end";
-      taken.push(textBox(x, y, anchor, textWidth(en, `italic 500 ${QS}px ${serif}`) + textWidth(" " + zh, `${FS}px ${sans}`), QS));
-      return `<text class="quad" font-size="${QS}" x="${n1(x)}" y="${n1(y)}" text-anchor="${anchor}">${en}<tspan class="zh" font-size="${FS}"> ${zh}</tspan></text>`;
-    }).join("");
-    const cross = `<line class="axis" x1="${P.l}" x2="${W - P.r}" y1="${n1(cy)}" y2="${n1(cy)}"/><line class="axis" x1="${n1(cx)}" x2="${n1(cx)}" y1="${P.t}" y2="${H - P.b}"/>`;
+      const b = textBox(x, y, anchor, textWidth(en, `italic 500 ${QS}px ${serif}`) + textWidth(" " + zh, `${FS}px ${sans}`), QS);
+      taken.push({ b });
+      const text = `<text class="quad" font-size="${QS}" x="${n1(x)}" y="${n1(y)}" text-anchor="${anchor}">${en}<tspan class="zh" font-size="${FS}"> ${zh}</tspan></text>`;
+      if (!link) return text;
+      const hit = `<rect class="hitarea" x="${n1(b[0] - 8)}" y="${n1(b[1] - 8)}" width="${n1(b[2] - b[0] + 16)}" height="${n1(b[3] - b[1] + 16)}"/>`;
+      return `<a class="quad-link" href="#pick" data-zoom="${key}" aria-label="Zoom into ${en}">${hit}${text}</a>`;
+    };
+    let furniture;
+    if (!zq) {
+      furniture = QUADS.map(q => quadName(q, count(q[0]) > 0)).join("")
+        + `<line class="axis" x1="${P.l}" x2="${W - P.r}" y1="${n1(cy)}" y2="${n1(cy)}"/><line class="axis" x1="${n1(cx)}" x2="${n1(cx)}" y1="${P.t}" y2="${H - P.b}"/>`
+        + pole(AXES.x.lo, P.l, cy - 8, "start") + pole(AXES.x.hi, W - P.r, cy - 8, "end")
+        + pole(AXES.y.hi, cx, P.t - 10, "middle") + pole(AXES.y.lo, cx, H - 8, "middle");
+    } else {
+      // Zoomed: the two half-axes this quadrant touches run along its inner edges.
+      const [, sx, sy] = zq;
+      const xV = sx > 0 ? P.l : W - P.r, yH = sy > 0 ? H - P.b : P.t;
+      furniture = `<line class="axis" x1="${xV}" x2="${xV}" y1="${P.t}" y2="${H - P.b}"/><line class="axis" x1="${P.l}" x2="${W - P.r}" y1="${yH}" y2="${yH}"/>`
+        + pole(sy > 0 ? AXES.y.hi : AXES.y.lo, xV, sy > 0 ? P.t - 10 : H - 8, sx > 0 ? "start" : "end")
+        + pole(sx > 0 ? AXES.x.hi : AXES.x.lo, sx > 0 ? W - P.r : P.l, sy > 0 ? yH + 16 : yH - 8, sx > 0 ? "end" : "start")
+        + quadName(zq, false);
+    }
 
     // Name labels: right, left, above, below or a diagonal of the dot, the first that touches nothing.
-    // Crowded dots choose first; a name with no clean spot is left off, and hover or tap still shows it.
+    // When not every name fits, the ones that matter most go first: drinks you can make (with a bar set),
+    // then the most distinctive, farthest from the middle. The rest stay dots until you zoom in.
     const overlap = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
     const inside = b => b[0] >= 0 && b[2] <= W && b[1] >= 0 && b[3] <= H;
-    pts.forEach(p => { p.crowd = pts.filter(q => q !== p && Math.hypot(q.x - p.x, q.y - p.y) < 60).length; });
-    [...pts].sort((a, b) => b.crowd - a.crowd || a.x - b.x).forEach(p => {
-      if (!p.on) return;
-      const w = textWidth(p.r.name, `${FS}px ${sans}`), h = FS, base = FS * 0.35;
+    const rank = p => ({ ok: 0, one: 1, far: 2 })[status(p)] || 0;
+    shown.filter(p => p.on).sort((a, b) => rank(a) - rank(b) || b.reach - a.reach).forEach(p => {
+      const w = textWidth(p.r.name, `${FS}px ${sans}`), h = FS * 1.2, base = FS * 0.35;
       const spots = [
         [p.x + 9, p.y + base, "start", [p.x + 8, p.y - h / 2, p.x + 10 + w, p.y + h / 2]],
         [p.x - 9, p.y + base, "end", [p.x - 10 - w, p.y - h / 2, p.x - 8, p.y + h / 2]],
@@ -404,25 +446,37 @@
         [p.x - 4, p.y + 9 + h * 0.8, "end", [p.x - 4 - w, p.y + 7, p.x - 4, p.y + 9 + h]]
       ];
       const roomy = b => [b[0] - 4, b[1], b[2] + 4, b[3]]; // keep a little air between neighbouring names
-      const cost = s => (inside(s[3]) ? 0 : 1e6) + taken.reduce((c, b, j) => j === p.i ? c : c + overlap(roomy(s[3]), b), 0);
+      const cost = s => (inside(s[3]) ? 0 : 1e6) + taken.reduce((c, t) => t.own === p ? c : c + overlap(roomy(s[3]), t.b), 0);
       const spot = spots.find(s => cost(s) === 0);
-      if (spot) { p.label = spot; taken.push(spot[3]); }
+      if (spot) { p.label = spot; taken.push({ b: spot[3] }); }
     });
 
     const scores = f => `sweet ${f.sweet}, bitter ${f.bitter}, strong ${f.strong}, refreshing ${f.refreshing}`;
-    const dots = [...pts].sort((a, b) => a.on - b.on).map(p => `
+    const dots = [...shown].sort((a, b) => a.on - b.on).map(p => `
       <a class="pt ${status(p)}${p.on ? "" : " off"}" href="#/${p.r.id}" data-map="${p.r.id}" aria-label="${esc(`${p.r.name}: ${scores(p.r.flavor)}`)}">
         <circle class="hitarea" cx="${n1(p.x)}" cy="${n1(p.y)}" r="14"/>
         <circle class="halo" cx="${n1(p.x)}" cy="${n1(p.y)}" r="9"/>
         <circle class="dot" cx="${n1(p.x)}" cy="${n1(p.y)}" r="5"/>
         ${p.label ? `<text class="pt-label" font-size="${FS}" x="${n1(p.label[0])}" y="${n1(p.label[1])}" text-anchor="${p.label[2]}">${esc(p.r.name)}</text>` : ""}
       </a>`).join("");
-    box.innerHTML = `<svg class="map-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="Taste map: bitter to sweet across, easy-drinking to strong up">${quads}${cross}${poles}${dots}</svg><div class="map-tip" hidden></div>`;
+    const label = zq ? `Taste map, ${zq[3]} quadrant` : "Taste map: bitter to sweet across, easy-drinking to strong up";
+    box.innerHTML = `<svg class="map-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="${label}">${furniture}${dots}</svg><div class="map-tip" hidden></div>`;
+
+    // Above the map: the way back out of a quadrant, and the My Bar key. Below: what to do next.
+    const bar = (zq ? `<button class="link" id="mapAll">← All 全部</button>` : "")
+      + (barOn ? `<span class="map-legend"><span class="k ok">Ready to make</span><span class="k one">One away</span><span class="k far">Further</span></span>` : "");
+    $("#mapBar").innerHTML = bar;
+    $("#mapBar").hidden = !bar;
+    const unnamed = shown.filter(p => p.on && !p.label).length;
+    $("#mapNote").textContent = [
+      zq ? `${shown.length} ${shown.length === 1 ? "drink" : "drinks"} here.` : unnamed ? `${unnamed} more ${unnamed === 1 ? "name" : "names"} show when you zoom in: pick a corner's name.` : "Pick a corner's name to zoom in.",
+      recipes.some(r => !matches(r)) ? "Faded dots don't match your current filters." : ""
+    ].filter(Boolean).join(" ");
 
     // Hover or keyboard focus names the drink and, with a bar set, says whether you can make it.
     const tip = box.querySelector(".map-tip");
     const show = (a, touch) => {
-      const p = pts.find(q => q.r.id === a.dataset.map);
+      const p = shown.find(q => q.r.id === a.dataset.map);
       const line = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; e.textContent = text; tip.append(e); };
       tip.replaceChildren();
       line("b", "", p.r.name); line("span", "zh", p.r.zh);
@@ -447,6 +501,7 @@
 
   function closeDetail() {
     if (returnToMap) { returnToMap = false; history.back(); return; }
+    mapZoom = null;
     $("#overlay").hidden = true;
     document.body.classList.remove("noscroll");
     if (location.hash) history.pushState(null, "", location.pathname + location.search);
@@ -458,7 +513,7 @@
     if (location.hash === "#pick") { returnToMap = false; return renderPick(); }
     const id = currentId();
     if (id) { state.servings = 1; renderDetail(id); }
-    else { returnToMap = false; $("#overlay").hidden = true; document.body.classList.remove("noscroll"); }
+    else { returnToMap = false; mapZoom = null; $("#overlay").hidden = true; document.body.classList.remove("noscroll"); }
   }
 
   /* ---------- my bar: save / share ---------- */
@@ -504,6 +559,8 @@
       if (lastPointer === "touch" && e.detail !== 0 && armedDot !== d.map) { armedDot = d.map; showMapTip(t); return; }
       returnToMap = true; location.hash = "/" + d.map;
     }
+    else if (d.zoom) { e.preventDefault(); mapZoom = d.zoom; drawMap(); }
+    else if (t.id === "mapAll") { mapZoom = null; drawMap(); }
     else if (t.id === "pickBtn") location.hash = "pick";
     else if (t.id === "closeDetail" || t.id === "backToMap") closeDetail();
     else if (t.id === "clearBar") { state.have.clear(); barChanged(); }
@@ -522,7 +579,10 @@
   let resizeTimer;
   window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (location.hash === "#pick") drawMap(); }, 120); });
   document.fonts?.ready.then(() => { if (location.hash === "#pick") drawMap(); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#overlay").hidden) closeDetail(); });
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape" || $("#overlay").hidden) return;
+    if (location.hash === "#pick" && mapZoom) { mapZoom = null; drawMap(); } else closeDetail();
+  });
   window.addEventListener("hashchange", route);
   window.addEventListener("popstate", route);
 
