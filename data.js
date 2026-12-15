@@ -22,10 +22,9 @@
  *           (bubbles are a tag, "Fizzy", not a taste)
  *   filled: steps or glass not in the original recipe were suggested
  *
- * TAGS — Chinese name for each style tag, shown next to the English one.
- *   taste: how it tastes or smells; these also show on the menu cards.
- *   other: how it's served, made or used; Style filter and recipe page only.
- *   A new tag with no entry here still works; it shows in English only and stays off the cards.
+ * TAG GROUPS — each group is one filter row; `tags` gives each tag's Chinese name.
+ *   onCards: the group's tags also show on the menu cards (taste and aroma only).
+ *   A recipe tag missing from every group still works: it joins the first row, in English only.
  */
 window.BAR = {
   ingredients: [
@@ -85,16 +84,17 @@ window.BAR = {
     { id: "lemon_wheel", en: "Lemon wheel", zh: "柠檬片", cat: "garnish" }
   ],
 
-  tags: {
-    taste: {
+  tagGroups: [
+    { label: "Style", onCards: true, tags: {   // how it tastes or smells
       "Fruity": "果味", "Citrusy": "柑橘", "Tropical": "热带", "Herbal": "草本", "Floral": "花香",
-      "Spiced": "香料", "Bittersweet": "苦甜", "Spirit-forward": "烈酒主导", "Fizzy": "气泡"
-    },
-    other: {
-      "Up": "不加冰", "Rocks": "加冰", "Highball": "高球", "Sour": "酸酒", "Muddled": "捣压",
-      "Egg white": "蛋白", "Equal parts": "等比", "Easy": "易做", "Batchable": "可批量"
-    }
-  },
+      "Spiced": "香料", "Bittersweet": "苦甜", "Spirit-forward": "烈酒主导", "Fizzy": "气泡" } },
+    { label: "Serve", tags: {                  // how it comes to the table
+      "Up": "不加冰", "Rocks": "加冰", "Highball": "高球" } },
+    { label: "Occasion", tags: {               // when it suits
+      "Easy": "易做", "Batchable": "可批量" } },
+    { label: "Make", tags: {                   // how it's built
+      "Sour": "酸酒", "Equal parts": "等比", "Muddled": "捣压", "Egg white": "蛋白" } }
+  ],
 
   recipes: [
     {

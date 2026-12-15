@@ -58,8 +58,10 @@ small { font-size: .78em; color: var(--muted); }
 #search { width: 100%; padding: 11px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); font: inherit; margin-bottom: 12px; outline: none; }
 #search:focus { border-color: var(--ink); }
 .filter-toggle { display: none; }
-.filter-row { display: flex; gap: 12px; align-items: baseline; margin-top: 8px; }
-.filter-label { flex: 0 0 44px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+/* labels sit in their own column, as wide as the longest one */
+.filter-body { display: grid; grid-template-columns: max-content 1fr; gap: 8px 14px; align-items: baseline; margin-top: 8px; }
+.filter-row, #tagRows { display: contents; }
+.filter-label { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 
 /* sections */
 .sec { font: 600 26px/1 var(--serif); margin: 34px 0 14px; display: flex; align-items: baseline; gap: 10px; }
@@ -171,9 +173,9 @@ small { font-size: .78em; color: var(--muted); }
   .filters { margin-bottom: 18px; }
   .filter-box { border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
   .filter-body { display: none; padding: 0 16px 16px; }
-  .filters.open .filter-body { display: block; }
-  .filter-row { flex-direction: column; gap: 6px; margin-top: 14px; }
-  .filter-row:first-child { margin-top: 0; }
+  .filters.open .filter-body { display: block; margin-top: 0; }
+  .filter-row { display: flex; flex-direction: column; gap: 6px; margin-top: 14px; }
+  .filter-body > .filter-row:first-child { margin-top: 0; }
   .card-tags:empty { display: none; }
   .filter-label { flex: none; }
   .overlay { padding: 0; }

@@ -1,7 +1,7 @@
 (() => {
-  const { ingredients, recipes, tags: TAGS = {} } = window.BAR;
-  const TAG_ZH = { ...TAGS.taste, ...TAGS.other };
-  const isTasteTag = t => !!(TAGS.taste && t in TAGS.taste); // only these show on the menu cards
+  const { ingredients, recipes, tagGroups: TAG_GROUPS = [] } = window.BAR;
+  const TAG_ZH = Object.assign({}, ...TAG_GROUPS.map(g => g.tags));
+  const CARD_TAGS = new Set(TAG_GROUPS.filter(g => g.onCards).flatMap(g => Object.keys(g.tags)));
   const ING = Object.fromEntries(ingredients.map(i => [i.id, i]));
   const NUM = Object.fromEntries(recipes.map((r, i) => [r.id, String(i + 1).padStart(2, "0")]));
   const CATS = [
@@ -19,7 +19,7 @@
   const known = ids => ids.filter(id => ING[id]);
   const sharedParam = new URLSearchParams(location.search).get("have");
 
-  const state = { have: new Set(), shared: sharedParam != null, q: "", base: null, tags: new Set(), moreTags: false, flavor: {}, unit: "oz", servings: 1 };
+  const state = { have: new Set(), shared: sharedParam != null, q: "", base: null, tags: new Set(), openRows: new Set(), flavor: {}, unit: "oz", servings: 1 };
   known(state.shared ? sharedParam.split(",") : loadBar()).forEach(id => state.have.add(id));
 
   const $ = s => document.querySelector(s);
@@ -40,9 +40,14 @@
   const families = r => [...new Set(required(r).flatMap(l => opts(l).map(id => ING[id]).filter(i => i.cat === "spirit").map(i => i.family)))];
 
   /* ---------- filters ---------- */
-  const allTags = (() => {
+  // One filter row per tag group, tags in each row ordered by how many drinks use them.
+  const TAG_ROWS = (() => {
     const n = {}; recipes.forEach(r => r.tags.forEach(t => n[t] = (n[t] || 0) + 1));
-    return Object.keys(n).sort((a, b) => n[b] - n[a] || a.localeCompare(b));
+    const grouped = new Set(Object.keys(TAG_ZH));
+    return TAG_GROUPS.map((g, i) => ({
+      label: g.label,
+      tags: Object.keys(n).filter(t => t in g.tags || (i === 0 && !grouped.has(t))).sort((a, b) => n[b] - n[a] || a.localeCompare(b))
+    })).filter(row => row.tags.length);
   })();
 
   function matches(r) {
@@ -99,7 +104,7 @@
 
   /* ---------- filter chips ---------- */
   const tagLabel = t => esc(t) + (TAG_ZH[t] ? `<small>${esc(TAG_ZH[t])}</small>` : "");
-  const TOP_TAGS = 8; // Style shows the most-used tags; the rest sit behind "+N more"
+  const TOP_TAGS = 8; // a long row shows its most-used tags; the rest sit behind "+N more"
   function renderFilters() {
     $("#baseChips").innerHTML = FAMILIES.filter(f => recipes.some(r => families(r).includes(f)))
       .map(f => `<button class="chip ${state.base === f ? "on" : ""}" data-base="${f}">${f}</button>`).join("");
@@ -108,11 +113,16 @@
       const txt = v === "low" ? `Low ${en.toLowerCase()}` : v === "high" ? `High ${en.toLowerCase()}` : en;
       return `<button class="chip tri ${v ? "on" : ""}" data-flavor="${k}" title="Click to cycle: any → low → high">${txt}<small>${zh}</small></button>`;
     }).join("");
-    // A selected tag stays visible even while the list is collapsed.
-    const shown = state.moreTags ? allTags : allTags.filter((t, i) => i < TOP_TAGS || state.tags.has(t));
-    const hidden = allTags.length - shown.length;
-    $("#tagChips").innerHTML = shown.map(t => `<button class="chip ${state.tags.has(t) ? "on" : ""}" data-tag="${esc(t)}">${tagLabel(t)}</button>`).join("")
-      + (state.moreTags || hidden ? `<button class="chip more" id="moreTags" aria-expanded="${state.moreTags}">${state.moreTags ? "Show less" : `+${hidden} more`}</button>` : "");
+    $("#tagRows").innerHTML = TAG_ROWS.map(({ label, tags }) => {
+      // A row only folds when it is long; a selected tag stays visible while folded.
+      const foldable = tags.length > TOP_TAGS + 2, open = state.openRows.has(label);
+      const shown = foldable && !open ? tags.filter((t, i) => i < TOP_TAGS || state.tags.has(t)) : tags;
+      const hidden = tags.length - shown.length;
+      const more = foldable && (open || hidden)
+        ? `<button class="chip more" data-more="${esc(label)}" aria-expanded="${open}">${open ? "Show less" : `+${hidden} more`}</button>` : "";
+      return `<div class="filter-row"><span class="filter-label">${esc(label)}</span><div class="chips">${
+        shown.map(t => `<button class="chip ${state.tags.has(t) ? "on" : ""}" data-tag="${esc(t)}">${tagLabel(t)}</button>`).join("")}${more}</div></div>`;
+    }).join("");
     const on = (state.base ? 1 : 0) + state.tags.size + Object.keys(state.flavor).length;
     $("#filterCount").textContent = on ? `${on} active` : "";
   }
@@ -166,7 +176,7 @@
         ${need}
       </div>
       <div class="flav">${wheel(r.flavor, "sm")}</div>
-      <div class="chips card-tags">${r.tags.filter(isTasteTag).map(t => `<span class="chip static">${tagLabel(t)}</span>`).join("")}</div>
+      <div class="chips card-tags">${r.tags.filter(t => CARD_TAGS.has(t)).map(t => `<span class="chip static">${tagLabel(t)}</span>`).join("")}</div>
     </a>`;
   }
 
@@ -336,7 +346,7 @@
     }
     else if (t.id === "barToggle") { const open = $("#bar").classList.toggle("open"); t.setAttribute("aria-expanded", open); }
     else if (t.id === "filterToggle") { const open = $("#filters").classList.toggle("open"); t.setAttribute("aria-expanded", open); }
-    else if (t.id === "moreTags") { state.moreTags = !state.moreTags; renderFilters(); }
+    else if (d.more) { state.openRows.has(d.more) ? state.openRows.delete(d.more) : state.openRows.add(d.more); renderFilters(); }
   });
   $("#search").addEventListener("input", e => { state.q = e.target.value.trim(); renderResults(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#overlay").hidden) closeDetail(); });
