@@ -38,11 +38,18 @@
     </aside>
 
     <section class="menu">
-      <div class="filters">
+      <div class="filters" id="filters">
         <input type="search" id="search" placeholder="Search drinks, ingredients, tags…" autocomplete="off">
-        <div class="filter-row"><span class="filter-label">Base</span><div id="baseChips" class="chips"></div></div>
-        <div class="filter-row"><span class="filter-label">Taste</span><div id="flavorChips" class="chips"></div></div>
-        <div class="filter-row"><span class="filter-label">Style</span><div id="tagChips" class="chips"></div></div>
+        <div class="filter-box">
+          <button class="filter-toggle" id="filterToggle" aria-expanded="false">
+            <span>Filters</span><span class="bar-count" id="filterCount"></span><span class="chev">▾</span>
+          </button>
+          <div class="filter-body">
+            <div class="filter-row"><span class="filter-label">Base</span><div id="baseChips" class="chips"></div></div>
+            <div class="filter-row"><span class="filter-label">Taste</span><div id="flavorChips" class="chips"></div></div>
+            <div class="filter-row"><span class="filter-label">Style</span><div id="tagChips" class="chips"></div></div>
+          </div>
+        </div>
       </div>
       <div id="results"></div>
     </section>

@@ -7,6 +7,7 @@
  *   cat     picker group: spirit | liqueur | bitters | syrup | fresh | mixer | pantry | garnish
  *   parent  "is a kind of": owning `bourbon` satisfies a recipe asking for `whiskey`
  *   pick    optional name shown in the My Bar picker
+ *   pickZh  shorter Chinese name for the My Bar picker (the full `zh` still shows in recipes)
  *   family  base-spirit family for the filter (Vodka, Gin, Whiskey, Tequila, Rum)
  *   from    can be made from: owning `sugar` satisfies `simple_syrup`
  *   aka     other ways the steps name it ("tonic"), so the method can highlight it
@@ -30,23 +31,23 @@ window.BAR = {
     { id: "vodka", en: "Vodka", zh: "伏特加", cat: "spirit", family: "Vodka" },
     { id: "gin", en: "Gin", zh: "金酒", cat: "spirit", family: "Gin" },
     { id: "whiskey", en: "Whiskey", zh: "威士忌", pick: "Other whiskey", cat: "spirit", family: "Whiskey" },
-    { id: "bourbon", en: "Bourbon", zh: "波本威士忌", cat: "spirit", parent: "whiskey", family: "Whiskey" },
-    { id: "rye", en: "Rye whiskey", zh: "黑麦威士忌", cat: "spirit", parent: "whiskey", family: "Whiskey" },
-    { id: "fireball", en: "Fireball", zh: "火球肉桂威士忌", cat: "spirit", family: "Whiskey" },
-    { id: "tequila", en: "Silver tequila", zh: "银标龙舌兰", cat: "spirit", family: "Tequila", aka: ["tequila"] },
-    { id: "malibu", en: "Malibu coconut rum", zh: "马利宝椰子朗姆酒", cat: "spirit", family: "Rum", aka: ["Malibu"] },
+    { id: "bourbon", en: "Bourbon", zh: "波本威士忌", pickZh: "波本", cat: "spirit", parent: "whiskey", family: "Whiskey" },
+    { id: "rye", en: "Rye whiskey", zh: "黑麦威士忌", pickZh: "黑麦", cat: "spirit", parent: "whiskey", family: "Whiskey" },
+    { id: "fireball", en: "Fireball", zh: "火球肉桂威士忌", pickZh: "火球威士忌", cat: "spirit", family: "Whiskey" },
+    { id: "tequila", en: "Silver tequila", zh: "银标龙舌兰", pickZh: "龙舌兰", cat: "spirit", family: "Tequila", aka: ["tequila"] },
+    { id: "malibu", en: "Malibu coconut rum", zh: "马利宝椰子朗姆酒", pickZh: "马利宝", cat: "spirit", family: "Rum", aka: ["Malibu"] },
 
     // Liqueurs & amari
-    { id: "triple_sec", en: "Triple sec", zh: "橙皮利口酒", cat: "liqueur" },
-    { id: "st_germain", en: "St-Germain", zh: "圣哲曼接骨木花利口酒", cat: "liqueur" },
+    { id: "triple_sec", en: "Triple sec", zh: "橙皮利口酒", pickZh: "橙皮酒", cat: "liqueur" },
+    { id: "st_germain", en: "St-Germain", zh: "圣哲曼接骨木花利口酒", pickZh: "接骨木花利口酒", cat: "liqueur" },
     { id: "aperol", en: "Aperol", zh: "阿佩罗", cat: "liqueur" },
     { id: "amaro", en: "Amaro", zh: "意式苦酒", pick: "Other amaro", cat: "liqueur" },
-    { id: "amaro_nonino", en: "Amaro Nonino", zh: "诺尼诺苦酒", cat: "liqueur", parent: "amaro" },
-    { id: "sambuca", en: "Sambuca", zh: "森布卡茴香酒", cat: "liqueur" },
-    { id: "melon_liqueur", en: "Melon liqueur", zh: "蜜瓜利口酒", cat: "liqueur" },
+    { id: "amaro_nonino", en: "Amaro Nonino", zh: "诺尼诺苦酒", pickZh: "诺尼诺", cat: "liqueur", parent: "amaro" },
+    { id: "sambuca", en: "Sambuca", zh: "森布卡茴香酒", pickZh: "茴香酒", cat: "liqueur" },
+    { id: "melon_liqueur", en: "Melon liqueur", zh: "蜜瓜利口酒", pickZh: "蜜瓜酒", cat: "liqueur" },
 
     // Bitters
-    { id: "angostura", en: "Angostura bitters", zh: "安高天娜苦精", cat: "bitters" },
+    { id: "angostura", en: "Angostura bitters", zh: "安高天娜苦精", pickZh: "安高天娜", cat: "bitters" },
     { id: "orange_bitters", en: "Orange bitters", zh: "橙味苦精", cat: "bitters" },
     { id: "cocoa_bitters", en: "Cocoa bitters", zh: "可可苦精", cat: "bitters" },
 
@@ -62,7 +63,7 @@ window.BAR = {
     // Fresh & juice
     { id: "lime", en: "Lime juice", zh: "青柠汁", cat: "fresh" },
     { id: "lemon", en: "Lemon juice", zh: "柠檬汁", cat: "fresh" },
-    { id: "grapefruit", en: "Pink grapefruit juice", zh: "粉红西柚汁", cat: "fresh" },
+    { id: "grapefruit", en: "Pink grapefruit juice", zh: "粉红西柚汁", pickZh: "西柚汁", cat: "fresh" },
     { id: "pineapple_juice", en: "Pineapple juice", zh: "菠萝汁", cat: "fresh" },
     { id: "raspberries", en: "Raspberries", zh: "覆盆子", cat: "fresh" },
     { id: "egg", en: "Egg white", zh: "蛋清", cat: "fresh" },
@@ -76,7 +77,7 @@ window.BAR = {
     { id: "sugar", en: "Sugar", zh: "白糖", cat: "pantry" },
 
     // Garnish
-    { id: "lychee", en: "Fresh lychee", zh: "新鲜荔枝", cat: "garnish" },
+    { id: "lychee", en: "Fresh lychee", zh: "新鲜荔枝", pickZh: "荔枝", cat: "garnish" },
     { id: "cherry", en: "Amarena / Brandied cherry", zh: "酒渍樱桃", cat: "garnish", aka: ["Amarena cherry", "brandied cherry"] },
     { id: "mint", en: "Mint", zh: "薄荷", cat: "garnish", aka: ["mint sprig"] },
     { id: "lemon_wheel", en: "Lemon wheel", zh: "柠檬片", cat: "garnish" }
