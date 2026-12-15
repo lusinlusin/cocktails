@@ -7,7 +7,7 @@
   --line: #e3ddd1;
   --ok: #4c6a37;
   --no: #a24a2c;
-  --hl: rgba(217, 119, 87, .16); /* Claude orange #d97757, softened */
+  --tint: rgba(29, 28, 26, .1); /* taste-wheel fill and method ingredient highlight */
   --serif: "Cormorant Garamond", "Songti SC", "Noto Serif SC", Georgia, serif;
   --sans: "Inter", -apple-system, "PingFang SC", "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
 }
@@ -96,7 +96,7 @@ small { font-size: .78em; color: var(--muted); }
 .wheel.lg { max-width: 340px; }
 .wheel .ring, .wheel .spoke { fill: none; stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .wheel .ring.outer { stroke: var(--faint); }
-.wheel .area { fill: rgba(29, 28, 26, .1); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.wheel .area { fill: var(--tint); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .wheel.lg .area { stroke-width: 2; }
 .wheel .pt { fill: var(--ink); stroke: var(--card); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .wheel text { font-family: var(--sans); font-size: 10px; fill: var(--muted); }
@@ -139,7 +139,7 @@ small { font-size: .78em; color: var(--muted); }
 .steps { margin: 0; padding-left: 22px; }
 .steps li { padding: 3px 0; }
 .hl-act { font-weight: 600; }
-.hl-ing { background: var(--hl); padding: 1px 3px; margin: 0 -1px; border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.hl-ing { background: var(--tint); padding: 1px 3px; margin: 0 -1px; border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .filled { font-size: 12.5px; font-style: italic; color: var(--muted); margin: 10px 0 0; }
 .tip { font-size: 13.5px; margin: 10px 0 0; padding: 10px 14px; background: var(--paper); border-radius: 8px; }
 .tip b { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; margin-right: 6px; }
