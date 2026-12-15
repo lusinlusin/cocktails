@@ -21,6 +21,7 @@
  *   flavor: 0–5 for sweet / sour / bitter / strong / refreshing
  *           (bubbles are a tag, "Fizzy", not a taste)
  *   filled: steps or glass not in the original recipe were suggested
+ *   stepsZh / tipsZh / batchZh: Chinese for steps, tips and batch, shown under the English
  *
  * TAG GROUPS — each group is one filter row; `tags` gives each tag's Chinese name.
  *   onCards: the group's tags also show on the menu cards (taste and aroma only).
@@ -105,6 +106,7 @@ window.BAR = {
         { any: ["lychee", "raspberries"], label: "Fresh lychee or raspberries, on a pick", garnish: true }
       ],
       steps: ["Shake with ice, strain into a coupe.", "Serve with fresh lychee or raspberries on a pick."],
+      stepsZh: ["加冰摇匀，滤入碟形杯。", "用酒签串上新鲜荔枝或覆盆子装饰后上桌。"],
       tags: ["Fruity", "Spirit-forward", "Up"],
       flavor: { sweet: 3, sour: 1, bitter: 0, strong: 5, refreshing: 2 }
     },
@@ -119,6 +121,7 @@ window.BAR = {
         { id: "grapefruit", amt: 1, unit: "oz" }
       ],
       steps: ["Shake with ice, strain into a coupe."],
+      stepsZh: ["加冰摇匀，滤入碟形杯。"],
       tags: ["Citrusy", "Fruity", "Up", "Equal parts"],
       flavor: { sweet: 3, sour: 3, bitter: 1, strong: 3, refreshing: 3 }
     },
@@ -139,6 +142,12 @@ window.BAR = {
         "Shake well, then strain into a chilled glass.",
         "Serve with raspberries on a pick."
       ],
+      stepsZh: [
+        "在摇酒壶底部把覆盆子和简单糖浆捣碎。",
+        "倒入金酒和青柠汁，再把摇酒壶装满冰。",
+        "用力摇匀，滤入冰过的杯子。",
+        "用酒签串上覆盆子装饰后上桌。"
+      ],
       tags: ["Fruity", "Sour", "Muddled", "Up"],
       flavor: { sweet: 2, sour: 3, bitter: 0, strong: 3, refreshing: 3 }
     },
@@ -154,6 +163,8 @@ window.BAR = {
       ],
       steps: ["Shake with ice, strain into a glass."],
       tips: ["For a thicker foam, dry-shake everything without ice first, then shake again with ice."],
+      stepsZh: ["加冰摇匀，滤入杯中。"],
+      tipsZh: ["想要更厚的泡沫：先不加冰把所有材料干摇一遍，再加冰摇一次。"],
       tags: ["Sour", "Spiced", "Egg white"],
       flavor: { sweet: 4, sour: 3, bitter: 0, strong: 3, refreshing: 1 }
     },
@@ -168,6 +179,7 @@ window.BAR = {
         { id: "lemon", amt: 1, unit: "oz" }
       ],
       steps: ["Shake with ice.", "Strain into a coupe."],
+      stepsZh: ["加冰摇匀。", "滤入碟形杯。"],
       tags: ["Sour", "Bittersweet", "Equal parts", "Up"],
       flavor: { sweet: 2, sour: 3, bitter: 3, strong: 3, refreshing: 2 }
     },
@@ -185,6 +197,11 @@ window.BAR = {
         "Stir in a mixing glass filled with ice.",
         "Strain into a coupe.",
         "Garnish with an Amarena cherry (or a brandied cherry)."
+      ],
+      stepsZh: [
+        "在装满冰的调酒杯里搅拌。",
+        "滤入碟形杯。",
+        "放一颗 Amarena 樱桃（或酒渍樱桃）装饰。"
       ],
       tags: ["Spirit-forward", "Bittersweet", "Up"],
       flavor: { sweet: 2, sour: 0, bitter: 4, strong: 5, refreshing: 0 }
@@ -205,6 +222,11 @@ window.BAR = {
         "Strain into a coupe, or into a rocks glass over ice.",
         "Top with tonic."
       ],
+      stepsZh: [
+        "把金酒、圣哲曼、香茅糖浆和青柠汁加冰摇匀。",
+        "滤入碟形杯，或滤入加了冰的古典杯。",
+        "加满汤力水。"
+      ],
       tags: ["Herbal", "Floral", "Up", "Rocks", "Fizzy"],
       flavor: { sweet: 2, sour: 2, bitter: 1, strong: 2, refreshing: 5 }
     },
@@ -220,6 +242,11 @@ window.BAR = {
         { id: "club_soda", amt: 0.5, unit: "oz", label: "Club soda, to top" }
       ],
       steps: ["Fill a tall glass with ice.", "Add tequila, sambuca, lime juice and agave.", "Top with 0.5 oz club soda."],
+      stepsZh: [
+        "高杯装满冰。",
+        "加入龙舌兰、森布卡、青柠汁和龙舌兰糖浆。",
+        "最后加 0.5 oz（约 15 ml）苏打水。"
+      ],
       tags: ["Herbal", "Citrusy", "Highball", "Fizzy"],
       flavor: { sweet: 2, sour: 3, bitter: 0, strong: 4, refreshing: 4 }
     },
@@ -238,6 +265,11 @@ window.BAR = {
         "Stir until well chilled.",
         "Strain into a rocks glass over 1 large cube (or 2–3 small ones)."
       ],
+      stepsZh: [
+        "把斑斓糖浆、可可苦精、威士忌和马利宝倒入加了冰的调酒杯。",
+        "搅拌到充分冰镇。",
+        "滤入古典杯，杯中放 1 块大冰块（或 2–3 块小冰块）。"
+      ],
       tags: ["Tropical", "Spirit-forward", "Rocks"],
       flavor: { sweet: 3, sour: 0, bitter: 1, strong: 4, refreshing: 1 }
     },
@@ -251,6 +283,8 @@ window.BAR = {
       ],
       steps: ["Fill ⅓–½ of the glass with ice.", "Add Malibu, then pineapple juice. Stir briefly."],
       batch: "1 part Malibu : 2 parts pineapple juice — e.g. 750 ml Malibu + 1.5 L pineapple juice.",
+      stepsZh: ["杯中加冰，约占杯子容量的 1/3–1/2。", "先倒马利宝，再倒菠萝汁，稍微搅一下。"],
+      batchZh: "马利宝 : 菠萝汁 = 1 : 2。示例：750 毫升马利宝 + 1.5 升菠萝汁。",
       tags: ["Tropical", "Highball", "Easy to make", "Batchable"],
       flavor: { sweet: 4, sour: 1, bitter: 0, strong: 1, refreshing: 4 }
     },
@@ -273,6 +307,13 @@ window.BAR = {
         "Garnish with a mint sprig and a lemon wheel."
       ],
       batch: "Melon liqueur : vodka : lemon juice = 3 : 3 : 1. Top each glass with Sprite or 7UP when serving.",
+      stepsZh: [
+        "杯中加冰，约占杯子容量的 1/3–1/2。",
+        "加入蜜瓜利口酒、伏特加和柠檬汁。",
+        "加满雪碧或七喜。",
+        "用一枝薄荷和一片柠檬装饰。"
+      ],
+      batchZh: "蜜瓜利口酒 : 伏特加 : 柠檬汁 = 3 : 3 : 1。饮用前每杯加满雪碧或七喜。",
       tags: ["Fruity", "Highball", "Batchable", "Fizzy"],
       flavor: { sweet: 4, sour: 1, bitter: 0, strong: 1, refreshing: 5 }
     }

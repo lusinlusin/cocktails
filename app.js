@@ -237,6 +237,7 @@
   }
 
   /* ---------- detail ---------- */
+  const zhLine = zh => zh ? `<span class="zh-line" lang="zh">${esc(zh)}</span>` : ""; // Chinese under an English line
   function renderDetail(id) {
     const r = recipes.find(x => x.id === id);
     if (!r) return closeDetail();
@@ -275,10 +276,10 @@
 
       <section>
         <h3>Method</h3>
-        <ol class="steps">${r.steps.map(s => `<li>${markStep(s)}</li>`).join("")}</ol>
+        <ol class="steps">${r.steps.map((s, i) => `<li>${markStep(s)}${zhLine(r.stepsZh?.[i])}</li>`).join("")}</ol>
         ${r.filled ? `<p class="filled">${esc(r.filled)}</p>` : ""}
-        ${r.tips ? r.tips.map(t => `<p class="tip"><b>Tip</b> ${esc(t)}</p>`).join("") : ""}
-        ${r.batch ? `<p class="tip"><b>Batch</b> ${esc(r.batch)}</p>` : ""}
+        ${r.tips ? r.tips.map((t, i) => `<p class="tip"><b>Tip</b> ${esc(t)}${zhLine(r.tipsZh?.[i])}</p>`).join("") : ""}
+        ${r.batch ? `<p class="tip"><b>Batch</b> ${esc(r.batch)}${zhLine(r.batchZh)}</p>` : ""}
       </section>
 
       <section class="d-taste">

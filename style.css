@@ -152,6 +152,7 @@ small { font-size: .78em; color: var(--muted); }
 .mk.no { color: var(--no); }
 .steps { margin: 0; padding-left: 22px; }
 .steps li { padding: 3px 0; }
+.zh-line { display: block; margin-top: 1px; font-size: 13px; color: var(--muted); }
 .hl-act { font-weight: 600; }
 .hl-ing { background: var(--tint); padding: 1px 3px; margin: 0 -1px; border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .filled { font-size: 12.5px; font-style: italic; color: var(--muted); margin: 10px 0 0; }
