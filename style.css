@@ -91,12 +91,13 @@ small { font-size: .78em; color: var(--muted); }
 .ings .miss { color: var(--no); text-decoration: underline dotted; text-underline-offset: 3px; }
 .need { margin: -4px 0 12px; font-size: 12px; color: var(--no); }
 .need.far { color: var(--muted); }
-/* style tags sit at the bottom with the wheel, so they line up across a row */
-.card-tags { margin: auto 0 12px; gap: 4px; }
-.card-tags:empty { margin-bottom: 0; }
-.card-tags .chip { padding: 1px 7px; font-size: 11px; }
-.card-tags .chip small { margin-left: 3px; font-size: 10px; }
-.flav { border-top: 1px solid var(--line); padding-top: 12px; }
+/* wheel sits at the bottom of the card so wheels line up across a row; style tags go under it */
+.flav { border-top: 1px solid var(--line); padding-top: 12px; margin-top: auto; }
+/* two lines of tags are always reserved, so a card with one line keeps its wheel level with its neighbours */
+.card-tags { margin-top: 10px; gap: 3px; justify-content: center; align-content: flex-start; min-height: 39px; }
+.card-tags:empty { display: none; }
+.card-tags .chip { padding: 0 6px; font-size: 10px; line-height: 1.6; }
+.card-tags .chip small { margin-left: 3px; font-size: 9px; }
 
 /* taste wheel */
 .wheel { display: block; width: 100%; height: auto; margin: 0 auto; overflow: visible; }
@@ -175,6 +176,7 @@ small { font-size: .78em; color: var(--muted); }
   .filters.open .filter-body { display: block; }
   .filter-row { flex-direction: column; gap: 6px; margin-top: 14px; }
   .filter-row:first-child { margin-top: 0; }
+  .card-tags { min-height: 0; }
   .filter-label { flex: none; }
   .overlay { padding: 0; }
   .detail { min-height: 100%; border-radius: 0; padding: 28px 20px 40px; box-shadow: none; }
