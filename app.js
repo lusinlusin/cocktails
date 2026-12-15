@@ -195,6 +195,24 @@
     $("#count").textContent = `${recipes.length} drinks` + (state.have.size ? ` · ${ready} ready to make` : "");
   }
 
+  /* ---------- method highlighting ---------- */
+  // Bartending verbs set in bold, and this recipe's own ingredients (by name or `aka`) marked.
+  const ACTIONS = ["dry-shake", "double-strain", "shake", "stir", "strain", "muddle", "pour", "add", "top", "fill", "garnish", "serve", "float", "rinse", "express"];
+  const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const alt = words => [...new Set(words.map(w => w.toLowerCase()))].sort((a, b) => b.length - a.length).map(reEsc).join("|");
+  function stepMarker(r) {
+    const names = r.ingredients.flatMap(l => opts(l).flatMap(id => [ING[id].en, ...(ING[id].aka || [])]));
+    const re = new RegExp(`(?<![\\w-])(?:(${alt(names)})|(${alt(ACTIONS)}))(?![\\w-])`, "gi");
+    return s => {
+      let out = "", last = 0;
+      for (const m of s.matchAll(re)) {
+        out += esc(s.slice(last, m.index)) + (m[1] ? `<span class="hl-ing">${esc(m[0])}</span>` : `<b class="hl-act">${esc(m[0])}</b>`);
+        last = m.index + m[0].length;
+      }
+      return out + esc(s.slice(last));
+    };
+  }
+
   /* ---------- detail ---------- */
   function renderDetail(id) {
     const r = recipes.find(x => x.id === id);
@@ -206,7 +224,7 @@
       const zh = opts(l).map(i => ING[i].zh).join(" / ");
       return `<li><span class="amt">${fmtAmt(l, state.servings)}</span><span class="nm">${esc(en)}<small>${esc(zh)}${l.note ? " · " + esc(l.note) : ""}</small></span>${mark(l)}</li>`;
     };
-    const req = required(r), gar = r.ingredients.filter(l => l.garnish);
+    const req = required(r), gar = r.ingredients.filter(l => l.garnish), markStep = stepMarker(r);
     $("#detail").innerHTML = `
       <button class="close" id="closeDetail" aria-label="Close">✕</button>
       <p class="eyebrow">No. ${NUM[r.id]} · ${esc(families(r).join(" / "))}</p>
@@ -232,7 +250,7 @@
 
       <section>
         <h3>Method</h3>
-        <ol class="steps">${r.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
+        <ol class="steps">${r.steps.map(s => `<li>${markStep(s)}</li>`).join("")}</ol>
         ${r.filled ? `<p class="filled">${esc(r.filled)}</p>` : ""}
         ${r.tips ? r.tips.map(t => `<p class="tip"><b>Tip</b> ${esc(t)}</p>`).join("") : ""}
         ${r.batch ? `<p class="tip"><b>Batch</b> ${esc(r.batch)}</p>` : ""}

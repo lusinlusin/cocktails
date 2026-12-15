@@ -7,6 +7,7 @@
   --line: #e3ddd1;
   --ok: #4c6a37;
   --no: #a24a2c;
+  --hl: #efdcaa;
   --serif: "Cormorant Garamond", "Songti SC", "Noto Serif SC", Georgia, serif;
   --sans: "Inter", -apple-system, "PingFang SC", "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
 }
@@ -137,6 +138,8 @@ small { font-size: .78em; color: var(--muted); }
 .mk.no { color: var(--no); }
 .steps { margin: 0; padding-left: 22px; }
 .steps li { padding: 3px 0; }
+.hl-act { font-weight: 600; }
+.hl-ing { background: linear-gradient(transparent 58%, var(--hl) 58%); padding: 0 2px; margin: 0 -1px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .filled { font-size: 12.5px; font-style: italic; color: var(--muted); margin: 10px 0 0; }
 .tip { font-size: 13.5px; margin: 10px 0 0; padding: 10px 14px; background: var(--paper); border-radius: 8px; }
 .tip b { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; margin-right: 6px; }

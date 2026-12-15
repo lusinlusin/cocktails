@@ -9,6 +9,7 @@
  *   pick    optional name shown in the My Bar picker
  *   family  base-spirit family for the filter (Vodka, Gin, Whiskey, Tequila, Rum)
  *   from    can be made from: owning `sugar` satisfies `simple_syrup`
+ *   aka     other ways the steps name it ("tonic"), so the method can highlight it
  *
  * RECIPES
  *   ingredients: { id | any:[ids], amt, unit, label?, note?, garnish? }
@@ -29,8 +30,8 @@ window.BAR = {
     { id: "bourbon", en: "Bourbon", zh: "波本威士忌", cat: "spirit", parent: "whiskey", family: "Whiskey" },
     { id: "rye", en: "Rye whiskey", zh: "黑麦威士忌", cat: "spirit", parent: "whiskey", family: "Whiskey" },
     { id: "fireball", en: "Fireball", zh: "火球肉桂威士忌", cat: "spirit", family: "Whiskey" },
-    { id: "tequila", en: "Silver tequila", zh: "银标龙舌兰", cat: "spirit", family: "Tequila" },
-    { id: "malibu", en: "Malibu coconut rum", zh: "马利宝椰子朗姆酒", cat: "spirit", family: "Rum" },
+    { id: "tequila", en: "Silver tequila", zh: "银标龙舌兰", cat: "spirit", family: "Tequila", aka: ["tequila"] },
+    { id: "malibu", en: "Malibu coconut rum", zh: "马利宝椰子朗姆酒", cat: "spirit", family: "Rum", aka: ["Malibu"] },
 
     // Liqueurs & amari
     { id: "triple_sec", en: "Triple sec", zh: "橙皮利口酒", cat: "liqueur" },
@@ -53,7 +54,7 @@ window.BAR = {
     { id: "lemongrass_syrup", en: "Lemongrass syrup", zh: "香茅糖浆", cat: "syrup" },
     { id: "pandan_syrup", en: "Pandan syrup", zh: "斑斓糖浆", cat: "syrup" },
     { id: "maple_syrup", en: "Maple syrup", zh: "枫糖浆", cat: "syrup" },
-    { id: "agave", en: "Agave syrup", zh: "龙舌兰糖浆", cat: "syrup" },
+    { id: "agave", en: "Agave syrup", zh: "龙舌兰糖浆", cat: "syrup", aka: ["agave"] },
 
     // Fresh & juice
     { id: "lime", en: "Lime juice", zh: "青柠汁", cat: "fresh" },
@@ -64,17 +65,17 @@ window.BAR = {
     { id: "egg", en: "Egg white", zh: "蛋清", cat: "fresh" },
 
     // Mixers
-    { id: "tonic", en: "Tonic water", zh: "汤力水", cat: "mixer" },
+    { id: "tonic", en: "Tonic water", zh: "汤力水", cat: "mixer", aka: ["tonic"] },
     { id: "club_soda", en: "Club soda", zh: "苏打水", cat: "mixer" },
-    { id: "lemon_lime_soda", en: "Sprite / 7UP", zh: "雪碧 / 七喜", cat: "mixer" },
+    { id: "lemon_lime_soda", en: "Sprite / 7UP", zh: "雪碧 / 七喜", cat: "mixer", aka: ["Sprite", "7UP"] },
 
     // Pantry
     { id: "sugar", en: "Sugar", zh: "白糖", cat: "pantry" },
 
     // Garnish
     { id: "lychee", en: "Fresh lychee", zh: "新鲜荔枝", cat: "garnish" },
-    { id: "cherry", en: "Amarena / Brandied cherry", zh: "酒渍樱桃", cat: "garnish" },
-    { id: "mint", en: "Mint", zh: "薄荷", cat: "garnish" },
+    { id: "cherry", en: "Amarena / Brandied cherry", zh: "酒渍樱桃", cat: "garnish", aka: ["Amarena cherry", "brandied cherry"] },
+    { id: "mint", en: "Mint", zh: "薄荷", cat: "garnish", aka: ["mint sprig"] },
     { id: "lemon_wheel", en: "Lemon wheel", zh: "柠檬片", cat: "garnish" }
   ],
 
