@@ -1,0 +1,18 @@
+# Cocktails
+
+A static cocktail menu for GitHub Pages: recipe cards, a detail view (oz/ml, servings scaling), tag and taste filters, and a "What's in your bar?" picker that sorts drinks into Ready to make, One ingredient away and Further away. It also suggests which bottle would unlock the most new drinks.
+
+## Files
+- `index.html`, `style.css`, `app.js`: the site
+- `data.js`: all ingredients and recipes. This is the only file you need to edit to add drinks.
+
+## Adding a drink
+Add an object to `recipes` in `data.js` (see the schema comment at the top of that file). Each ingredient must refer to an `id` in `ingredients`. If it's a new ingredient, add it there first.
+
+## My Bar and sharing
+Each visitor's picker selection is saved in their own browser (`localStorage`), so it's still there next visit. It isn't shared with anyone and doesn't sync between devices or browsers.
+
+**Copy link** gives a URL with the selection in it (`?have=gin,lime,...`). Opening that link shows that bar without overwriting the visitor's own saved bar. A note in the picker says so, with a **Back to my bar** button. If the visitor changes a selection while viewing the link, the shared bar becomes their saved bar.
+
+## Publish
+Push to GitHub → Settings → Pages → Deploy from branch → `main` / root.

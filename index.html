@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cocktails</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-head">
+    <div class="wrap">
+      <p class="eyebrow">House menu</p>
+      <h1>Cocktails</h1>
+      <p class="sub" id="count"></p>
+    </div>
+  </header>
+
+  <main class="wrap layout">
+    <aside class="bar" id="bar">
+      <button class="bar-toggle" id="barToggle" aria-expanded="false">
+        <span>My Bar</span><span class="bar-count" id="barCount"></span><span class="chev">▾</span>
+      </button>
+      <div class="bar-body">
+        <div class="bar-head">
+          <h2>What's in your bar?</h2>
+          <p class="hint">Pick what you have — the menu shows what you can make. Saved in this browser.</p>
+          <p class="shared-note" id="sharedNote" hidden>You're viewing a shared bar. Changing it makes it yours. <button class="link" id="myBar">Back to my bar</button></p>
+          <div class="bar-actions">
+            <button class="link" id="clearBar">Clear</button>
+            <button class="link" id="copyLink">Copy link</button>
+          </div>
+        </div>
+        <div id="picker"></div>
+      </div>
+    </aside>
+
+    <section class="menu">
+      <div class="filters">
+        <input type="search" id="search" placeholder="Search drinks, ingredients, tags…" autocomplete="off">
+        <div class="filter-row"><span class="filter-label">Base</span><div id="baseChips" class="chips"></div></div>
+        <div class="filter-row"><span class="filter-label">Taste</span><div id="flavorChips" class="chips"></div></div>
+        <div class="filter-row"><span class="filter-label">Style</span><div id="tagChips" class="chips"></div></div>
+      </div>
+      <div id="results"></div>
+    </section>
+  </main>
+
+  <div class="overlay" id="overlay" hidden>
+    <article class="detail" id="detail" role="dialog" aria-modal="true"></article>
+  </div>
+
+  <footer class="wrap foot">Drink responsibly · 1 oz ≈ 30 ml</footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

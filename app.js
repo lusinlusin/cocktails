@@ -1,0 +1,286 @@
+(() => {
+  const { ingredients, recipes } = window.BAR;
+  const ING = Object.fromEntries(ingredients.map(i => [i.id, i]));
+  const NUM = Object.fromEntries(recipes.map((r, i) => [r.id, String(i + 1).padStart(2, "0")]));
+  const CATS = [
+    ["spirit", "Spirits"], ["liqueur", "Liqueurs & amari"], ["bitters", "Bitters"],
+    ["syrup", "Syrups"], ["fresh", "Fresh & juice"], ["mixer", "Mixers"],
+    ["pantry", "Pantry"], ["garnish", "Garnish"]
+  ];
+  const FLAVORS = [["sweet", "Sweet", "甜"], ["sour", "Sour", "酸"], ["bitter", "Bitter", "苦"], ["strong", "Strong", "烈"], ["fizz", "Fizz", "气泡"]];
+  const FAMILIES = ["Vodka", "Gin", "Whiskey", "Tequila", "Rum"];
+
+  /* My Bar lives in this browser's localStorage. A ?have= link shows someone else's bar
+     without touching yours; it only becomes yours once you change a selection. */
+  const KEY = "cocktail.have";
+  const loadBar = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
+  const known = ids => ids.filter(id => ING[id]);
+  const sharedParam = new URLSearchParams(location.search).get("have");
+
+  const state = { have: new Set(), shared: sharedParam != null, q: "", base: null, tags: new Set(), flavor: {}, unit: "oz", servings: 1 };
+  known(state.shared ? sharedParam.split(",") : loadBar()).forEach(id => state.have.add(id));
+
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  /* ---------- matching ---------- */
+  const ancestors = id => { const out = []; let c = ING[id]; while (c && c.parent) { out.push(c.parent); c = ING[c.parent]; } return out; };
+  function owns(req) {
+    if (state.have.has(req)) return true;
+    for (const h of state.have) if (ancestors(h).includes(req)) return true;
+    return !!ING[req]?.from?.some(owns);
+  }
+  const opts = l => l.any || [l.id];
+  const lineOk = l => opts(l).some(owns);
+  const required = r => r.ingredients.filter(l => !l.garnish);
+  const missing = r => required(r).filter(l => !lineOk(l));
+  const shortName = l => opts(l).map(id => ING[id].en).join(" / ");
+  const families = r => [...new Set(required(r).flatMap(l => opts(l).map(id => ING[id]).filter(i => i.cat === "spirit").map(i => i.family)))];
+
+  /* ---------- filters ---------- */
+  const allTags = (() => {
+    const n = {}; recipes.forEach(r => r.tags.forEach(t => n[t] = (n[t] || 0) + 1));
+    return Object.keys(n).sort((a, b) => n[b] - n[a] || a.localeCompare(b));
+  })();
+
+  function matches(r) {
+    if (state.q) {
+      const hay = [r.name, r.zh, ...r.tags, r.method, r.glass,
+        ...r.ingredients.flatMap(l => opts(l).flatMap(id => [ING[id].en, ING[id].zh]))].join(" ").toLowerCase();
+      if (!state.q.toLowerCase().split(/\s+/).every(w => hay.includes(w))) return false;
+    }
+    if (state.base && !families(r).includes(state.base)) return false;
+    for (const t of state.tags) if (!r.tags.includes(t)) return false;
+    for (const [k, v] of Object.entries(state.flavor)) {
+      if (v === "low" && r.flavor[k] > 2) return false;
+      if (v === "high" && r.flavor[k] < 3) return false;
+    }
+    return true;
+  }
+
+  /* ---------- amounts ---------- */
+  function fracOz(x) {
+    const F = [[0, ""], [0.25, "¼"], [1 / 3, "⅓"], [0.5, "½"], [2 / 3, "⅔"], [0.75, "¾"], [1, ""]];
+    let w = Math.floor(x), rem = x - w;
+    const hit = F.find(([v]) => Math.abs(v - rem) < 0.04);
+    if (!hit) return String(+x.toFixed(2));
+    if (hit[0] === 1) { w += 1; return String(w); }
+    return (w ? w : "") + hit[1] || "0";
+  }
+  const fmtMl = ml => String(ml >= 100 ? Math.round(ml) : Math.round(ml * 2) / 2);
+  function fmtAmt(l, mult) {
+    if (l.unit === "top") return "Top";
+    if (l.amt == null) return "";
+    const vals = Array.isArray(l.amt) ? l.amt : [l.amt];
+    if (l.unit === "oz" || l.unit === "ml") {
+      const out = vals.map(v => { const oz = (l.unit === "oz" ? v : v / 30) * mult; return state.unit === "oz" ? fracOz(oz) : fmtMl(oz * 30); });
+      return out.join("–") + " " + state.unit;
+    }
+    const out = vals.map(v => String(+(v * mult).toFixed(2)));
+    if (l.unit === "dash") return out.join("–") + (out.length === 1 && out[0] === "1" ? " dash" : " dashes");
+    return out.join("–");
+  }
+
+  /* ---------- picker ---------- */
+  function renderPicker() {
+    $("#picker").innerHTML = CATS.map(([cat, label]) => {
+      const items = ingredients.filter(i => i.cat === cat);
+      if (!items.length) return "";
+      return `<div class="pick-group"><h3>${label}</h3><div class="chips">${items.map(i =>
+        `<button class="chip ing ${state.have.has(i.id) ? "on" : ""}" data-ing="${i.id}">${esc(i.pick || i.en)}<small>${esc(i.zh)}</small></button>`
+      ).join("")}</div></div>`;
+    }).join("");
+    const n = state.have.size;
+    $("#barCount").textContent = n ? `${n} selected` : "";
+    $("#sharedNote").hidden = !state.shared;
+  }
+
+  /* ---------- filter chips ---------- */
+  function renderFilters() {
+    $("#baseChips").innerHTML = FAMILIES.filter(f => recipes.some(r => families(r).includes(f)))
+      .map(f => `<button class="chip ${state.base === f ? "on" : ""}" data-base="${f}">${f}</button>`).join("");
+    $("#flavorChips").innerHTML = FLAVORS.map(([k, en, zh]) => {
+      const v = state.flavor[k];
+      const txt = v === "low" ? `Low ${en.toLowerCase()}` : v === "high" ? `High ${en.toLowerCase()}` : en;
+      return `<button class="chip tri ${v ? "on" : ""}" data-flavor="${k}" title="Click to cycle: any → low → high">${txt}<small>${zh}</small></button>`;
+    }).join("");
+    $("#tagChips").innerHTML = allTags.map(t => `<button class="chip ${state.tags.has(t) ? "on" : ""}" data-tag="${esc(t)}">${esc(t)}</button>`).join("");
+  }
+
+  /* ---------- cards ---------- */
+  const meter = (v, cls = "") => `<span class="meter ${cls}">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= v ? "f" : ""}"></i>`).join("")}</span>`;
+
+  function card(r, miss) {
+    const barOn = state.have.size > 0;
+    const ings = required(r).map(l => {
+      const bad = barOn && !lineOk(l);
+      return `<span class="${bad ? "miss" : ""}">${esc(shortName(l))}</span>`;
+    }).join('<span class="dot">·</span>');
+    const need = !barOn || !miss.length ? "" : miss.length === 1
+      ? `<p class="need">Need ${esc(shortName(miss[0]))}</p>`
+      : `<p class="need far">Missing ${miss.length}</p>`;
+    return `<a class="card" href="#/${r.id}" data-id="${r.id}">
+      <div class="card-top"><span class="num">${NUM[r.id]}</span><span class="meta">${esc(r.method)} · ${esc(r.glass)}</span></div>
+      <h3>${esc(r.name)}</h3><p class="zh">${esc(r.zh)}</p>
+      <p class="ings">${ings}</p>
+      ${need}
+      <div class="flav">${FLAVORS.map(([k, en]) => `<span title="${en}: ${r.flavor[k]}/5">${meter(r.flavor[k])}<em>${en}</em></span>`).join("")}</div>
+    </a>`;
+  }
+
+  function nextBuys(list) {
+    const m = new Map();
+    for (const r of list) {
+      const miss = missing(r);
+      if (miss.length !== 1) continue;
+      for (const id of opts(miss[0])) { if (!m.has(id)) m.set(id, []); m.get(id).push(r); }
+    }
+    return [...m.entries()].sort((a, b) => b[1].length - a[1].length || ING[a[0]].en.localeCompare(ING[b[0]].en)).slice(0, 5);
+  }
+
+  function renderResults() {
+    const list = recipes.filter(matches);
+    const out = [];
+    if (!list.length) {
+      out.push(`<p class="empty">No drinks match these filters. <button class="link" id="resetFilters">Reset filters</button></p>`);
+    } else if (!state.have.size) {
+      out.push(`<div class="grid">${list.map(r => card(r, [])).join("")}</div>`);
+    } else {
+      const withMiss = list.map(r => [r, missing(r)]);
+      const ready = withMiss.filter(([, m]) => m.length === 0);
+      const one = withMiss.filter(([, m]) => m.length === 1);
+      const rest = withMiss.filter(([, m]) => m.length > 1).sort((a, b) => a[1].length - b[1].length);
+      const buys = nextBuys(list);
+      if (buys.length) {
+        out.push(`<div class="buys"><h2>Best bottle to add next</h2><ol>${buys.map(([id, rs]) =>
+          `<li><b>${esc(ING[id].en)}</b> <span class="zhs">${esc(ING[id].zh)}</span><span class="unlock">+${rs.length} · ${rs.map(r => esc(r.name)).join(", ")}</span></li>`
+        ).join("")}</ol></div>`);
+      }
+      const sec = (title, items, cls) => items.length ? `<h2 class="sec ${cls}">${title} <span>${items.length}</span></h2><div class="grid">${items.map(([r, m]) => card(r, m)).join("")}</div>` : "";
+      out.push(ready.length ? sec("Ready to make", ready, "ok") : `<h2 class="sec ok">Ready to make <span>0</span></h2><p class="empty">Nothing yet — pick a few more ingredients.</p>`);
+      out.push(sec("One ingredient away", one, "one"));
+      out.push(sec("Further away", rest, "far"));
+    }
+    $("#results").innerHTML = out.join("");
+    const ready = recipes.filter(r => !missing(r).length).length;
+    $("#count").textContent = `${recipes.length} drinks` + (state.have.size ? ` · ${ready} ready to make` : "");
+  }
+
+  /* ---------- detail ---------- */
+  function renderDetail(id) {
+    const r = recipes.find(x => x.id === id);
+    if (!r) return closeDetail();
+    const barOn = state.have.size > 0;
+    const mark = l => !barOn ? "" : lineOk(l) ? `<span class="mk ok" title="You have this">✓</span>` : `<span class="mk no" title="Missing">✕</span>`;
+    const row = l => {
+      const en = l.label || shortName(l);
+      const zh = opts(l).map(i => ING[i].zh).join(" / ");
+      return `<li><span class="amt">${fmtAmt(l, state.servings)}</span><span class="nm">${esc(en)}<small>${esc(zh)}${l.note ? " · " + esc(l.note) : ""}</small></span>${mark(l)}</li>`;
+    };
+    const req = required(r), gar = r.ingredients.filter(l => l.garnish);
+    $("#detail").innerHTML = `
+      <button class="close" id="closeDetail" aria-label="Close">✕</button>
+      <p class="eyebrow">No. ${NUM[r.id]} · ${esc(families(r).join(" / "))}</p>
+      <h2 class="d-title">${esc(r.name)}</h2>
+      <p class="d-zh">${esc(r.zh)}</p>
+      <dl class="d-meta">
+        <div><dt>Method</dt><dd>${esc(r.method)}</dd></div>
+        <div><dt>Glass</dt><dd>${esc(r.glass)}</dd></div>
+        ${r.ice ? `<div><dt>Ice</dt><dd>${esc(r.ice)}</dd></div>` : ""}
+      </dl>
+
+      <section>
+        <div class="d-head">
+          <h3>Ingredients</h3>
+          <div class="controls">
+            <div class="stepper"><button data-serv="-1" aria-label="Fewer">−</button><span>${state.servings} ${state.servings === 1 ? "serving" : "servings"}</span><button data-serv="1" aria-label="More">+</button></div>
+            <div class="seg"><button data-unit="oz" class="${state.unit === "oz" ? "on" : ""}">oz</button><button data-unit="ml" class="${state.unit === "ml" ? "on" : ""}">ml</button></div>
+          </div>
+        </div>
+        <ul class="ing-list">${req.map(row).join("")}</ul>
+        ${gar.length ? `<h4>Garnish <span class="opt">optional</span></h4><ul class="ing-list gar">${gar.map(row).join("")}</ul>` : ""}
+      </section>
+
+      <section>
+        <h3>Method</h3>
+        <ol class="steps">${r.steps.map(s => `<li>${esc(s)}</li>`).join("")}</ol>
+        ${r.filled ? `<p class="filled">${esc(r.filled)}</p>` : ""}
+        ${r.tips ? r.tips.map(t => `<p class="tip"><b>Tip</b> ${esc(t)}</p>`).join("") : ""}
+        ${r.batch ? `<p class="tip"><b>Batch</b> ${esc(r.batch)}</p>` : ""}
+      </section>
+
+      <section class="d-taste">
+        <h3>Taste</h3>
+        <div class="taste">${FLAVORS.map(([k, en, zh]) => `<div><span class="t-l">${en} <small>${zh}</small></span>${meter(r.flavor[k], "lg")}</div>`).join("")}</div>
+        <div class="chips d-tags">${r.tags.map(t => `<span class="chip static">${esc(t)}</span>`).join("")}</div>
+      </section>`;
+    $("#overlay").hidden = false;
+    document.body.classList.add("noscroll");
+  }
+
+  function closeDetail() {
+    $("#overlay").hidden = true;
+    document.body.classList.remove("noscroll");
+    if (location.hash) history.pushState(null, "", location.pathname + location.search);
+  }
+
+  const currentId = () => location.hash.startsWith("#/") ? decodeURIComponent(location.hash.slice(2)) : null;
+  function route() { const id = currentId(); if (id) { state.servings = 1; renderDetail(id); } else { $("#overlay").hidden = true; document.body.classList.remove("noscroll"); } }
+
+  /* ---------- my bar: save / share ---------- */
+  function dropSharedParam() {
+    const p = new URLSearchParams(location.search);
+    p.delete("have");
+    const qs = p.toString();
+    history.replaceState(null, "", location.pathname + (qs ? "?" + qs : "") + location.hash);
+  }
+  // Any edit makes the current selection this browser's own bar.
+  function barChanged() {
+    try { localStorage.setItem(KEY, JSON.stringify([...state.have])); } catch { /* storage blocked: keep it for this visit only */ }
+    if (state.shared) { state.shared = false; dropSharedParam(); }
+    renderPicker(); renderResults();
+  }
+  function backToMyBar() {
+    state.have = new Set(known(loadBar()));
+    state.shared = false;
+    dropSharedParam();
+    renderPicker(); renderResults();
+  }
+  const shareUrl = () => location.href.split(/[?#]/)[0] + (state.have.size ? "?have=" + [...state.have].join(",") : "");
+
+  function renderAll() { renderPicker(); renderFilters(); renderResults(); }
+
+  /* ---------- events ---------- */
+  document.addEventListener("click", e => {
+    const t = e.target.closest("button, a");
+    if (!t) { if (e.target === $("#overlay")) closeDetail(); return; }
+    const d = t.dataset;
+    if (d.ing) { state.have.has(d.ing) ? state.have.delete(d.ing) : state.have.add(d.ing); barChanged(); }
+    else if (d.base) { state.base = state.base === d.base ? null : d.base; renderFilters(); renderResults(); }
+    else if (d.tag) { state.tags.has(d.tag) ? state.tags.delete(d.tag) : state.tags.add(d.tag); renderFilters(); renderResults(); }
+    else if (d.flavor) {
+      const v = state.flavor[d.flavor];
+      if (!v) state.flavor[d.flavor] = "low"; else if (v === "low") state.flavor[d.flavor] = "high"; else delete state.flavor[d.flavor];
+      renderFilters(); renderResults();
+    }
+    else if (d.serv) { state.servings = Math.min(24, Math.max(1, state.servings + +d.serv)); renderDetail(currentId()); }
+    else if (d.unit) { state.unit = d.unit; renderDetail(currentId()); }
+    else if (t.id === "closeDetail") closeDetail();
+    else if (t.id === "clearBar") { state.have.clear(); barChanged(); }
+    else if (t.id === "myBar") backToMyBar();
+    else if (t.id === "resetFilters") { state.base = null; state.tags.clear(); state.flavor = {}; state.q = ""; $("#search").value = ""; renderFilters(); renderResults(); }
+    else if (t.id === "copyLink") {
+      const done = () => { t.textContent = "Copied"; setTimeout(() => t.textContent = "Copy link", 1400); };
+      const url = shareUrl();
+      navigator.clipboard?.writeText(url).then(done, () => prompt("Copy this link:", url)) ?? prompt("Copy this link:", url);
+    }
+    else if (t.id === "barToggle") { const open = $("#bar").classList.toggle("open"); t.setAttribute("aria-expanded", open); }
+  });
+  $("#search").addEventListener("input", e => { state.q = e.target.value.trim(); renderResults(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#overlay").hidden) closeDetail(); });
+  window.addEventListener("hashchange", route);
+  window.addEventListener("popstate", route);
+
+  renderAll();
+  route();
+})();

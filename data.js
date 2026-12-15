@@ -1,0 +1,267 @@
+/*
+ * Cocktail data.
+ *
+ * INGREDIENTS — one entry per thing you can own.
+ *   id      unique key used by recipes
+ *   en / zh display names
+ *   cat     picker group: spirit | liqueur | bitters | syrup | fresh | mixer | pantry | garnish
+ *   parent  "is a kind of": owning `bourbon` satisfies a recipe asking for `whiskey`
+ *   pick    optional name shown in the My Bar picker
+ *   family  base-spirit family for the filter (Vodka, Gin, Whiskey, Tequila, Rum)
+ *   from    can be made from: owning `sugar` satisfies `simple_syrup`
+ *
+ * RECIPES
+ *   ingredients: { id | any:[ids], amt, unit, label?, note?, garnish? }
+ *     unit: oz | ml | dash | whole | top
+ *     amt:  number, or [min, max] for a range
+ *     any:  alternatives — any one of them is enough
+ *     garnish: true → optional, never blocks "can make"
+ *   flavor: 0–5 for sweet / sour / bitter / strong / fizz
+ *   filled: steps or glass not in the original recipe were suggested
+ */
+window.BAR = {
+  ingredients: [
+    // Spirits
+    { id: "vodka", en: "Vodka", zh: "伏特加", cat: "spirit", family: "Vodka" },
+    { id: "gin", en: "Gin", zh: "金酒", cat: "spirit", family: "Gin" },
+    { id: "whiskey", en: "Whiskey", zh: "威士忌", pick: "Other whiskey", cat: "spirit", family: "Whiskey" },
+    { id: "bourbon", en: "Bourbon", zh: "波本威士忌", cat: "spirit", parent: "whiskey", family: "Whiskey" },
+    { id: "rye", en: "Rye whiskey", zh: "黑麦威士忌", cat: "spirit", parent: "whiskey", family: "Whiskey" },
+    { id: "fireball", en: "Fireball", zh: "火球肉桂威士忌", cat: "spirit", family: "Whiskey" },
+    { id: "tequila", en: "Silver tequila", zh: "银标龙舌兰", cat: "spirit", family: "Tequila" },
+    { id: "malibu", en: "Malibu coconut rum", zh: "马利宝椰子朗姆酒", cat: "spirit", family: "Rum" },
+
+    // Liqueurs & amari
+    { id: "triple_sec", en: "Triple sec", zh: "橙皮利口酒", cat: "liqueur" },
+    { id: "st_germain", en: "St-Germain", zh: "圣哲曼接骨木花利口酒", cat: "liqueur" },
+    { id: "aperol", en: "Aperol", zh: "阿佩罗", cat: "liqueur" },
+    { id: "amaro", en: "Amaro", zh: "意式苦酒", pick: "Other amaro", cat: "liqueur" },
+    { id: "amaro_nonino", en: "Amaro Nonino", zh: "诺尼诺苦酒", cat: "liqueur", parent: "amaro" },
+    { id: "sambuca", en: "Sambuca", zh: "森布卡茴香酒", cat: "liqueur" },
+    { id: "melon_liqueur", en: "Melon liqueur", zh: "蜜瓜利口酒", cat: "liqueur" },
+
+    // Bitters
+    { id: "angostura", en: "Angostura bitters", zh: "安高天娜苦精", cat: "bitters" },
+    { id: "orange_bitters", en: "Orange bitters", zh: "橙味苦精", cat: "bitters" },
+    { id: "cocoa_bitters", en: "Cocoa bitters", zh: "可可苦精", cat: "bitters" },
+
+    // Syrups
+    { id: "simple_syrup", en: "Simple syrup", zh: "简单糖浆", cat: "syrup", from: ["sugar"] },
+    { id: "lychee_syrup", en: "Lychee syrup", zh: "荔枝糖浆", cat: "syrup" },
+    { id: "yuzu_syrup", en: "Yuzu syrup", zh: "柚子糖浆", cat: "syrup" },
+    { id: "lemongrass_syrup", en: "Lemongrass syrup", zh: "香茅糖浆", cat: "syrup" },
+    { id: "pandan_syrup", en: "Pandan syrup", zh: "斑斓糖浆", cat: "syrup" },
+    { id: "maple_syrup", en: "Maple syrup", zh: "枫糖浆", cat: "syrup" },
+    { id: "agave", en: "Agave syrup", zh: "龙舌兰糖浆", cat: "syrup" },
+
+    // Fresh & juice
+    { id: "lime", en: "Lime juice", zh: "青柠汁", cat: "fresh" },
+    { id: "lemon", en: "Lemon juice", zh: "柠檬汁", cat: "fresh" },
+    { id: "grapefruit", en: "Pink grapefruit juice", zh: "粉红西柚汁", cat: "fresh" },
+    { id: "pineapple_juice", en: "Pineapple juice", zh: "菠萝汁", cat: "fresh" },
+    { id: "raspberries", en: "Raspberries", zh: "覆盆子", cat: "fresh" },
+    { id: "egg", en: "Egg white", zh: "蛋清", cat: "fresh" },
+
+    // Mixers
+    { id: "tonic", en: "Tonic water", zh: "汤力水", cat: "mixer" },
+    { id: "club_soda", en: "Club soda", zh: "苏打水", cat: "mixer" },
+    { id: "lemon_lime_soda", en: "Sprite / 7UP", zh: "雪碧 / 七喜", cat: "mixer" },
+
+    // Pantry
+    { id: "sugar", en: "Sugar", zh: "白糖", cat: "pantry" },
+
+    // Garnish
+    { id: "lychee", en: "Fresh lychee", zh: "新鲜荔枝", cat: "garnish" },
+    { id: "cherry", en: "Amarena / Brandied cherry", zh: "酒渍樱桃", cat: "garnish" },
+    { id: "mint", en: "Mint", zh: "薄荷", cat: "garnish" },
+    { id: "lemon_wheel", en: "Lemon wheel", zh: "柠檬片", cat: "garnish" }
+  ],
+
+  recipes: [
+    {
+      id: "lychee-martini",
+      name: "Lychee Martini", zh: "荔枝马天尼",
+      method: "Shake", glass: "Coupe",
+      ingredients: [
+        { id: "vodka", amt: 3, unit: "oz" },
+        { id: "lychee_syrup", amt: 1, unit: "oz" },
+        { id: "lime", amt: 0.5, unit: "oz" },
+        { any: ["lychee", "raspberries"], label: "Fresh lychee or raspberries, on a pick", garnish: true }
+      ],
+      steps: ["Shake with ice, strain into a coupe.", "Serve with fresh lychee or raspberries on a pick."],
+      tags: ["Fruity", "Spirit-forward", "Up"],
+      flavor: { sweet: 3, sour: 1, bitter: 0, strong: 5, fizz: 0 }
+    },
+    {
+      id: "yuzu-cosmo",
+      name: "Yuzu Cosmo", zh: "柚子大都会",
+      method: "Shake", glass: "Coupe",
+      ingredients: [
+        { id: "vodka", amt: 1, unit: "oz" },
+        { id: "triple_sec", amt: 1, unit: "oz" },
+        { id: "yuzu_syrup", amt: 1, unit: "oz" },
+        { id: "grapefruit", amt: 1, unit: "oz" }
+      ],
+      steps: ["Shake with ice, strain into a coupe."],
+      tags: ["Citrusy", "Fruity", "Up", "Equal parts"],
+      flavor: { sweet: 3, sour: 3, bitter: 1, strong: 3, fizz: 0 }
+    },
+    {
+      id: "raspberry-gimlet",
+      name: "Raspberry Gimlet", zh: "覆盆子螺丝起子",
+      method: "Muddle & shake", glass: "Coupe",
+      ingredients: [
+        { id: "gin", amt: 1.75, unit: "oz" },
+        { id: "simple_syrup", amt: 0.5, unit: "oz" },
+        { id: "lime", amt: 0.75, unit: "oz" },
+        { id: "raspberries", amt: 4, unit: "whole" },
+        { id: "raspberries", label: "Raspberries on a pick", garnish: true }
+      ],
+      steps: [
+        "Muddle the raspberries and simple syrup in the bottom of a shaker.",
+        "Pour in the gin and lime juice, then fill the shaker with ice.",
+        "Shake well, then strain into a chilled glass.",
+        "Serve with raspberries on a pick."
+      ],
+      tags: ["Fruity", "Sour", "Muddled", "Up"],
+      flavor: { sweet: 2, sour: 3, bitter: 0, strong: 3, fizz: 0 }
+    },
+    {
+      id: "maple-cinnamon-sour",
+      name: "Maple Cinnamon Sour", zh: "枫糖肉桂酸酒",
+      method: "Shake", glass: "Coupe or rocks",
+      ingredients: [
+        { id: "fireball", amt: 2, unit: "oz" },
+        { id: "lime", amt: 1, unit: "oz" },
+        { id: "maple_syrup", amt: 1, unit: "oz" },
+        { id: "egg", amt: 1, unit: "whole", label: "Egg white" }
+      ],
+      steps: ["Shake with ice, strain into a glass."],
+      tips: ["For a thicker foam, dry-shake everything without ice first, then shake again with ice."],
+      tags: ["Sour", "Spiced", "Egg white"],
+      flavor: { sweet: 4, sour: 3, bitter: 0, strong: 3, fizz: 0 }
+    },
+    {
+      id: "paper-plane",
+      name: "Paper Plane", zh: "纸飞机",
+      method: "Shake", glass: "Coupe",
+      ingredients: [
+        { id: "bourbon", amt: 1, unit: "oz" },
+        { id: "amaro_nonino", amt: 1, unit: "oz" },
+        { id: "aperol", amt: 1, unit: "oz" },
+        { id: "lemon", amt: 1, unit: "oz" }
+      ],
+      steps: ["Shake with ice.", "Strain into a chilled coupe."],
+      filled: "Glass and straining step suggested — the original only says “shake with ice”.",
+      tags: ["Sour", "Bittersweet", "Equal parts", "Up"],
+      flavor: { sweet: 2, sour: 3, bitter: 3, strong: 3, fizz: 0 }
+    },
+    {
+      id: "black-manhattan",
+      name: "Black Manhattan", zh: "黑曼哈顿",
+      method: "Stir", glass: "Coupe",
+      ingredients: [
+        { any: ["bourbon", "rye"], amt: 2, unit: "oz", label: "Bourbon or rye" },
+        { id: "amaro", amt: 1, unit: "oz", label: "Amaro Nonino (or other amaro)" },
+        { any: ["orange_bitters", "angostura"], amt: [2, 4], unit: "dash", label: "Bitters", note: "2 orange + 2 Angostura" },
+        { id: "cherry", label: "Amarena or brandied cherry", garnish: true }
+      ],
+      steps: [
+        "Stir in a mixing glass filled with ice.",
+        "Strain into a coupe.",
+        "Garnish with an Amarena cherry (or a brandied cherry)."
+      ],
+      tags: ["Spirit-forward", "Bittersweet", "Up"],
+      flavor: { sweet: 2, sour: 0, bitter: 4, strong: 5, fizz: 0 }
+    },
+    {
+      id: "lemongrass-gimlet",
+      name: "Lemongrass Gimlet", zh: "香茅螺丝起子",
+      method: "Shake & top", glass: "Highball",
+      ingredients: [
+        { id: "gin", amt: 1.5, unit: "oz" },
+        { id: "st_germain", amt: 0.5, unit: "oz" },
+        { id: "lemongrass_syrup", amt: 0.5, unit: "oz" },
+        { id: "lime", amt: 0.5, unit: "oz" },
+        { id: "tonic", unit: "top" }
+      ],
+      steps: [
+        "Shake gin, St-Germain, lemongrass syrup and lime juice with ice.",
+        "Strain into a highball glass over fresh ice.",
+        "Top with tonic."
+      ],
+      filled: "Method and glass suggested — the original only lists the ingredients and “top with tonic”.",
+      tags: ["Herbal", "Floral", "Highball"],
+      flavor: { sweet: 2, sour: 2, bitter: 1, strong: 2, fizz: 4 }
+    },
+    {
+      id: "sambuca-summer",
+      name: "Sambuca Summer", zh: "森布卡之夏",
+      method: "Build", glass: "Highball",
+      ingredients: [
+        { id: "tequila", amt: 2, unit: "oz" },
+        { id: "sambuca", amt: 0.75, unit: "oz" },
+        { id: "lime", amt: 1, unit: "oz" },
+        { id: "agave", amt: 0.25, unit: "oz" },
+        { id: "club_soda", amt: 0.5, unit: "oz", label: "Club soda, to top" }
+      ],
+      steps: ["Fill a tall glass with ice.", "Add tequila, sambuca, lime juice and agave.", "Top with 0.5 oz club soda."],
+      tags: ["Herbal", "Citrusy", "Highball"],
+      flavor: { sweet: 2, sour: 3, bitter: 0, strong: 4, fizz: 1 }
+    },
+    {
+      id: "coconut-pandan-old-fashioned",
+      name: "Coconut Pandan Old Fashioned", zh: "椰香斑斓古典",
+      method: "Stir", glass: "Rocks", ice: "1 large cube, or 2–3 small",
+      ingredients: [
+        { id: "whiskey", amt: 1, unit: "oz", label: "Whiskey" },
+        { id: "malibu", amt: 1, unit: "oz" },
+        { id: "pandan_syrup", amt: 0.5, unit: "oz" },
+        { id: "cocoa_bitters", amt: 2, unit: "dash" }
+      ],
+      steps: [
+        "Add pandan syrup, cocoa bitters, whiskey and Malibu to a mixing glass with ice.",
+        "Stir until well chilled.",
+        "Strain into a rocks glass over 1 large cube (or 2–3 small ones)."
+      ],
+      filled: "Method suggested — the original lists ingredients only.",
+      tags: ["Tropical", "Spirit-forward", "Rocks"],
+      flavor: { sweet: 3, sour: 0, bitter: 1, strong: 4, fizz: 0 }
+    },
+    {
+      id: "malibu-pineapple",
+      name: "Malibu + Pineapple", zh: "马利宝菠萝",
+      method: "Build", glass: "Highball", ice: "Fill ⅓–½ of the glass",
+      ingredients: [
+        { id: "malibu", amt: 2, unit: "oz" },
+        { id: "pineapple_juice", amt: 4, unit: "oz" }
+      ],
+      steps: ["Fill ⅓–½ of the glass with ice.", "Add Malibu, then pineapple juice. Stir briefly."],
+      batch: "1 part Malibu : 2 parts pineapple juice — e.g. 750 ml Malibu + 1.5 L pineapple juice.",
+      tags: ["Tropical", "Highball", "Easy", "Batchable"],
+      flavor: { sweet: 4, sour: 1, bitter: 0, strong: 1, fizz: 0 }
+    },
+    {
+      id: "melon-vodka-spritz",
+      name: "Melon Vodka Spritz", zh: "蜜瓜伏特加气泡",
+      method: "Build", glass: "Highball", ice: "Fill ⅓–½ of the glass",
+      ingredients: [
+        { id: "melon_liqueur", amt: 30, unit: "ml" },
+        { id: "vodka", amt: 30, unit: "ml" },
+        { id: "lemon", amt: 10, unit: "ml" },
+        { id: "lemon_lime_soda", unit: "top" },
+        { id: "mint", label: "Mint sprig", garnish: true },
+        { id: "lemon_wheel", label: "Lemon wheel", garnish: true }
+      ],
+      steps: [
+        "Fill ⅓–½ of the glass with ice.",
+        "Add melon liqueur, vodka and lemon juice.",
+        "Top with Sprite or 7UP.",
+        "Garnish with a mint sprig and a lemon wheel."
+      ],
+      batch: "Melon liqueur : vodka : lemon juice = 3 : 3 : 1. Top each glass with Sprite or 7UP when serving.",
+      tags: ["Fruity", "Highball", "Batchable"],
+      flavor: { sweet: 4, sour: 1, bitter: 0, strong: 1, fizz: 4 }
+    }
+  ]
+};

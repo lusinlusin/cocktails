@@ -1,0 +1,5 @@
+.DS_Store
+.claude/
+# Source notes: the site reads data.js, not these
+recipe.rtf
+bilingual_cocktail_recipes.pdf
