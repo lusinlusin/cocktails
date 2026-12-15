@@ -88,11 +88,8 @@ window.BAR = {
     { label: "Style", onCards: true, tags: {   // how it tastes or smells
       "Fruity": "果味", "Citrusy": "柑橘", "Tropical": "热带", "Herbal": "草本", "Floral": "花香",
       "Spiced": "香料", "Bittersweet": "苦甜", "Spirit-forward": "烈", "Fizzy": "气泡" } },
-    { label: "Serve", tags: {                  // how it comes to the table
-      "Up": "不加冰", "Rocks": "加冰", "Highball": "高球" } },
-    { label: "Occasion", tags: {               // when it suits
-      "Easy": "易做", "Batchable": "可批量" } },
-    { label: "Make", tags: {                   // how it's built
+    { label: "Other", tags: {                  // how it's served, made or used
+      "Up": "不加冰", "Rocks": "加冰", "Highball": "高球", "Easy": "易做", "Batchable": "可批量",
       "Sour": "酸酒", "Equal parts": "等比", "Muddled": "捣压", "Egg white": "蛋白" } }
   ],
 
