@@ -11,6 +11,7 @@
  *   family  base-spirit family for the filter (Vodka, Gin, Whiskey, Tequila, Rum)
  *   from    can be made from: owning `sugar` satisfies `simple_syrup`
  *   aka     other ways the steps name it ("tonic"), so the method can highlight it
+ *   akaZh   the same for the Chinese steps ("圣哲曼")
  *
  * RECIPES
  *   ingredients: { id | any:[ids], amt, unit, label?, note?, garnish? }
@@ -41,11 +42,11 @@ window.BAR = {
 
     // Liqueurs & amari
     { id: "triple_sec", en: "Triple sec", zh: "橙皮利口酒", pickZh: "橙皮酒", cat: "liqueur" },
-    { id: "st_germain", en: "St-Germain", zh: "圣哲曼接骨木花利口酒", pickZh: "接骨木花利口酒", cat: "liqueur" },
+    { id: "st_germain", en: "St-Germain", zh: "圣哲曼接骨木花利口酒", pickZh: "接骨木花利口酒", cat: "liqueur", akaZh: ["圣哲曼"] },
     { id: "aperol", en: "Aperol", zh: "阿佩罗", cat: "liqueur" },
     { id: "amaro", en: "Amaro", zh: "意式苦酒", pick: "Other amaro", cat: "liqueur" },
     { id: "amaro_nonino", en: "Amaro Nonino", zh: "诺尼诺苦酒", pickZh: "诺尼诺", cat: "liqueur", parent: "amaro" },
-    { id: "sambuca", en: "Sambuca", zh: "森布卡茴香酒", pickZh: "茴香酒", cat: "liqueur" },
+    { id: "sambuca", en: "Sambuca", zh: "森布卡茴香酒", pickZh: "茴香酒", cat: "liqueur", akaZh: ["森布卡"] },
     { id: "melon_liqueur", en: "Melon liqueur", zh: "蜜瓜利口酒", pickZh: "蜜瓜酒", cat: "liqueur" },
 
     // Bitters
@@ -73,16 +74,16 @@ window.BAR = {
     // Mixers
     { id: "tonic", en: "Tonic water", zh: "汤力水", cat: "mixer", aka: ["tonic"] },
     { id: "club_soda", en: "Club soda", zh: "苏打水", cat: "mixer" },
-    { id: "lemon_lime_soda", en: "Sprite / 7UP", zh: "雪碧 / 七喜", cat: "mixer", aka: ["Sprite", "7UP"] },
+    { id: "lemon_lime_soda", en: "Sprite / 7UP", zh: "雪碧 / 七喜", cat: "mixer", aka: ["Sprite", "7UP"], akaZh: ["雪碧", "七喜"] },
 
     // Pantry
     { id: "sugar", en: "Sugar", zh: "白糖", cat: "pantry" },
 
     // Garnish
     { id: "lychee", en: "Fresh lychee", zh: "新鲜荔枝", pickZh: "荔枝", cat: "garnish" },
-    { id: "cherry", en: "Amarena / Brandied cherry", zh: "酒渍樱桃", cat: "garnish", aka: ["Amarena cherry", "brandied cherry"] },
+    { id: "cherry", en: "Amarena / Brandied cherry", zh: "酒渍樱桃", cat: "garnish", aka: ["Amarena cherry", "brandied cherry"], akaZh: ["Amarena 樱桃"] },
     { id: "mint", en: "Mint", zh: "薄荷", cat: "garnish", aka: ["mint sprig"] },
-    { id: "lemon_wheel", en: "Lemon wheel", zh: "柠檬片", cat: "garnish" }
+    { id: "lemon_wheel", en: "Lemon wheel", zh: "柠檬片", cat: "garnish", akaZh: ["柠檬"] }
   ],
 
   tagGroups: [
@@ -245,7 +246,7 @@ window.BAR = {
       stepsZh: [
         "高杯装满冰。",
         "加入龙舌兰、森布卡、青柠汁和龙舌兰糖浆。",
-        "最后加 0.5 oz（约 15 ml）苏打水。"
+        "最后补上 0.5 oz（约 15 ml）苏打水。"
       ],
       tags: ["Herbal", "Citrusy", "Highball", "Fizzy"],
       flavor: { sweet: 2, sour: 3, bitter: 0, strong: 4, refreshing: 4 }
@@ -283,7 +284,7 @@ window.BAR = {
       ],
       steps: ["Fill ⅓–½ of the glass with ice.", "Add Malibu, then pineapple juice. Stir briefly."],
       batch: "1 part Malibu : 2 parts pineapple juice — e.g. 750 ml Malibu + 1.5 L pineapple juice.",
-      stepsZh: ["杯中加冰，约占杯子容量的 1/3–1/2。", "先倒马利宝，再倒菠萝汁，稍微搅一下。"],
+      stepsZh: ["杯中装入冰块，约占杯子容量的 1/3–1/2。", "先倒马利宝，再倒菠萝汁，稍微搅一下。"],
       batchZh: "马利宝 : 菠萝汁 = 1 : 2。示例：750 毫升马利宝 + 1.5 升菠萝汁。",
       tags: ["Tropical", "Highball", "Easy to make", "Batchable"],
       flavor: { sweet: 4, sour: 1, bitter: 0, strong: 1, refreshing: 4 }
@@ -308,7 +309,7 @@ window.BAR = {
       ],
       batch: "Melon liqueur : vodka : lemon juice = 3 : 3 : 1. Top each glass with Sprite or 7UP when serving.",
       stepsZh: [
-        "杯中加冰，约占杯子容量的 1/3–1/2。",
+        "杯中装入冰块，约占杯子容量的 1/3–1/2。",
         "加入蜜瓜利口酒、伏特加和柠檬汁。",
         "加满雪碧或七喜。",
         "用一枝薄荷和一片柠檬装饰。"

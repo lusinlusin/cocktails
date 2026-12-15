@@ -1,6 +1,6 @@
 # Cocktails
 
-A static cocktail menu for GitHub Pages: recipe cards with a taste wheel (sweet, sour, bitter, strong, refreshing), a detail view (oz/ml, servings scaling), tag and taste filters, and a "What's in your bar?" picker that sorts drinks into Ready to make, One ingredient away and Further away. It also suggests which bottle would unlock the most new drinks.
+A static cocktail menu for GitHub Pages: recipe cards with a taste wheel (sweet, sour, bitter, strong, refreshing), a detail view (oz/ml, servings scaling, and an EN / 中文 switch for the method that each browser remembers), tag and taste filters, and a "What's in your bar?" picker that sorts drinks into Ready to make, One ingredient away and Further away. It also suggests which bottle would unlock the most new drinks.
 
 "Help me pick" opens a four-quadrant taste map (`#pick`): bitter ↔ sweet across (sweet − bitter), easy-drinking ↔ strong up and down (strong − refreshing). Positions are rough on purpose: no ticks, a small fixed nudge per drink, and dots pushed apart so none overlap. The axes and quadrant names are `AXES` and `QUADS` in `app.js`. When not every name fits, drinks you can make are named first, then the ones farthest from the middle; click a quadrant's name to zoom into it and see all its names (`← All` or Esc zooms back out). Click a dot to open the recipe; closing it returns to the map, still zoomed. On a touch screen the first tap names the dot and the second opens it.
 

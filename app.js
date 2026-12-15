@@ -15,11 +15,12 @@
   /* My Bar lives in this browser's localStorage. A ?have= link shows someone else's bar
      without touching yours; it only becomes yours once you change a selection. */
   const KEY = "cocktail.have";
+  const LANG_KEY = "cocktail.methodLang"; // "en" or "zh": which language the Method section shows
   const loadBar = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
   const known = ids => ids.filter(id => ING[id]);
   const sharedParam = new URLSearchParams(location.search).get("have");
 
-  const state = { have: new Set(), shared: sharedParam != null, q: "", base: null, tags: new Set(), openRows: new Set(), flavor: {}, unit: "oz", servings: 1 };
+  const state = { have: new Set(), shared: sharedParam != null, q: "", base: null, tags: new Set(), openRows: new Set(), lang: localStorage.getItem(LANG_KEY) === "zh" ? "zh" : "en", flavor: {}, unit: "oz", servings: 1 };
   known(state.shared ? sharedParam.split(",") : loadBar()).forEach(id => state.have.add(id));
 
   const $ = s => document.querySelector(s);
@@ -236,8 +237,23 @@
     };
   }
 
+  // The same for the Chinese steps: their verbs, and the recipe's ingredients by Chinese name.
+  // 装满 is skipped where it only describes ("装满冰的调酒杯"), as "filled" is in English.
+  const ZH_ACTIONS = "装满(?!冰的)|干摇|摇匀|搅拌|滤入|捣碎|倒入|加入|加满|补上|装入|装饰|上桌|倒|搅";
+  function stepMarkerZh(r) {
+    const names = r.ingredients.flatMap(l => opts(l).flatMap(id => [ING[id].zh, ING[id].pickZh, ...(ING[id].akaZh || [])].filter(Boolean)));
+    const re = new RegExp(`(${alt(names)})|(${ZH_ACTIONS})`, "gi"); // alt() lowercases, so "Amarena 樱桃" needs i
+    return s => {
+      let out = "", last = 0;
+      for (const m of s.matchAll(re)) {
+        out += esc(s.slice(last, m.index)) + (m[1] ? `<span class="hl-ing">${esc(m[0])}</span>` : `<b class="hl-act">${esc(m[0])}</b>`);
+        last = m.index + m[0].length;
+      }
+      return out + esc(s.slice(last));
+    };
+  }
+
   /* ---------- detail ---------- */
-  const zhLine = zh => zh ? `<span class="zh-line" lang="zh">${esc(zh)}</span>` : ""; // Chinese under an English line
   function renderDetail(id) {
     const r = recipes.find(x => x.id === id);
     if (!r) return closeDetail();
@@ -248,7 +264,11 @@
       const zh = opts(l).map(i => ING[i].zh).join(" / ");
       return `<li><span class="amt">${fmtAmt(l, state.servings)}</span><span class="nm">${esc(en)}<small>${esc(zh)}${l.note ? " · " + esc(l.note) : ""}</small></span>${mark(l)}</li>`;
     };
-    const req = required(r), gar = r.ingredients.filter(l => l.garnish), markStep = stepMarker(r);
+    const req = required(r), gar = r.ingredients.filter(l => l.garnish);
+    // Method in one language at a time; a line with no Chinese falls back to English.
+    const zh = state.lang === "zh", markEn = stepMarker(r), markZh = stepMarkerZh(r);
+    const step = (s, i) => zh && r.stepsZh?.[i] ? markZh(r.stepsZh[i]) : markEn(s);
+    const note = (en, cn) => esc(zh && cn ? cn : en);
     $("#detail").className = "detail";
     $("#detail").innerHTML = `
       <button class="close" id="closeDetail" aria-label="Close">✕</button>
@@ -275,11 +295,14 @@
       </section>
 
       <section>
-        <h3>Method</h3>
-        <ol class="steps">${r.steps.map((s, i) => `<li>${markStep(s)}${zhLine(r.stepsZh?.[i])}</li>`).join("")}</ol>
+        <div class="d-head">
+          <h3>Method</h3>
+          <div class="seg" role="group" aria-label="Method language"><button data-lang="en" class="${zh ? "" : "on"}" aria-pressed="${!zh}">EN</button><button data-lang="zh" class="${zh ? "on" : ""}" aria-pressed="${zh}" lang="zh">中文</button></div>
+        </div>
+        <ol class="steps"${zh ? ' lang="zh"' : ""}>${r.steps.map((s, i) => `<li>${step(s, i)}</li>`).join("")}</ol>
         ${r.filled ? `<p class="filled">${esc(r.filled)}</p>` : ""}
-        ${r.tips ? r.tips.map((t, i) => `<p class="tip"><b>Tip</b> ${esc(t)}${zhLine(r.tipsZh?.[i])}</p>`).join("") : ""}
-        ${r.batch ? `<p class="tip"><b>Batch</b> ${esc(r.batch)}${zhLine(r.batchZh)}</p>` : ""}
+        ${r.tips ? r.tips.map((t, i) => `<p class="tip"><b>${zh ? "提示" : "Tip"}</b> ${note(t, r.tipsZh?.[i])}</p>`).join("") : ""}
+        ${r.batch ? `<p class="tip"><b>${zh ? "批量" : "Batch"}</b> ${note(r.batch, r.batchZh)}</p>` : ""}
       </section>
 
       <section class="d-taste">
@@ -555,6 +578,7 @@
     }
     else if (d.serv) { state.servings = Math.min(24, Math.max(1, state.servings + +d.serv)); renderDetail(currentId()); }
     else if (d.unit) { state.unit = d.unit; renderDetail(currentId()); }
+    else if (d.lang) { state.lang = d.lang; localStorage.setItem(LANG_KEY, d.lang); renderDetail(currentId()); }
     else if (d.map) {
       e.preventDefault();
       if (lastPointer === "touch" && e.detail !== 0 && armedDot !== d.map) { armedDot = d.map; showMapTip(t); return; }
