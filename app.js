@@ -1,5 +1,5 @@
 (() => {
-  const { ingredients, recipes, tagGroups: TAG_GROUPS = [], terms: TERMS = {} } = window.BAR;
+  const { ingredients, recipes, tagGroups: TAG_GROUPS = [] } = window.BAR;
   const TAG_ZH = Object.assign({}, ...TAG_GROUPS.map(g => g.tags));
   const CARD_TAGS = new Set(TAG_GROUPS.filter(g => g.onCards).flatMap(g => Object.keys(g.tags)));
   const ING = Object.fromEntries(ingredients.map(i => [i.id, i]));
@@ -254,7 +254,21 @@
   }
 
   /* ---------- detail ---------- */
-  const zhSub = zh => zh ? `<small lang="zh">${esc(zh)}</small>` : ""; // Chinese under an English value
+  // Glasses drawn as simple line icons (32×32). "Coupe or rocks" shows both; a glass with no icon keeps its name.
+  const GLASS_ICONS = {
+    coupe: '<path d="M5 8h22"/><path d="M5 8c0 4.4 4.9 7 11 7s11-2.6 11-7"/><path d="M16 15v11"/><path d="M10.5 26.5h11"/>',
+    rocks: '<path d="M8 10l1.2 16.5h13.6L24 10"/><path d="M9 22.5h14"/>',
+    highball: '<path d="M10.5 3.5l.9 23h9.2l.9-23"/><path d="M11.2 23h9.6"/>',
+    martini: '<path d="M5 7h22L16 18z"/><path d="M16 18v8"/><path d="M11 26.5h10"/>',
+    flute: '<path d="M12.5 3.5h7l-.6 11a2.9 2.9 0 0 1-5.8 0z"/><path d="M16 17.5v9"/><path d="M12 26.5h8"/>',
+    wine: '<path d="M10 4h12c0 7-2.5 11-6 11s-6-4-6-11z"/><path d="M16 15v11"/><path d="M11 26.5h10"/>'
+  };
+  function glassIcons(glass) {
+    const kinds = glass.toLowerCase().split(/\s+or\s+/);
+    if (!kinds.every(k => GLASS_ICONS[k])) return esc(glass);
+    return `<span class="glass-ico" role="img" aria-label="${esc(glass)}" title="${esc(glass)}">${
+      kinds.map(k => `<svg viewBox="0 0 32 32" aria-hidden="true">${GLASS_ICONS[k]}</svg>`).join('<span class="or" aria-hidden="true">/</span>')}</span>`;
+  }
   function renderDetail(id) {
     const r = recipes.find(x => x.id === id);
     if (!r) return closeDetail();
@@ -279,9 +293,9 @@
       <h2 class="d-title">${esc(r.name)}</h2>
       <p class="d-zh">${esc(r.zh)}</p>
       <dl class="d-meta">
-        <div><dt>Method</dt><dd>${esc(r.method)}${zhSub(TERMS[r.method])}</dd></div>
-        <div><dt>Glass</dt><dd>${esc(r.glass)}${zhSub(TERMS[r.glass])}</dd></div>
-        ${r.ice ? `<div><dt>Ice</dt><dd>${esc(r.ice)}${zhSub(r.iceZh)}</dd></div>` : ""}
+        <div><dt>Method</dt><dd>${esc(r.method)}</dd></div>
+        <div><dt>Glass</dt><dd>${glassIcons(r.glass)}</dd></div>
+        ${r.ice ? `<div><dt>Ice</dt><dd>${esc(r.ice)}</dd></div>` : ""}
       </dl>
 
       <section>

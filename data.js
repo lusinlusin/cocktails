@@ -23,7 +23,7 @@
  *           (bubbles are a tag, "Fizzy", not a taste)
  *   filled: steps or glass not in the original recipe were suggested
  *   stepsZh / tipsZh / batchZh: Chinese for steps, tips and batch (the Method EN / 中文 switch)
- *   iceZh; labelZh / noteZh on an ingredient line: Chinese shown under the English
+ *   labelZh / noteZh on an ingredient line: Chinese shown under the English
  *
  * TAG GROUPS — each group is one filter row; `tags` gives each tag's Chinese name.
  *   onCards: the group's tags also show on the menu cards (taste and aroma only).
@@ -86,12 +86,6 @@ window.BAR = {
     { id: "mint", en: "Mint", zh: "薄荷", cat: "garnish", aka: ["mint sprig"] },
     { id: "lemon_wheel", en: "Lemon wheel", zh: "柠檬片", cat: "garnish", akaZh: ["柠檬"] }
   ],
-
-  // Chinese for the method and glass names shown at the top of a recipe
-  terms: {
-    "Shake": "摇和", "Stir": "搅拌", "Build": "直调", "Muddle & shake": "捣压后摇和", "Shake & top": "摇和后加满",
-    "Coupe": "碟形杯", "Rocks": "古典杯", "Highball": "高球杯", "Coupe or rocks": "碟形杯或古典杯"
-  },
 
   tagGroups: [
     { label: "Style", onCards: true, tags: {   // how it tastes or smells
@@ -261,7 +255,7 @@ window.BAR = {
     {
       id: "coconut-pandan-old-fashioned",
       name: "Coconut Pandan Old Fashioned", zh: "椰香斑斓古典",
-      method: "Stir", glass: "Rocks", ice: "1 large cube, or 2–3 small", iceZh: "1 块大冰块，或 2–3 块小冰块",
+      method: "Stir", glass: "Rocks", ice: "1 large cube, or 2–3 small",
       ingredients: [
         { id: "whiskey", amt: 1, unit: "oz", label: "Whiskey" },
         { id: "malibu", amt: 1, unit: "oz" },
@@ -284,7 +278,7 @@ window.BAR = {
     {
       id: "malibu-pineapple",
       name: "Malibu + Pineapple", zh: "马利宝菠萝",
-      method: "Build", glass: "Highball", ice: "Fill ⅓–½ of the glass", iceZh: "约占杯子容量的 1/3–1/2",
+      method: "Build", glass: "Highball", ice: "Fill ⅓–½ of the glass",
       ingredients: [
         { id: "malibu", amt: 2, unit: "oz" },
         { id: "pineapple_juice", amt: 4, unit: "oz" }
@@ -299,7 +293,7 @@ window.BAR = {
     {
       id: "melon-vodka-spritz",
       name: "Melon Vodka Spritz", zh: "蜜瓜伏特加气泡",
-      method: "Build", glass: "Highball", ice: "Fill ⅓–½ of the glass", iceZh: "约占杯子容量的 1/3–1/2",
+      method: "Build", glass: "Highball", ice: "Fill ⅓–½ of the glass",
       ingredients: [
         { id: "melon_liqueur", amt: 30, unit: "ml" },
         { id: "vodka", amt: 30, unit: "ml" },
