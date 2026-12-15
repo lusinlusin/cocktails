@@ -161,6 +161,7 @@
       <h3>${esc(r.name)}</h3><p class="zh">${esc(r.zh)}</p>
       <p class="ings">${ings}</p>
       ${need}
+      <div class="chips card-tags">${r.tags.map(t => `<span class="chip static">${tagLabel(t)}</span>`).join("")}</div>
       <div class="flav">${wheel(r.flavor, "sm")}</div>
     </a>`;
   }

@@ -86,11 +86,16 @@ small { font-size: .78em; color: var(--muted); }
 .card-top { display: flex; justify-content: space-between; gap: 12px; text-align: right; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .card h3 { font: 600 25px/1.1 var(--serif); margin: 12px 0 2px; }
 .card .zh { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
-.ings { margin: 0 0 12px; font-size: 13px; color: #4a4640; flex: 1; }
+.ings { margin: 0 0 12px; font-size: 13px; color: #4a4640; }
 .ings .dot { margin: 0 5px; color: var(--faint); }
 .ings .miss { color: var(--no); text-decoration: underline dotted; text-underline-offset: 3px; }
 .need { margin: -4px 0 12px; font-size: 12px; color: var(--no); }
 .need.far { color: var(--muted); }
+/* style tags sit at the bottom with the wheel, so they line up across a row */
+.card-tags { margin: auto 0 12px; gap: 4px; }
+.card-tags:empty { margin-bottom: 0; }
+.card-tags .chip { padding: 1px 7px; font-size: 11px; }
+.card-tags .chip small { margin-left: 3px; font-size: 10px; }
 .flav { border-top: 1px solid var(--line); padding-top: 12px; }
 
 /* taste wheel */
