@@ -16,11 +16,13 @@
      without touching yours; it only becomes yours once you change a selection. */
   const KEY = "cocktail.have";
   const LANG_KEY = "cocktail.methodLang"; // "en" or "zh": which language the Method section shows
+  const DRAFT_KEY = "cocktail.stockDraft";  // the stock page's unsent edits, on this device
+  const REPO = "lusinlusin/cocktails";      // "Publish" opens a stock issue here (.github/workflows/today-stock.yml)
   const loadBar = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
   const known = ids => ids.filter(id => ING[id]);
   const sharedParam = new URLSearchParams(location.search).get("have");
 
-  const state = { have: new Set(), shared: sharedParam != null, q: "", base: null, tags: new Set(), openRows: new Set(), lang: localStorage.getItem(LANG_KEY) === "zh" ? "zh" : "en", flavor: {}, unit: "oz", servings: 1 };
+  const state = { have: new Set(), shared: sharedParam != null, q: "", base: null, tags: new Set(), openRows: new Set(), today: null, published: null, todayOnly: true, draft: null, lang: localStorage.getItem(LANG_KEY) === "zh" ? "zh" : "en", flavor: {}, unit: "oz", servings: 1 };
   known(state.shared ? sharedParam.split(",") : loadBar()).forEach(id => state.have.add(id));
 
   const $ = s => document.querySelector(s);
@@ -40,6 +42,29 @@
   const shortName = l => opts(l).map(id => ING[id].en).join(" / ");
   const families = r => [...new Set(required(r).flatMap(l => opts(l).map(id => ING[id]).filter(i => i.cat === "spirit").map(i => i.family)))];
 
+  /* ---------- today's stock ---------- */
+  // today.json (written by the publish workflow) lists the bar's stock: `have` and `low` ingredient ids;
+  // anything not listed is out. Only with "on": true does the menu show today's availability. With no
+  // file, or "on": false, the site is the plain menu.
+  // Levels: 2 have, 1 low, 0 out. Stock follows the same rules as My Bar (bourbon counts as whiskey,
+  // sugar as simple syrup), and a line with alternatives is as good as its best one.
+  const LEVELS = [[2, "Have", "有"], [1, "Low", "少"], [0, "Out", "无"]];
+  const stockMap = s => new Map([...(s.have || []).map(id => [id, 2]), ...(s.low || []).map(id => [id, 1])].filter(([id]) => ING[id]));
+  function level(req, st) {
+    let v = st.get(req) || 0;
+    for (const [h, lv] of st) if (lv > v && ancestors(h).includes(req)) v = lv;
+    for (const f of ING[req]?.from || []) v = Math.max(v, level(f, st));
+    return v;
+  }
+  // A drink is as available as its scarcest required line; garnishes never count.
+  function stockStatus(r, st) {
+    const lines = required(r).map(l => [l, Math.max(...opts(l).map(id => level(id, st)))]);
+    const at = v => lines.filter(([, x]) => x === v).map(([l]) => l);
+    return { lv: Math.min(...lines.map(([, x]) => x)), out: at(0), low: at(1) };
+  }
+  const todayOf = r => state.today?.status[r.id];
+  const fmtWhen = iso => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
   /* ---------- filters ---------- */
   // One filter row per tag group, tags in each row ordered by how many drinks use them.
   const TAG_ROWS = (() => {
@@ -51,7 +76,9 @@
     })).filter(row => row.tags.length);
   })();
 
+  const hiddenToday = r => state.today && state.todayOnly && todayOf(r).lv === 0;
   function matches(r) {
+    if (hiddenToday(r)) return false;
     if (state.q) {
       const hay = [r.name, r.zh, ...r.tags, ...r.tags.map(t => TAG_ZH[t] || ""), r.method, r.glass,
         ...r.ingredients.flatMap(l => opts(l).flatMap(id => [ING[id].en, ING[id].zh]))].join(" ").toLowerCase();
@@ -169,12 +196,16 @@
     const need = !barOn || !miss.length ? "" : miss.length === 1
       ? `<p class="need">Need ${esc(shortName(miss[0]))}</p>`
       : `<p class="need far">Missing ${miss.length}</p>`;
-    return `<a class="card" href="#/${r.id}" data-id="${r.id}">
+    const td = todayOf(r);
+    const today = !td || td.lv === 2 ? "" : td.lv === 1
+      ? `<p class="today-st low">Limited today <small>今日少量</small></p>`
+      : `<p class="today-st out">Not today <small>今天没有</small></p>`;
+    return `<a class="card${td && td.lv === 0 ? " not-today" : ""}" href="#/${r.id}" data-id="${r.id}">
       <div class="card-head">
         <div class="card-top"><span class="num">${NUM[r.id]}</span><span class="meta">${esc(r.method)}<span class="sep">·</span>${glassIcons(r.glass)}</span></div>
         <h3>${esc(r.name)}</h3><p class="zh">${esc(r.zh)}</p>
         <p class="ings">${ings}</p>
-        ${need}
+        ${today}${need}
       </div>
       <div class="flav">${wheel(r.flavor, "sm")}</div>
       <div class="chips card-tags">${r.tags.filter(t => CARD_TAGS.has(t)).map(t => `<span class="chip static">${tagLabel(t)}</span>`).join("")}</div>
@@ -195,7 +226,9 @@
     const list = recipes.filter(matches);
     const out = [];
     if (!list.length) {
-      out.push(`<p class="empty">No drinks match these filters. <button class="link" id="resetFilters">Reset filters</button></p>`);
+      out.push(recipes.some(hiddenToday)
+        ? `<p class="empty">Nothing on today's menu matches. <button class="link" id="resetFilters">Reset filters</button> <button class="link" data-todayonly="1">Show all drinks</button></p>`
+        : `<p class="empty">No drinks match these filters. <button class="link" id="resetFilters">Reset filters</button></p>`);
     } else if (!state.have.size) {
       out.push(`<div class="grid">${list.map(r => card(r, [])).join("")}</div>`);
     } else {
@@ -216,7 +249,20 @@
     }
     $("#results").innerHTML = out.join("");
     const ready = recipes.filter(r => !missing(r).length).length;
-    $("#count").textContent = `${recipes.length} drinks` + (state.have.size ? ` · ${ready} ready to make` : "");
+    const onToday = state.today ? recipes.filter(r => todayOf(r).lv > 0).length : 0;
+    $("#count").textContent = `${recipes.length} drinks` + (state.today ? ` · ${onToday} on today` : "") + (state.have.size ? ` · ${ready} ready to make` : "");
+  }
+
+  // The strip above the menu while today's menu is on: what's on, when it was updated, and show all / only today's.
+  function renderToday() {
+    const t = state.today, el = $("#today");
+    el.hidden = !t;
+    if (!t) { el.innerHTML = ""; return; }
+    const on = recipes.filter(r => todayOf(r).lv > 0).length, low = recipes.filter(r => todayOf(r).lv === 1).length;
+    el.innerHTML = `<span class="lbl">Today's menu<small>今日供应</small></span>
+      <span class="sum">${on} of ${recipes.length} on${low ? ` · ${low} limited` : ""}</span>
+      <span class="when">Updated ${esc(fmtWhen(t.updated))}</span>
+      <button class="link" data-todayonly="1" aria-pressed="${!state.todayOnly}">${state.todayOnly ? "Show all 显示全部" : "Only today's 只看今天的"}</button>`;
   }
 
   /* ---------- method highlighting ---------- */
@@ -269,6 +315,14 @@
     return `<span class="glass-ico" role="img" aria-label="${esc(glass)}" title="${esc(glass)}">${
       kinds.map(k => `<svg viewBox="0 0 32 32" aria-hidden="true">${GLASS_ICONS[k]}</svg>`).join('<span class="or" aria-hidden="true">/</span>')}</span>`;
   }
+  function detailToday(r) {
+    const td = todayOf(r);
+    if (!td || td.lv === 2) return "";
+    const names = ls => esc(ls.map(shortName).join(", "));
+    return td.lv === 1
+      ? `<p class="d-today low"><b>Limited today</b> 今日少量 · running low on ${names(td.low)}</p>`
+      : `<p class="d-today out"><b>Not today</b> 今天没有 · out of ${names(td.out)}</p>`;
+  }
   function renderDetail(id) {
     const r = recipes.find(x => x.id === id);
     if (!r) return closeDetail();
@@ -292,6 +346,7 @@
       <p class="eyebrow">No. ${NUM[r.id]} · ${esc(families(r).join(" / "))}</p>
       <h2 class="d-title">${esc(r.name)}</h2>
       <p class="d-zh">${esc(r.zh)}</p>
+      ${detailToday(r)}
       <dl class="d-meta">
         <div><dt>Method</dt><dd>${esc(r.method)}</dd></div>
         <div><dt>Glass</dt><dd>${glassIcons(r.glass)}</dd></div>
@@ -406,7 +461,7 @@
 
     // The whole map is always laid out first, so a zoomed quadrant keeps the same arrangement, only bigger.
     const pts = recipes.map(r => ({
-      r, miss: missing(r), on: matches(r),
+      r, miss: missing(r), on: matches(r) && todayOf(r)?.lv !== 0,
       vx: AXES.x.at(r.flavor) + (unit(r.id, 1) - 0.5) * 0.7,
       vy: AXES.y.at(r.flavor) + (unit(r.id, 2) - 0.5) * 0.7
     }));
@@ -510,7 +565,7 @@
     const unnamed = shown.filter(p => p.on && !p.label).length;
     $("#mapNote").textContent = [
       zq ? `${shown.length} ${shown.length === 1 ? "drink" : "drinks"} here.` : unnamed ? `${unnamed} more ${unnamed === 1 ? "name" : "names"} show when you zoom in: pick a corner's name.` : "Pick a corner's name to zoom in.",
-      recipes.some(r => !matches(r)) ? "Faded dots don't match your current filters." : ""
+      pts.every(p => p.on) ? "" : pts.some(p => todayOf(p.r)?.lv === 0) ? "Faded dots aren't on today's menu or don't match your filters." : "Faded dots don't match your current filters."
     ].filter(Boolean).join(" ");
 
     // Hover or keyboard focus names the drink and, with a bar set, says whether you can make it.
@@ -521,6 +576,8 @@
       tip.replaceChildren();
       line("b", "", p.r.name); line("span", "zh", p.r.zh);
       if (barOn) line("div", "st " + status(p), !p.miss.length ? "Ready to make" : p.miss.length === 1 ? `Need ${shortName(p.miss[0])}` : `Missing ${p.miss.length}`);
+      const td = todayOf(p.r);
+      if (td && td.lv < 2) line("div", "st " + (td.lv ? "one" : "far"), td.lv ? "Limited today" : "Not today");
       if (touch) line("div", "hint", "Tap again to open");
       tip.hidden = false;
       let left = p.x + 14, top = p.y - tip.offsetHeight - 10;
@@ -539,6 +596,150 @@
     armedDot = null;
   }
 
+  /* ---------- stock page (#stock) and review page (#review?…) ---------- */
+  // A bartender marks the bar's stock on #stock and sends the owner a #review link with it. The owner
+  // checks the changes there and publishes through a GitHub issue; the site only changes after that.
+  const publishedMap = () => state.published ? stockMap(state.published) : new Map();
+  const idsAt = (st, v) => ingredients.filter(i => (st.get(i.id) || 0) === v).map(i => i.id);
+  const ingNames = ids => ids.map(id => ING[id].pick || ING[id].en).join(", ");
+  // Unsent edits survive a reload on this device, until a newer stock is published.
+  function loadDraft() {
+    try {
+      const d = JSON.parse(localStorage.getItem(DRAFT_KEY));
+      if (d && d.base === (state.published?.updated || null)) return stockMap(d);
+    } catch { /* no draft */ }
+    return publishedMap();
+  }
+  function saveDraft() {
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ base: state.published?.updated || null, have: idsAt(state.draft, 2), low: idsAt(state.draft, 1) })); } catch { /* storage blocked */ }
+  }
+  const reviewHash = st => "#review?" + new URLSearchParams({ have: idsAt(st, 2).join(","), low: idsAt(st, 1).join(","), t: Math.floor(Date.now() / 1000) }).toString().replace(/%2C/g, ",");
+
+  function stockSummary(st) {
+    const n = [0, 0, 0]; recipes.forEach(r => n[stockStatus(r, st).lv]++);
+    return `<b>${n[2] + n[1]} of ${recipes.length}</b> drinks on${n[1] ? ` · ${n[1]} limited` : ""}<small>${n[2] + n[1]} 杯能做${n[1] ? `，${n[1]} 杯少量` : ""}</small>`;
+  }
+  const levelSeg = (id, v, label) => `<div class="seg st" role="group" aria-label="${esc(label)}">${LEVELS.map(([lv, en, zh]) =>
+    `<button data-stock="${id}" data-lv="${lv}" class="lv${lv}${v === lv ? " on" : ""}" aria-pressed="${v === lv}">${en}<small>${zh}</small></button>`).join("")}</div>`;
+
+  function renderStock() {
+    if (!state.draft) state.draft = loadDraft();
+    const st = state.draft, pub = state.published;
+    $("#detail").className = "detail wide";
+    $("#detail").innerHTML = `
+      <button class="close" id="closeDetail" aria-label="Close">✕</button>
+      <p class="eyebrow">Bar stock · 吧台库存</p>
+      <h2 class="d-title">What's in stock?</h2>
+      <p class="d-zh">Mark each one Have, Low or Out, then send it to the owner. The site doesn't change until they publish it.<br>每样选「有 / 少 / 无」，然后发给店主。店主发布后网站才会更新。</p>
+      <div class="stock-tools">
+        <button class="link" data-all="2">All in 全部有</button>
+        <button class="link" data-all="0">All out 全部无</button>
+        ${pub ? `<button class="link" id="stockReset">Reset to published 恢复已发布</button><span class="when">Published ${esc(fmtWhen(pub.updated))}${pub.on ? "" : " · menu off"}</span>` : ""}
+      </div>
+      ${CATS.map(([cat, label]) => {
+        const items = ingredients.filter(i => i.cat === cat);
+        return items.length ? `<div class="stock-group"><h3>${label}</h3><ul class="stock-list">${items.map(i =>
+          `<li class="stock-row"><span class="nm">${esc(i.pick || i.en)}<small>${esc(i.pickZh || i.zh)}</small></span>${levelSeg(i.id, st.get(i.id) || 0, i.en)}</li>`).join("")}</ul></div>` : "";
+      }).join("")}
+      <div class="stock-foot">
+        <p class="stock-sum" id="stockSum">${stockSummary(st)}</p>
+        <button class="pick-btn" id="sendStock">Send to owner<small>发给店主</small></button>
+        <p class="stock-more"><a class="link" href="${reviewHash(st)}" id="reviewSelf">Publish myself 自己发布</a>${
+          pub?.on ? `<a class="link" href="#review?off=1">Turn off today's menu 关闭今日供应</a>` : ""}</p>
+      </div>`;
+    $("#overlay").hidden = false;
+    document.body.classList.add("noscroll");
+  }
+  // A tap changes one row: update that row and the summary in place, so the page doesn't jump.
+  function setStock(id, lv) {
+    lv ? state.draft.set(id, lv) : state.draft.delete(id);
+    saveDraft();
+    document.querySelectorAll(`[data-stock="${id}"]`).forEach(b => { const on = +b.dataset.lv === lv; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    $("#stockSum").innerHTML = stockSummary(state.draft);
+    $("#reviewSelf").href = reviewHash(state.draft);
+  }
+  // The phone's share sheet where there is one (WeChat, Messages…), otherwise copy the link.
+  function sendStock(btn) {
+    const url = location.origin + location.pathname + reviewHash(state.draft);
+    if (navigator.share) { navigator.share({ title: "Bar stock", text: "Today's bar stock, for you to review and publish", url }).catch(() => {}); return; }
+    const label = btn.firstChild, done = () => { label.textContent = "Link copied"; setTimeout(() => label.textContent = "Send to owner", 1600); };
+    navigator.clipboard?.writeText(url).then(done, () => prompt("Copy this link:", url)) ?? prompt("Copy this link:", url);
+  }
+
+  function parseReview() {
+    const q = location.hash.indexOf("?"), p = new URLSearchParams(q < 0 ? "" : location.hash.slice(q + 1));
+    const t = +p.get("t") || null;
+    if (p.get("off")) return { off: true, t };
+    const list = k => (p.get(k) || "").split(",").filter(Boolean);
+    return { off: false, t, st: stockMap({ have: list("have"), low: list("low") }) };
+  }
+  // GitHub's new-issue page with the stock filled in; the workflow publishes it when the owner submits it.
+  function issueUrl(rv) {
+    let title, lines, data;
+    if (rv.off) {
+      title = "Turn off today's menu";
+      lines = ["Turns off today's menu: the site goes back to the full menu."];
+      data = { on: false };
+    } else {
+      const on = recipes.filter(r => stockStatus(r, rv.st).lv > 0).length;
+      title = "Today's stock · " + new Date((rv.t || Date.now() / 1000) * 1000).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+      lines = [`**Drinks on:** ${on} of ${recipes.length}`, `**Low:** ${ingNames(idsAt(rv.st, 1)) || "none"}`, `**Out:** ${ingNames(idsAt(rv.st, 0)) || "none"}`];
+      data = { on: true, have: idsAt(rv.st, 2), low: idsAt(rv.st, 1) };
+    }
+    const body = [...lines, "", "Submitting this issue publishes it to the site. Only issues opened by the repo owner are applied.", "",
+      "<!-- cocktail-stock: the block below is what gets published -->", "```json", JSON.stringify(data), "```"].join("\n");
+    return `https://github.com/${REPO}/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
+  }
+
+  function renderReview() {
+    const rv = parseReview(), pub = state.published, pubSt = publishedMap();
+    const drinks = rs => rs.map(r => esc(r.name)).join(", ");
+    const row = (label, zh, value, cls = "") => value ? `<dt>${label}<small>${zh}</small></dt><dd class="${cls}">${value}</dd>` : "";
+    let main;
+    if (rv.off) {
+      main = `<p class="rv-lead">The site goes back to the full menu, as it was before. The stock list is kept for next time.<br>网站恢复成完整菜单，库存记录会保留到下次。</p>`;
+    } else {
+      const now = Object.fromEntries(recipes.map(r => [r.id, stockStatus(r, rv.st)]));
+      const was = Object.fromEntries(recipes.map(r => [r.id, stockStatus(r, pubSt)]));
+      const lv = (st, id) => st.get(id) || 0;
+      const ing = test => ingNames(ingredients.filter(i => test(lv(pubSt, i.id), lv(rv.st, i.id))).map(i => i.id));
+      const changes = !pub ? "" : [
+        row("Now out", "没有了", esc(ing((a, b) => a > 0 && b === 0)), "out"),
+        row("Running low", "快没了", esc(ing((a, b) => b === 1 && a !== 1)), "low"),
+        row("Back in", "有了", esc(ing((a, b) => b === 2 && a !== 2)), "ok"),
+        row("Drinks now on", "新能做", drinks(recipes.filter(r => !was[r.id].lv && now[r.id].lv)), "ok"),
+        row("Drinks now off", "做不了了", drinks(recipes.filter(r => was[r.id].lv && !now[r.id].lv)), "out")
+      ].join("");
+      const status = !pub ? "Nothing is published yet: publishing turns today's menu on. 还没发布过，发布后网站会显示今日供应。"
+        : !pub.on ? "Today's menu is off: publishing turns it on. 今日供应目前是关的，发布后会打开。" : "";
+      const on = recipes.filter(r => now[r.id].lv === 2), low = recipes.filter(r => now[r.id].lv === 1), off = recipes.filter(r => !now[r.id].lv);
+      main = `
+        ${status ? `<p class="rv-lead">${status}</p>` : ""}
+        ${pub ? `<section><h3>Changes</h3><p class="rv-since">Since the stock published ${esc(fmtWhen(pub.updated))} · 与上次发布相比</p>
+          ${changes ? `<dl class="rv-list">${changes}</dl>` : `<p class="rv-none">No changes. 没有变化。</p>`}</section>` : ""}
+        <section><h3>Drinks with this stock</h3><dl class="rv-list">
+          ${row("On", "能做", drinks(on), "ok")}${row("Limited", "少量", drinks(low), "low")}${row("Not today", "今天没有", drinks(off), "out")}
+        </dl></section>
+        <details class="rv-full"><summary>Full stock 全部库存</summary><dl class="rv-list">
+          ${LEVELS.map(([v, en, zh]) => row(en, zh, esc(ingNames(idsAt(rv.st, v))))).join("")}
+        </dl></details>`;
+    }
+    $("#detail").className = "detail";
+    $("#detail").innerHTML = `
+      <button class="close" id="closeDetail" aria-label="Close">✕</button>
+      <p class="eyebrow">Review · 审核${rv.t ? ` · sent ${esc(fmtWhen(rv.t * 1000))}` : ""}</p>
+      <h2 class="d-title">${rv.off ? "Turn off today's menu" : "Today's stock"}</h2>
+      <p class="d-zh">${rv.off ? "关闭今日供应" : "今日库存"}</p>
+      ${main}
+      <div class="rv-acts">
+        <a class="pick-btn" href="${esc(issueUrl(rv))}" target="_blank" rel="noopener">Publish on GitHub<small>发布</small></a>
+        ${rv.off ? "" : `<button class="link" id="reviewEdit">Edit 修改</button>`}
+      </div>
+      <p class="rv-note">Opens a GitHub issue with this filled in. Submit it and the site updates in a minute or two. Only issues from the owner's GitHub account are published.<br>会打开一个填好内容的 GitHub issue，提交后一两分钟网站就会更新。只有店主的 GitHub 账号提交的才会生效。</p>`;
+    $("#overlay").hidden = false;
+    document.body.classList.add("noscroll");
+  }
+
   function closeDetail() {
     if (returnToMap) { returnToMap = false; history.back(); return; }
     mapZoom = null;
@@ -551,6 +752,8 @@
   function route() {
     $("#overlay").scrollTop = 0;
     if (location.hash === "#pick") { returnToMap = false; return renderPick(); }
+    if (location.hash === "#stock") { returnToMap = false; return todayReady.then(renderStock); }
+    if (location.hash.startsWith("#review")) { returnToMap = false; return todayReady.then(renderReview); }
     const id = currentId();
     if (id) { state.servings = 1; renderDetail(id); }
     else { returnToMap = false; mapZoom = null; $("#overlay").hidden = true; document.body.classList.remove("noscroll"); }
@@ -577,7 +780,7 @@
   }
   const shareUrl = () => location.href.split(/[?#]/)[0] + (state.have.size ? "?have=" + [...state.have].join(",") : "");
 
-  function renderAll() { renderPicker(); renderFilters(); renderResults(); }
+  function renderAll() { renderPicker(); renderFilters(); renderToday(); renderResults(); }
 
   /* ---------- events ---------- */
   document.addEventListener("click", e => {
@@ -585,6 +788,12 @@
     if (!t) { if (e.target === $("#overlay")) closeDetail(); return; }
     const d = t.dataset;
     if (d.ing) { state.have.has(d.ing) ? state.have.delete(d.ing) : state.have.add(d.ing); barChanged(); }
+    else if (d.stock) setStock(d.stock, +d.lv);
+    else if (d.all) { state.draft = new Map(+d.all ? ingredients.map(i => [i.id, +d.all]) : []); saveDraft(); renderStock(); }
+    else if (t.id === "stockReset") { state.draft = publishedMap(); try { localStorage.removeItem(DRAFT_KEY); } catch { /* storage blocked */ } renderStock(); }
+    else if (t.id === "sendStock") sendStock(t);
+    else if (t.id === "reviewEdit") { state.draft = new Map(parseReview().st); saveDraft(); location.hash = "stock"; }
+    else if (d.todayonly) { state.todayOnly = !state.todayOnly; renderToday(); renderResults(); }
     else if (d.base) { state.base = state.base === d.base ? null : d.base; renderFilters(); renderResults(); }
     else if (d.tag) { state.tags.has(d.tag) ? state.tags.delete(d.tag) : state.tags.add(d.tag); renderFilters(); renderResults(); }
     else if (d.flavor) {
@@ -627,6 +836,23 @@
   window.addEventListener("hashchange", route);
   window.addEventListener("popstate", route);
 
+  // today.json is fetched fresh each visit (GitHub Pages would otherwise serve a copy up to 10 minutes old).
+  // Until it arrives, or if there is none, the page is the plain menu.
+  const todayReady = fetch("today.json?t=" + Date.now(), { cache: "no-store" })
+    .then(res => res.ok ? res.json() : null).catch(() => null)
+    .then(json => {
+      if (!json || typeof json !== "object" || !json.updated) return; // the repo's starting file is just {"on": false}
+      state.published = { on: json.on === true, updated: json.updated || null, have: json.have || [], low: json.low || [] };
+      if (!state.published.on) return;
+      const st = stockMap(state.published);
+      state.today = { updated: state.published.updated, status: Object.fromEntries(recipes.map(r => [r.id, stockStatus(r, st)])) };
+    });
+
   renderAll();
   route();
+  todayReady.then(() => {
+    if (!state.today) return;
+    renderAll();
+    if (currentId()) renderDetail(currentId()); else if (location.hash === "#pick") drawMap();
+  });
 })();

@@ -1,0 +1,58 @@
+# Publishes today's bar stock to the site.
+# The site's review page (#review) opens a GitHub issue with the stock in it. When the repo owner submits
+# that issue, this writes today.json, pushes it, and closes the issue; the site then shows today's menu.
+# Issues from anyone else are ignored.
+name: Publish today's stock
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+  pages: write
+
+concurrency:
+  group: today-stock
+
+jobs:
+  publish:
+    if: github.event.issue.author_association == 'OWNER' && contains(github.event.issue.body, 'cocktail-stock')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Write today.json from the issue
+        env:
+          BODY: ${{ github.event.issue.body }}
+          OPENED: ${{ github.event.issue.created_at }}
+        run: node .github/scripts/publish-stock.js
+
+      - name: Commit and push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add today.json
+          if git diff --cached --quiet; then echo "today.json is unchanged"; exit 0; fi
+          git commit -m "Today's stock (issue #${{ github.event.issue.number }})"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: Rebuild the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" --silent || echo "The push will rebuild the site."
+
+      - name: Close the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue close "${{ github.event.issue.number }}" -R "${{ github.repository }}" --comment "Published. The site shows it in a minute or two."
+
+      - name: Say what went wrong
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          msg=$(cat "$RUNNER_TEMP/stock-error.txt" 2>/dev/null || echo "see the workflow run for details.")
+          gh issue comment "${{ github.event.issue.number }}" -R "${{ github.repository }}" --body "Couldn't publish this stock: $msg"
