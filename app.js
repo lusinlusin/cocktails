@@ -171,7 +171,7 @@
       : `<p class="need far">Missing ${miss.length}</p>`;
     return `<a class="card" href="#/${r.id}" data-id="${r.id}">
       <div class="card-head">
-        <div class="card-top"><span class="num">${NUM[r.id]}</span><span class="meta">${esc(r.method)} · ${esc(r.glass)}</span></div>
+        <div class="card-top"><span class="num">${NUM[r.id]}</span><span class="meta">${esc(r.method)}<span class="sep">·</span>${glassIcons(r.glass)}</span></div>
         <h3>${esc(r.name)}</h3><p class="zh">${esc(r.zh)}</p>
         <p class="ings">${ings}</p>
         ${need}

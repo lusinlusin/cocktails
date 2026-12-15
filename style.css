@@ -132,6 +132,11 @@ small { font-size: .78em; color: var(--muted); }
 .glass-ico { display: inline-flex; align-items: center; gap: 2px; vertical-align: middle; }
 .glass-ico svg { width: 26px; height: 26px; fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 .glass-ico .or { font-size: 12px; color: var(--faint); }
+/* on a card the glass sits beside the method, smaller and in the meta grey */
+.card-top .meta { display: inline-flex; align-items: center; justify-content: flex-end; gap: 6px; }
+.card-top .sep { color: var(--faint); }
+.card-top .glass-ico svg { width: 18px; height: 18px; stroke: var(--muted); stroke-width: 1.6; }
+.card-top .glass-ico .or { font-size: 10px; }
 .detail section { margin-top: 24px; }
 .detail h3 { font: 600 22px/1 var(--serif); margin: 0 0 10px; }
 .detail h4 { font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 16px 0 4px; }

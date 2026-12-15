@@ -12,7 +12,7 @@ A static cocktail menu for GitHub Pages: recipe cards with a taste wheel (sweet,
 ## Adding a drink
 Add an object to `recipes` in `data.js` (see the schema comment at the top of that file). Each ingredient must refer to an `id` in `ingredients`. If it's a new ingredient, add it there first.
 
-The recipe page draws the glass as a line icon for Coupe, Rocks, Highball, Martini, Flute and Wine ("Coupe or rocks" shows both). Any other glass name is shown as text; to give it an icon, add it to `GLASS_ICONS` in `app.js`.
+Cards and the recipe page draw the glass as a line icon for Coupe, Rocks, Highball, Martini, Flute and Wine ("Coupe or rocks" shows both). Any other glass name is shown as text; to give it an icon, add it to `GLASS_ICONS` in `app.js`.
 
 ## My Bar and sharing
 Each visitor's picker selection is saved in their own browser (`localStorage`), so it's still there next visit. It isn't shared with anyone and doesn't sync between devices or browsers.
