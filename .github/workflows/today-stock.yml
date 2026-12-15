@@ -11,7 +11,6 @@ on:
 permissions:
   contents: write
   issues: write
-  pages: write
 
 concurrency:
   group: today-stock
@@ -37,12 +36,7 @@ jobs:
           if git diff --cached --quiet; then echo "today.json is unchanged"; exit 0; fi
           git commit -m "Today's stock (issue #${{ github.event.issue.number }})"
           git pull --rebase origin main
-          git push origin HEAD:main
-
-      - name: Rebuild the site
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" --silent || echo "The push will rebuild the site."
+          git push origin HEAD:main   # the push itself rebuilds the site
 
       - name: Close the issue
         env:
