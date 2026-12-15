@@ -163,8 +163,7 @@ small { font-size: .78em; color: var(--muted); }
 /* taste map */
 .detail.wide { max-width: 880px; }
 .map-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 0 0 12px; font-size: 13px; color: var(--muted); }
-.map-axis select { margin-left: 6px; font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; }
-.map-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-left: auto; font-size: 12px; }
+.map-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; }
 .map-legend .k { display: inline-flex; align-items: center; gap: 6px; }
 .map-legend .k::before { content: ""; width: 9px; height: 9px; border-radius: 50%; }
 .map-legend .ok::before { background: var(--ok); }
@@ -172,9 +171,11 @@ small { font-size: .78em; color: var(--muted); }
 .map-legend .far::before { background: var(--faint); }
 .map { position: relative; }
 .map-svg { display: block; overflow: visible; }
-.map-svg .g { stroke: var(--line); stroke-width: 1; }
-.map-svg .tick { font-size: 10px; fill: var(--muted); }
-.map-svg .ax { font-size: 11px; fill: var(--muted); }
+.map-svg .axis { stroke: var(--faint); stroke-width: 1; }
+.map-svg .pole { font-weight: 600; fill: var(--ink); }
+.map-svg .pole .zh { font-weight: 400; fill: var(--muted); }
+.map-svg .quad { font-family: var(--serif); font-style: italic; font-weight: 500; fill: var(--muted); }
+.map-svg .quad .zh { font-family: var(--sans); font-style: normal; fill: var(--faint); }
 .map-svg .pt { cursor: pointer; outline: none; }
 .map-svg .hitarea { fill: transparent; }
 .map-svg .dot { fill: var(--ink); stroke: var(--card); stroke-width: 2; }
@@ -218,7 +219,6 @@ small { font-size: .78em; color: var(--muted); }
   .filters { margin-bottom: 18px; }
   .pick-btn { padding: 0 12px; }
   .pick-btn small { display: none; }
-  .map-legend { margin-left: 0; }
   .filter-box { border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
   .filter-body { display: none; padding: 0 16px 16px; }
   .filters.open .filter-body { display: block; margin-top: 0; }
