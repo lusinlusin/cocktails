@@ -151,8 +151,7 @@ window.BAR = {
         { id: "aperol", amt: 1, unit: "oz" },
         { id: "lemon", amt: 1, unit: "oz" }
       ],
-      steps: ["Shake with ice.", "Strain into a chilled coupe."],
-      filled: "Glass and straining step suggested — the original only says “shake with ice”.",
+      steps: ["Shake with ice.", "Strain into a coupe."],
       tags: ["Sour", "Bittersweet", "Equal parts", "Up"],
       flavor: { sweet: 2, sour: 3, bitter: 3, strong: 3, fizz: 0 }
     },
@@ -177,7 +176,7 @@ window.BAR = {
     {
       id: "lemongrass-gimlet",
       name: "Lemongrass Gimlet", zh: "香茅螺丝起子",
-      method: "Shake & top", glass: "Highball",
+      method: "Shake & top", glass: "Coupe, or rocks with ice",
       ingredients: [
         { id: "gin", amt: 1.5, unit: "oz" },
         { id: "st_germain", amt: 0.5, unit: "oz" },
@@ -187,11 +186,11 @@ window.BAR = {
       ],
       steps: [
         "Shake gin, St-Germain, lemongrass syrup and lime juice with ice.",
-        "Strain into a highball glass over fresh ice.",
+        "Strain into a coupe, or into a rocks glass over ice.",
         "Top with tonic."
       ],
-      filled: "Method and glass suggested — the original only lists the ingredients and “top with tonic”.",
-      tags: ["Herbal", "Floral", "Highball"],
+      filled: "Shaking is suggested — the original only lists the ingredients and “top with tonic”.",
+      tags: ["Herbal", "Floral", "Up", "Rocks"],
       flavor: { sweet: 2, sour: 2, bitter: 1, strong: 2, fizz: 4 }
     },
     {
