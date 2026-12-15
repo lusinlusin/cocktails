@@ -7,7 +7,7 @@
     ["syrup", "Syrups"], ["fresh", "Fresh & juice"], ["mixer", "Mixers"],
     ["pantry", "Pantry"], ["garnish", "Garnish"]
   ];
-  const FLAVORS = [["sweet", "Sweet", "甜"], ["sour", "Sour", "酸"], ["bitter", "Bitter", "苦"], ["strong", "Strong", "烈"], ["fizz", "Fizz", "气泡"]];
+  const FLAVORS = [["sweet", "Sweet", "甜"], ["sour", "Sour", "酸"], ["bitter", "Bitter", "苦"], ["strong", "Strong", "烈"], ["refreshing", "Refreshing", "清爽"]];
   const FAMILIES = ["Vodka", "Gin", "Whiskey", "Tequila", "Rum"];
 
   /* My Bar lives in this browser's localStorage. A ?have= link shows someone else's bar
@@ -108,7 +108,36 @@
   }
 
   /* ---------- cards ---------- */
-  const meter = (v, cls = "") => `<span class="meter ${cls}">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= v ? "f" : ""}"></i>`).join("")}</span>`;
+  /* ---------- taste wheel ---------- */
+  // Axes clockwise from the top, so fresh/citrus drinks lean top-right and boozy/bitter ones bottom-left.
+  const WHEEL = ["refreshing", "sour", "sweet", "bitter", "strong"].map(k => FLAVORS.find(f => f[0] === k));
+  const WHEEL_SIZE = {
+    sm: { W: 190, H: 104, R: 36, cy: 56, gap: 6, dot: 2.5, fs: 10, lh: 12 },
+    lg: { W: 320, H: 230, R: 80, cy: 124, gap: 10, dot: 4, fs: 13, lh: 16 }
+  };
+  const n1 = v => +v.toFixed(1);
+  function wheel(f, size) {
+    const { W, H, R, cy, gap, dot, fs, lh } = WHEEL_SIZE[size], cx = W / 2, lg = size === "lg";
+    const ang = i => -Math.PI / 2 + i * 2 * Math.PI / WHEEL.length;
+    const at = (i, r) => [n1(cx + r * Math.cos(ang(i))), n1(cy + r * Math.sin(ang(i)))];
+    const poly = ps => ps.map(p => p.join(",")).join(" ");
+    const rings = [1, 2, 3, 4, 5].map(l =>
+      `<polygon class="ring${l === 5 ? " outer" : ""}" points="${poly(WHEEL.map((_, i) => at(i, R * l / 5)))}"/>`).join("");
+    const spokes = WHEEL.map((_, i) => { const [x, y] = at(i, R); return `<line class="spoke" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}"/>`; }).join("");
+    const vals = WHEEL.map(([k], i) => at(i, R * (f[k] || 0) / 5));
+    const dots = WHEEL.map(([k, en], i) => `<circle class="pt" cx="${vals[i][0]}" cy="${vals[i][1]}" r="${dot}"><title>${en}: ${f[k]}/5</title></circle>`).join("");
+    const labels = WHEEL.map(([k, en, zh], i) => {
+      const [x, y] = at(i, R + gap), c = Math.cos(ang(i)), s = Math.sin(ang(i)), lines = lg ? 2 : 1;
+      const anchor = Math.abs(c) < 0.2 ? "middle" : c > 0 ? "start" : "end";
+      const base = s < -0.9 ? y - (lines - 1) * lh - 2          // top: text sits above the point
+        : s > 0.5 ? y + fs * 0.85                                  // bottom: text hangs below
+        : y + fs * 0.35 - (lines - 1) * lh / 2;                    // sides: centred on the point
+      const val = lg ? `<tspan class="val" x="${x}" dy="${lh}">${f[k]}/5</tspan>` : "";
+      return `<text x="${x}" y="${n1(base)}" text-anchor="${anchor}">${en} <tspan class="zh">${zh}</tspan>${val}</text>`;
+    }).join("");
+    const aria = "Taste: " + WHEEL.map(([k, en]) => `${en} ${f[k]} of 5`).join(", ");
+    return `<svg class="wheel ${size}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${aria}">${rings}${spokes}<polygon class="area" points="${poly(vals)}"/>${dots}${labels}</svg>`;
+  }
 
   function card(r, miss) {
     const barOn = state.have.size > 0;
@@ -124,7 +153,7 @@
       <h3>${esc(r.name)}</h3><p class="zh">${esc(r.zh)}</p>
       <p class="ings">${ings}</p>
       ${need}
-      <div class="flav">${FLAVORS.map(([k, en]) => `<span title="${en}: ${r.flavor[k]}/5">${meter(r.flavor[k])}<em>${en}</em></span>`).join("")}</div>
+      <div class="flav">${wheel(r.flavor, "sm")}</div>
     </a>`;
   }
 
@@ -211,7 +240,7 @@
 
       <section class="d-taste">
         <h3>Taste</h3>
-        <div class="taste">${FLAVORS.map(([k, en, zh]) => `<div><span class="t-l">${en} <small>${zh}</small></span>${meter(r.flavor[k], "lg")}</div>`).join("")}</div>
+        ${wheel(r.flavor, "lg")}
         <div class="chips d-tags">${r.tags.map(t => `<span class="chip static">${esc(t)}</span>`).join("")}</div>
       </section>`;
     $("#overlay").hidden = false;

@@ -16,7 +16,8 @@
  *     amt:  number, or [min, max] for a range
  *     any:  alternatives — any one of them is enough
  *     garnish: true → optional, never blocks "can make"
- *   flavor: 0–5 for sweet / sour / bitter / strong / fizz
+ *   flavor: 0–5 for sweet / sour / bitter / strong / refreshing
+ *           (bubbles are a tag, "Fizzy", not a taste)
  *   filled: steps or glass not in the original recipe were suggested
  */
 window.BAR = {
@@ -90,7 +91,7 @@ window.BAR = {
       ],
       steps: ["Shake with ice, strain into a coupe.", "Serve with fresh lychee or raspberries on a pick."],
       tags: ["Fruity", "Spirit-forward", "Up"],
-      flavor: { sweet: 3, sour: 1, bitter: 0, strong: 5, fizz: 0 }
+      flavor: { sweet: 3, sour: 1, bitter: 0, strong: 5, refreshing: 2 }
     },
     {
       id: "yuzu-cosmo",
@@ -104,7 +105,7 @@ window.BAR = {
       ],
       steps: ["Shake with ice, strain into a coupe."],
       tags: ["Citrusy", "Fruity", "Up", "Equal parts"],
-      flavor: { sweet: 3, sour: 3, bitter: 1, strong: 3, fizz: 0 }
+      flavor: { sweet: 3, sour: 3, bitter: 1, strong: 3, refreshing: 3 }
     },
     {
       id: "raspberry-gimlet",
@@ -124,7 +125,7 @@ window.BAR = {
         "Serve with raspberries on a pick."
       ],
       tags: ["Fruity", "Sour", "Muddled", "Up"],
-      flavor: { sweet: 2, sour: 3, bitter: 0, strong: 3, fizz: 0 }
+      flavor: { sweet: 2, sour: 3, bitter: 0, strong: 3, refreshing: 3 }
     },
     {
       id: "maple-cinnamon-sour",
@@ -139,7 +140,7 @@ window.BAR = {
       steps: ["Shake with ice, strain into a glass."],
       tips: ["For a thicker foam, dry-shake everything without ice first, then shake again with ice."],
       tags: ["Sour", "Spiced", "Egg white"],
-      flavor: { sweet: 4, sour: 3, bitter: 0, strong: 3, fizz: 0 }
+      flavor: { sweet: 4, sour: 3, bitter: 0, strong: 3, refreshing: 1 }
     },
     {
       id: "paper-plane",
@@ -153,7 +154,7 @@ window.BAR = {
       ],
       steps: ["Shake with ice.", "Strain into a coupe."],
       tags: ["Sour", "Bittersweet", "Equal parts", "Up"],
-      flavor: { sweet: 2, sour: 3, bitter: 3, strong: 3, fizz: 0 }
+      flavor: { sweet: 2, sour: 3, bitter: 3, strong: 3, refreshing: 2 }
     },
     {
       id: "black-manhattan",
@@ -171,12 +172,12 @@ window.BAR = {
         "Garnish with an Amarena cherry (or a brandied cherry)."
       ],
       tags: ["Spirit-forward", "Bittersweet", "Up"],
-      flavor: { sweet: 2, sour: 0, bitter: 4, strong: 5, fizz: 0 }
+      flavor: { sweet: 2, sour: 0, bitter: 4, strong: 5, refreshing: 0 }
     },
     {
       id: "lemongrass-gimlet",
       name: "Lemongrass Gimlet", zh: "香茅螺丝起子",
-      method: "Shake & top", glass: "Coupe, or rocks with ice",
+      method: "Shake & top", glass: "Coupe or rocks",
       ingredients: [
         { id: "gin", amt: 1.5, unit: "oz" },
         { id: "st_germain", amt: 0.5, unit: "oz" },
@@ -189,8 +190,8 @@ window.BAR = {
         "Strain into a coupe, or into a rocks glass over ice.",
         "Top with tonic."
       ],
-      tags: ["Herbal", "Floral", "Up", "Rocks"],
-      flavor: { sweet: 2, sour: 2, bitter: 1, strong: 2, fizz: 4 }
+      tags: ["Herbal", "Floral", "Up", "Rocks", "Fizzy"],
+      flavor: { sweet: 2, sour: 2, bitter: 1, strong: 2, refreshing: 5 }
     },
     {
       id: "sambuca-summer",
@@ -204,8 +205,8 @@ window.BAR = {
         { id: "club_soda", amt: 0.5, unit: "oz", label: "Club soda, to top" }
       ],
       steps: ["Fill a tall glass with ice.", "Add tequila, sambuca, lime juice and agave.", "Top with 0.5 oz club soda."],
-      tags: ["Herbal", "Citrusy", "Highball"],
-      flavor: { sweet: 2, sour: 3, bitter: 0, strong: 4, fizz: 1 }
+      tags: ["Herbal", "Citrusy", "Highball", "Fizzy"],
+      flavor: { sweet: 2, sour: 3, bitter: 0, strong: 4, refreshing: 4 }
     },
     {
       id: "coconut-pandan-old-fashioned",
@@ -223,7 +224,7 @@ window.BAR = {
         "Strain into a rocks glass over 1 large cube (or 2–3 small ones)."
       ],
       tags: ["Tropical", "Spirit-forward", "Rocks"],
-      flavor: { sweet: 3, sour: 0, bitter: 1, strong: 4, fizz: 0 }
+      flavor: { sweet: 3, sour: 0, bitter: 1, strong: 4, refreshing: 1 }
     },
     {
       id: "malibu-pineapple",
@@ -236,7 +237,7 @@ window.BAR = {
       steps: ["Fill ⅓–½ of the glass with ice.", "Add Malibu, then pineapple juice. Stir briefly."],
       batch: "1 part Malibu : 2 parts pineapple juice — e.g. 750 ml Malibu + 1.5 L pineapple juice.",
       tags: ["Tropical", "Highball", "Easy", "Batchable"],
-      flavor: { sweet: 4, sour: 1, bitter: 0, strong: 1, fizz: 0 }
+      flavor: { sweet: 4, sour: 1, bitter: 0, strong: 1, refreshing: 4 }
     },
     {
       id: "melon-vodka-spritz",
@@ -257,8 +258,8 @@ window.BAR = {
         "Garnish with a mint sprig and a lemon wheel."
       ],
       batch: "Melon liqueur : vodka : lemon juice = 3 : 3 : 1. Top each glass with Sprite or 7UP when serving.",
-      tags: ["Fruity", "Highball", "Batchable"],
-      flavor: { sweet: 4, sour: 1, bitter: 0, strong: 1, fizz: 4 }
+      tags: ["Fruity", "Highball", "Batchable", "Fizzy"],
+      flavor: { sweet: 4, sour: 1, bitter: 0, strong: 1, refreshing: 5 }
     }
   ]
 };

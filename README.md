@@ -1,6 +1,6 @@
 # Cocktails
 
-A static cocktail menu for GitHub Pages: recipe cards, a detail view (oz/ml, servings scaling), tag and taste filters, and a "What's in your bar?" picker that sorts drinks into Ready to make, One ingredient away and Further away. It also suggests which bottle would unlock the most new drinks.
+A static cocktail menu for GitHub Pages: recipe cards with a taste wheel (sweet, sour, bitter, strong, refreshing), a detail view (oz/ml, servings scaling), tag and taste filters, and a "What's in your bar?" picker that sorts drinks into Ready to make, One ingredient away and Further away. It also suggests which bottle would unlock the most new drinks.
 
 ## Files
 - `index.html`, `style.css`, `app.js`: the site
