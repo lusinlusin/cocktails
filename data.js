@@ -189,7 +189,6 @@ window.BAR = {
         "Strain into a coupe, or into a rocks glass over ice.",
         "Top with tonic."
       ],
-      filled: "Shaking is suggested — the original only lists the ingredients and “top with tonic”.",
       tags: ["Herbal", "Floral", "Up", "Rocks"],
       flavor: { sweet: 2, sour: 2, bitter: 1, strong: 2, fizz: 4 }
     },
@@ -223,7 +222,6 @@ window.BAR = {
         "Stir until well chilled.",
         "Strain into a rocks glass over 1 large cube (or 2–3 small ones)."
       ],
-      filled: "Method suggested — the original lists ingredients only.",
       tags: ["Tropical", "Spirit-forward", "Rocks"],
       flavor: { sweet: 3, sour: 0, bitter: 1, strong: 4, fizz: 0 }
     },
