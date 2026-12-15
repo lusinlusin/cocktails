@@ -297,7 +297,7 @@
       <section>
         <div class="d-head">
           <h3>Method</h3>
-          <div class="seg" role="group" aria-label="Method language"><button data-lang="en" class="${zh ? "" : "on"}" aria-pressed="${!zh}">EN</button><button data-lang="zh" class="${zh ? "on" : ""}" aria-pressed="${zh}" lang="zh">中文</button></div>
+          <div class="seg sm" role="group" aria-label="Method language"><button data-lang="en" class="${zh ? "" : "on"}" aria-pressed="${!zh}">EN</button><button data-lang="zh" class="${zh ? "on" : ""}" aria-pressed="${zh}" lang="zh">中文</button></div>
         </div>
         <ol class="steps"${zh ? ' lang="zh"' : ""}>${r.steps.map((s, i) => `<li>${step(s, i)}</li>`).join("")}</ol>
         ${r.filled ? `<p class="filled">${esc(r.filled)}</p>` : ""}

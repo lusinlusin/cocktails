@@ -140,6 +140,9 @@ small { font-size: .78em; color: var(--muted); }
 .stepper button, .seg button { background: none; border: 0; padding: 4px 11px; }
 .stepper span { padding: 0 4px; min-width: 82px; text-align: center; }
 .seg button.on { background: var(--ink); color: var(--paper); }
+/* the Method language switch: a quieter, smaller version */
+.seg.sm { font-size: 11px; }
+.seg.sm button { padding: 2px 8px; line-height: 1.4; }
 .ing-list { list-style: none; margin: 0; padding: 0; }
 .ing-list li { display: flex; align-items: baseline; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--line); }
 .ing-list .amt { flex: 0 0 96px; font-variant-numeric: tabular-nums; font-weight: 500; }
@@ -233,4 +236,5 @@ small { font-size: .78em; color: var(--muted); }
   .detail { min-height: 100%; border-radius: 0; padding: 28px 20px 40px; box-shadow: none; }
   .d-title { font-size: 36px; }
   .ing-list .amt { flex-basis: 78px; }
+  .seg.sm button { padding: 4px 10px; } /* a little more to tap on a phone */
 }
