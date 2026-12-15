@@ -39,7 +39,13 @@
 
     <section class="menu">
       <div class="filters" id="filters">
-        <input type="search" id="search" placeholder="Search drinks, ingredients, tags…" autocomplete="off">
+        <div class="search-row">
+          <input type="search" id="search" placeholder="Search drinks, ingredients, tags…" autocomplete="off">
+          <button class="pick-btn" id="pickBtn">
+            <svg class="pick-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 1.5V14h12.5" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="6" cy="9.5" r="1.7"/><circle cx="9.5" cy="5.5" r="1.7"/><circle cx="12.3" cy="9.8" r="1.7"/></svg>
+            Help me pick<small>帮我选</small>
+          </button>
+        </div>
         <div class="filter-box">
           <button class="filter-toggle" id="filterToggle" aria-expanded="false">
             <span>Filters</span><span class="bar-count" id="filterCount"></span><span class="chev">▾</span>

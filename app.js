@@ -248,8 +248,10 @@
       return `<li><span class="amt">${fmtAmt(l, state.servings)}</span><span class="nm">${esc(en)}<small>${esc(zh)}${l.note ? " · " + esc(l.note) : ""}</small></span>${mark(l)}</li>`;
     };
     const req = required(r), gar = r.ingredients.filter(l => l.garnish), markStep = stepMarker(r);
+    $("#detail").className = "detail";
     $("#detail").innerHTML = `
       <button class="close" id="closeDetail" aria-label="Close">✕</button>
+      ${returnToMap ? `<p class="back-row"><button class="link" id="backToMap">← Taste map</button></p>` : ""}
       <p class="eyebrow">No. ${NUM[r.id]} · ${esc(families(r).join(" / "))}</p>
       <h2 class="d-title">${esc(r.name)}</h2>
       <p class="d-zh">${esc(r.zh)}</p>
@@ -288,14 +290,152 @@
     document.body.classList.add("noscroll");
   }
 
+  /* ---------- taste map ("Help me pick") ---------- */
+  // Every drink as a dot, placed by two of its taste scores; the reader picks which two.
+  const MAP = { x: "sweet", y: "strong" };
+  let returnToMap = false; // a drink opened from the map closes back to the map
+  // On touch screens the first tap on a dot names it, the second opens it.
+  let lastPointer = "mouse", armedDot = null, showMapTip = () => {};
+  document.addEventListener("pointerdown", e => { lastPointer = e.pointerType; }, true);
+  const flavorOf = k => FLAVORS.find(f => f[0] === k);
+  function renderPick() {
+    const opt = sel => FLAVORS.map(([k, en, zh]) => `<option value="${k}"${k === sel ? " selected" : ""}>${en} ${zh}</option>`).join("");
+    const barOn = state.have.size > 0, filtered = recipes.some(r => !matches(r));
+    $("#detail").className = "detail wide";
+    $("#detail").innerHTML = `
+      <button class="close" id="closeDetail" aria-label="Close">✕</button>
+      <p class="eyebrow">Help me pick · 帮我选</p>
+      <h2 class="d-title">Taste map</h2>
+      <p class="d-zh">Each dot is a drink, placed by two of its taste scores (0–5). Pick one to open its recipe.</p>
+      <div class="map-bar">
+        <label class="map-axis">Across <select id="mapX">${opt(MAP.x)}</select></label>
+        <label class="map-axis">Up <select id="mapY">${opt(MAP.y)}</select></label>
+        ${barOn ? `<span class="map-legend"><span class="k ok">Ready to make</span><span class="k one">One away</span><span class="k far">Further</span></span>` : ""}
+      </div>
+      <div class="map" id="map"></div>
+      ${filtered ? `<p class="map-note">Faded dots don't match your current filters.</p>` : ""}`;
+    $("#overlay").hidden = false;
+    document.body.classList.add("noscroll");
+    drawMap();
+  }
+
+  let measureCtx;
+  const textWidth = (s, px) => {
+    measureCtx = measureCtx || document.createElement("canvas").getContext("2d");
+    measureCtx.font = `${px}px ${getComputedStyle(document.body).fontFamily}`;
+    return measureCtx.measureText(s).width;
+  };
+  function drawMap() {
+    const box = $("#map");
+    if (!box) return;
+    const W = Math.round(box.clientWidth), small = W < 520;
+    const H = Math.round(small ? W : Math.min(470, Math.max(320, W * 0.58)));
+    const P = { l: 30, r: 14, t: 30, b: 34 };
+    const sx = v => P.l + (v + 0.5) / 6 * (W - P.l - P.r);
+    const sy = v => H - P.b - (v + 0.5) / 6 * (H - P.t - P.b);
+    const [, xEn, xZh] = flavorOf(MAP.x), [, yEn, yZh] = flavorOf(MAP.y);
+    const barOn = state.have.size > 0;
+    const status = p => !barOn ? "" : !p.miss.length ? "ok" : p.miss.length === 1 ? "one" : "far";
+
+    // Drinks with the same two scores sit in a small ring around their shared spot.
+    const groups = {};
+    const pts = recipes.map((r, i) => {
+      const p = { i, r, vx: r.flavor[MAP.x], vy: r.flavor[MAP.y], miss: missing(r), on: matches(r) };
+      (groups[p.vx + "," + p.vy] ||= []).push(p);
+      return p;
+    });
+    Object.values(groups).forEach(g => g.forEach((p, i) => {
+      const a = Math.PI + i * 2 * Math.PI / g.length, d = g.length > 1 ? 8 : 0;
+      p.x = sx(p.vx) + d * Math.cos(a); p.y = sy(p.vy) + d * Math.sin(a);
+    }));
+
+    // Name labels: right, left, above, below or a diagonal of the dot, the first that touches nothing.
+    // Crowded dots choose first; a name with no clean spot is left off, and hover or tap still shows it.
+    const FS = small ? 11 : 12;
+    const taken = pts.map(p => [p.x - 6, p.y - 6, p.x + 6, p.y + 6]);
+    const overlap = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+    const inside = b => b[0] >= 0 && b[2] <= W && b[1] >= 0 && b[3] <= H - P.b + 4;
+    const crowd = p => pts.filter(q => q !== p && Math.hypot(q.x - p.x, q.y - p.y) < 60).length;
+    pts.forEach(p => { p.crowd = crowd(p); });
+    [...pts].sort((a, b) => b.crowd - a.crowd || a.x - b.x).forEach(p => {
+      if (!p.on) return;
+      const w = textWidth(p.r.name, FS), h = FS, base = FS * 0.35;
+      const spots = [
+        [p.x + 9, p.y + base, "start", [p.x + 8, p.y - h / 2, p.x + 10 + w, p.y + h / 2]],
+        [p.x - 9, p.y + base, "end", [p.x - 10 - w, p.y - h / 2, p.x - 8, p.y + h / 2]],
+        [p.x, p.y - 10, "middle", [p.x - w / 2, p.y - 10 - h, p.x + w / 2, p.y - 8]],
+        [p.x, p.y + 10 + h * 0.8, "middle", [p.x - w / 2, p.y + 8, p.x + w / 2, p.y + 10 + h]],
+        [p.x + 4, p.y - 9, "start", [p.x + 4, p.y - 9 - h, p.x + 4 + w, p.y - 7]],
+        [p.x - 4, p.y - 9, "end", [p.x - 4 - w, p.y - 9 - h, p.x - 4, p.y - 7]],
+        [p.x + 4, p.y + 9 + h * 0.8, "start", [p.x + 4, p.y + 7, p.x + 4 + w, p.y + 9 + h]],
+        [p.x - 4, p.y + 9 + h * 0.8, "end", [p.x - 4 - w, p.y + 7, p.x - 4, p.y + 9 + h]]
+      ];
+      const roomy = b => [b[0] - 4, b[1], b[2] + 4, b[3]]; // keep a little air between neighbouring names
+      const cost = s => (inside(s[3]) ? 0 : 1e6) + taken.reduce((c, b, j) => j === p.i ? c : c + overlap(roomy(s[3]), b), 0);
+      const spot = spots.find(s => cost(s) === 0);
+      if (spot) { p.label = spot; taken.push(spot[3]); }
+    });
+
+    const ticks = [0, 1, 2, 3, 4, 5];
+    const grid = ticks.map(v => `
+      <line class="g" x1="${n1(sx(v))}" x2="${n1(sx(v))}" y1="${P.t}" y2="${H - P.b}"/>
+      <line class="g" x1="${P.l}" x2="${W - P.r}" y1="${n1(sy(v))}" y2="${n1(sy(v))}"/>
+      <text class="tick" x="${n1(sx(v))}" y="${H - P.b + 14}" text-anchor="middle">${v}</text>
+      <text class="tick" x="${P.l - 8}" y="${n1(sy(v) + 3.5)}" text-anchor="end">${v}</text>`).join("");
+    const titles = `
+      <text class="ax" x="${W - P.r}" y="${H - 4}" text-anchor="end">more ${esc(xEn.toLowerCase())} ${xZh} →</text>
+      <text class="ax" x="2" y="${P.t - 14}">↑ more ${esc(yEn.toLowerCase())} ${yZh}</text>`;
+    const dots = [...pts].sort((a, b) => a.on - b.on).map(p => `
+      <a class="pt ${status(p)}${p.on ? "" : " off"}" href="#/${p.r.id}" data-map="${p.r.id}" aria-label="${esc(`${p.r.name}: ${xEn} ${p.vx}, ${yEn} ${p.vy}`)}">
+        <circle class="hitarea" cx="${n1(p.x)}" cy="${n1(p.y)}" r="14"/>
+        <circle class="halo" cx="${n1(p.x)}" cy="${n1(p.y)}" r="9"/>
+        <circle class="dot" cx="${n1(p.x)}" cy="${n1(p.y)}" r="5"/>
+        ${p.label ? `<text class="pt-label" font-size="${FS}" x="${n1(p.label[0])}" y="${n1(p.label[1])}" text-anchor="${p.label[2]}">${esc(p.r.name)}</text>` : ""}
+      </a>`).join("");
+    box.innerHTML = `<svg class="map-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="Taste map: ${esc(xEn)} across, ${esc(yEn)} up">${grid}${titles}${dots}</svg><div class="map-tip" hidden></div>`;
+
+    // Hover or keyboard focus shows the drink, its two scores and, with a bar set, whether you can make it.
+    const tip = box.querySelector(".map-tip");
+    const show = (a, touch) => {
+      const p = pts.find(q => q.r.id === a.dataset.map);
+      const line = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; e.textContent = text; tip.append(e); };
+      tip.replaceChildren();
+      line("b", "", p.r.name); line("span", "zh", p.r.zh);
+      line("div", "v", `${xEn} ${p.vx}/5 · ${yEn} ${p.vy}/5`);
+      if (barOn) line("div", "st " + status(p), !p.miss.length ? "Ready to make" : p.miss.length === 1 ? `Need ${shortName(p.miss[0])}` : `Missing ${p.miss.length}`);
+      if (touch) line("div", "hint", "Tap again to open");
+      tip.hidden = false;
+      let left = p.x + 14, top = p.y - tip.offsetHeight - 10;
+      if (left + tip.offsetWidth > W) left = p.x - tip.offsetWidth - 14;
+      if (top < 0) top = p.y + 14;
+      tip.style.left = left + "px"; tip.style.top = top + "px";
+    };
+    box.onpointerover = box.onfocusin = e => { const a = e.target.closest("a.pt"); if (a) show(a); };
+    box.onpointerout = e => {
+      if (e.pointerType === "touch") return; // a tap keeps its tooltip until the next tap
+      if (!e.relatedTarget || !e.target.closest("a.pt")?.contains(e.relatedTarget)) tip.hidden = true;
+    };
+    box.onfocusout = () => { if (lastPointer !== "touch") tip.hidden = true; };
+    box.onclick = e => { if (!e.target.closest("a.pt")) { tip.hidden = true; armedDot = null; } };
+    showMapTip = a => show(a, true);
+    armedDot = null;
+  }
+
   function closeDetail() {
+    if (returnToMap) { returnToMap = false; history.back(); return; }
     $("#overlay").hidden = true;
     document.body.classList.remove("noscroll");
     if (location.hash) history.pushState(null, "", location.pathname + location.search);
   }
 
   const currentId = () => location.hash.startsWith("#/") ? decodeURIComponent(location.hash.slice(2)) : null;
-  function route() { const id = currentId(); if (id) { state.servings = 1; renderDetail(id); } else { $("#overlay").hidden = true; document.body.classList.remove("noscroll"); } }
+  function route() {
+    $("#overlay").scrollTop = 0;
+    if (location.hash === "#pick") { returnToMap = false; return renderPick(); }
+    const id = currentId();
+    if (id) { state.servings = 1; renderDetail(id); }
+    else { returnToMap = false; $("#overlay").hidden = true; document.body.classList.remove("noscroll"); }
+  }
 
   /* ---------- my bar: save / share ---------- */
   function dropSharedParam() {
@@ -335,7 +475,13 @@
     }
     else if (d.serv) { state.servings = Math.min(24, Math.max(1, state.servings + +d.serv)); renderDetail(currentId()); }
     else if (d.unit) { state.unit = d.unit; renderDetail(currentId()); }
-    else if (t.id === "closeDetail") closeDetail();
+    else if (d.map) {
+      e.preventDefault();
+      if (lastPointer === "touch" && e.detail !== 0 && armedDot !== d.map) { armedDot = d.map; showMapTip(t); return; }
+      returnToMap = true; location.hash = "/" + d.map;
+    }
+    else if (t.id === "pickBtn") location.hash = "pick";
+    else if (t.id === "closeDetail" || t.id === "backToMap") closeDetail();
     else if (t.id === "clearBar") { state.have.clear(); barChanged(); }
     else if (t.id === "myBar") backToMyBar();
     else if (t.id === "resetFilters") { state.base = null; state.tags.clear(); state.flavor = {}; state.q = ""; $("#search").value = ""; renderFilters(); renderResults(); }
@@ -349,6 +495,17 @@
     else if (d.more) { state.openRows.has(d.more) ? state.openRows.delete(d.more) : state.openRows.add(d.more); renderFilters(); }
   });
   $("#search").addEventListener("input", e => { state.q = e.target.value.trim(); renderResults(); });
+  document.addEventListener("change", e => {
+    const k = e.target.id === "mapX" ? "x" : e.target.id === "mapY" ? "y" : null;
+    if (!k) return;
+    const other = k === "x" ? "y" : "x";
+    if (e.target.value === MAP[other]) MAP[other] = MAP[k]; // picking the other axis's taste swaps the two
+    MAP[k] = e.target.value;
+    renderPick();
+  });
+  let resizeTimer;
+  window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (location.hash === "#pick") drawMap(); }, 120); });
+  document.fonts?.ready.then(() => { if (location.hash === "#pick") drawMap(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#overlay").hidden) closeDetail(); });
   window.addEventListener("hashchange", route);
   window.addEventListener("popstate", route);

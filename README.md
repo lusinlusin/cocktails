@@ -2,6 +2,8 @@
 
 A static cocktail menu for GitHub Pages: recipe cards with a taste wheel (sweet, sour, bitter, strong, refreshing), a detail view (oz/ml, servings scaling), tag and taste filters, and a "What's in your bar?" picker that sorts drinks into Ready to make, One ingredient away and Further away. It also suggests which bottle would unlock the most new drinks.
 
+"Help me pick" opens a taste map (`#pick`): every drink as a dot, placed by two taste scores you choose (sweet, sour, bitter, strong, refreshing). Click a dot to open the recipe; closing it returns to the map. On a touch screen the first tap names the dot and the second opens it.
+
 ## Files
 - `index.html`, `style.css`, `app.js`: the site
 - `data.js`: all ingredients and recipes. This is the only file you need to edit to add drinks.
