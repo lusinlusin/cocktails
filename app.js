@@ -1,5 +1,7 @@
 (() => {
-  const { ingredients, recipes, tags: TAG_ZH = {} } = window.BAR;
+  const { ingredients, recipes, tags: TAGS = {} } = window.BAR;
+  const TAG_ZH = { ...TAGS.taste, ...TAGS.other };
+  const isTasteTag = t => !!(TAGS.taste && t in TAGS.taste); // only these show on the menu cards
   const ING = Object.fromEntries(ingredients.map(i => [i.id, i]));
   const NUM = Object.fromEntries(recipes.map((r, i) => [r.id, String(i + 1).padStart(2, "0")]));
   const CATS = [
@@ -157,12 +159,14 @@
       ? `<p class="need">Need ${esc(shortName(miss[0]))}</p>`
       : `<p class="need far">Missing ${miss.length}</p>`;
     return `<a class="card" href="#/${r.id}" data-id="${r.id}">
-      <div class="card-top"><span class="num">${NUM[r.id]}</span><span class="meta">${esc(r.method)} · ${esc(r.glass)}</span></div>
-      <h3>${esc(r.name)}</h3><p class="zh">${esc(r.zh)}</p>
-      <p class="ings">${ings}</p>
-      ${need}
+      <div class="card-head">
+        <div class="card-top"><span class="num">${NUM[r.id]}</span><span class="meta">${esc(r.method)} · ${esc(r.glass)}</span></div>
+        <h3>${esc(r.name)}</h3><p class="zh">${esc(r.zh)}</p>
+        <p class="ings">${ings}</p>
+        ${need}
+      </div>
       <div class="flav">${wheel(r.flavor, "sm")}</div>
-      <div class="chips card-tags">${r.tags.map(t => `<span class="chip static">${tagLabel(t)}</span>`).join("")}</div>
+      <div class="chips card-tags">${r.tags.filter(isTasteTag).map(t => `<span class="chip static">${tagLabel(t)}</span>`).join("")}</div>
     </a>`;
   }
 
