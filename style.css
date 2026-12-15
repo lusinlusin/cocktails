@@ -129,6 +129,7 @@ small { font-size: .78em; color: var(--muted); }
 .d-meta { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0 0 6px; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .d-meta dt { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .d-meta dd { margin: 0; font-size: 14px; }
+.d-meta dd small { display: block; }
 .detail section { margin-top: 24px; }
 .detail h3 { font: 600 22px/1 var(--serif); margin: 0 0 10px; }
 .detail h4 { font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 16px 0 4px; }

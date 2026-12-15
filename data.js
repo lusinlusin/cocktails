@@ -22,7 +22,8 @@
  *   flavor: 0–5 for sweet / sour / bitter / strong / refreshing
  *           (bubbles are a tag, "Fizzy", not a taste)
  *   filled: steps or glass not in the original recipe were suggested
- *   stepsZh / tipsZh / batchZh: Chinese for steps, tips and batch, shown under the English
+ *   stepsZh / tipsZh / batchZh: Chinese for steps, tips and batch (the Method EN / 中文 switch)
+ *   iceZh; labelZh / noteZh on an ingredient line: Chinese shown under the English
  *
  * TAG GROUPS — each group is one filter row; `tags` gives each tag's Chinese name.
  *   onCards: the group's tags also show on the menu cards (taste and aroma only).
@@ -86,6 +87,12 @@ window.BAR = {
     { id: "lemon_wheel", en: "Lemon wheel", zh: "柠檬片", cat: "garnish", akaZh: ["柠檬"] }
   ],
 
+  // Chinese for the method and glass names shown at the top of a recipe
+  terms: {
+    "Shake": "摇和", "Stir": "搅拌", "Build": "直调", "Muddle & shake": "捣压后摇和", "Shake & top": "摇和后加满",
+    "Coupe": "碟形杯", "Rocks": "古典杯", "Highball": "高球杯", "Coupe or rocks": "碟形杯或古典杯"
+  },
+
   tagGroups: [
     { label: "Style", onCards: true, tags: {   // how it tastes or smells
       "Fruity": "果味", "Citrusy": "柑橘", "Tropical": "热带", "Herbal": "草本", "Floral": "花香",
@@ -104,7 +111,7 @@ window.BAR = {
         { id: "vodka", amt: 3, unit: "oz" },
         { id: "lychee_syrup", amt: 1, unit: "oz" },
         { id: "lime", amt: 0.5, unit: "oz" },
-        { any: ["lychee", "raspberries"], label: "Fresh lychee or raspberries, on a pick", garnish: true }
+        { any: ["lychee", "raspberries"], label: "Fresh lychee or raspberries, on a pick", labelZh: "新鲜荔枝或覆盆子，用酒签串起", garnish: true }
       ],
       steps: ["Shake with ice, strain into a coupe.", "Serve with fresh lychee or raspberries on a pick."],
       stepsZh: ["加冰摇匀，滤入碟形杯。", "用酒签串上新鲜荔枝或覆盆子装饰后上桌。"],
@@ -135,7 +142,7 @@ window.BAR = {
         { id: "simple_syrup", amt: 0.5, unit: "oz" },
         { id: "lime", amt: 0.75, unit: "oz" },
         { id: "raspberries", amt: 4, unit: "whole" },
-        { id: "raspberries", label: "Raspberries on a pick", garnish: true }
+        { id: "raspberries", label: "Raspberries on a pick", labelZh: "覆盆子，用酒签串起", garnish: true }
       ],
       steps: [
         "Muddle the raspberries and simple syrup in the bottom of a shaker.",
@@ -190,9 +197,9 @@ window.BAR = {
       method: "Stir", glass: "Coupe",
       ingredients: [
         { any: ["bourbon", "rye"], amt: 2, unit: "oz", label: "Bourbon or rye" },
-        { id: "amaro", amt: 1, unit: "oz", label: "Amaro Nonino (or other amaro)" },
-        { any: ["orange_bitters", "angostura"], amt: [2, 4], unit: "dash", label: "Bitters", note: "2 orange + 2 Angostura" },
-        { id: "cherry", label: "Amarena or brandied cherry", garnish: true }
+        { id: "amaro", amt: 1, unit: "oz", label: "Amaro Nonino (or other amaro)", labelZh: "诺尼诺苦酒（或其他意式苦酒）" },
+        { any: ["orange_bitters", "angostura"], amt: [2, 4], unit: "dash", label: "Bitters", labelZh: "苦精", note: "2 orange + 2 Angostura", noteZh: "橙味 2 抖 + 安高天娜 2 抖" },
+        { id: "cherry", label: "Amarena or brandied cherry", labelZh: "Amarena 樱桃或酒渍樱桃", garnish: true }
       ],
       steps: [
         "Stir in a mixing glass filled with ice.",
@@ -240,7 +247,7 @@ window.BAR = {
         { id: "sambuca", amt: 0.75, unit: "oz" },
         { id: "lime", amt: 1, unit: "oz" },
         { id: "agave", amt: 0.25, unit: "oz" },
-        { id: "club_soda", amt: 0.5, unit: "oz", label: "Club soda, to top" }
+        { id: "club_soda", amt: 0.5, unit: "oz", label: "Club soda, to top", labelZh: "苏打水，最后补上" }
       ],
       steps: ["Fill a tall glass with ice.", "Add tequila, sambuca, lime juice and agave.", "Top with 0.5 oz club soda."],
       stepsZh: [
@@ -254,7 +261,7 @@ window.BAR = {
     {
       id: "coconut-pandan-old-fashioned",
       name: "Coconut Pandan Old Fashioned", zh: "椰香斑斓古典",
-      method: "Stir", glass: "Rocks", ice: "1 large cube, or 2–3 small",
+      method: "Stir", glass: "Rocks", ice: "1 large cube, or 2–3 small", iceZh: "1 块大冰块，或 2–3 块小冰块",
       ingredients: [
         { id: "whiskey", amt: 1, unit: "oz", label: "Whiskey" },
         { id: "malibu", amt: 1, unit: "oz" },
@@ -277,7 +284,7 @@ window.BAR = {
     {
       id: "malibu-pineapple",
       name: "Malibu + Pineapple", zh: "马利宝菠萝",
-      method: "Build", glass: "Highball", ice: "Fill ⅓–½ of the glass",
+      method: "Build", glass: "Highball", ice: "Fill ⅓–½ of the glass", iceZh: "约占杯子容量的 1/3–1/2",
       ingredients: [
         { id: "malibu", amt: 2, unit: "oz" },
         { id: "pineapple_juice", amt: 4, unit: "oz" }
@@ -292,13 +299,13 @@ window.BAR = {
     {
       id: "melon-vodka-spritz",
       name: "Melon Vodka Spritz", zh: "蜜瓜伏特加气泡",
-      method: "Build", glass: "Highball", ice: "Fill ⅓–½ of the glass",
+      method: "Build", glass: "Highball", ice: "Fill ⅓–½ of the glass", iceZh: "约占杯子容量的 1/3–1/2",
       ingredients: [
         { id: "melon_liqueur", amt: 30, unit: "ml" },
         { id: "vodka", amt: 30, unit: "ml" },
         { id: "lemon", amt: 10, unit: "ml" },
         { id: "lemon_lime_soda", unit: "top" },
-        { id: "mint", label: "Mint sprig", garnish: true },
+        { id: "mint", label: "Mint sprig", labelZh: "薄荷枝", garnish: true },
         { id: "lemon_wheel", label: "Lemon wheel", garnish: true }
       ],
       steps: [

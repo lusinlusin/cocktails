@@ -1,5 +1,5 @@
 (() => {
-  const { ingredients, recipes, tagGroups: TAG_GROUPS = [] } = window.BAR;
+  const { ingredients, recipes, tagGroups: TAG_GROUPS = [], terms: TERMS = {} } = window.BAR;
   const TAG_ZH = Object.assign({}, ...TAG_GROUPS.map(g => g.tags));
   const CARD_TAGS = new Set(TAG_GROUPS.filter(g => g.onCards).flatMap(g => Object.keys(g.tags)));
   const ING = Object.fromEntries(ingredients.map(i => [i.id, i]));
@@ -254,6 +254,7 @@
   }
 
   /* ---------- detail ---------- */
+  const zhSub = zh => zh ? `<small lang="zh">${esc(zh)}</small>` : ""; // Chinese under an English value
   function renderDetail(id) {
     const r = recipes.find(x => x.id === id);
     if (!r) return closeDetail();
@@ -261,8 +262,9 @@
     const mark = l => !barOn ? "" : lineOk(l) ? `<span class="mk ok" title="You have this">✓</span>` : `<span class="mk no" title="Missing">✕</span>`;
     const row = l => {
       const en = l.label || shortName(l);
-      const zh = opts(l).map(i => ING[i].zh).join(" / ");
-      return `<li><span class="amt">${fmtAmt(l, state.servings)}</span><span class="nm">${esc(en)}<small>${esc(zh)}${l.note ? " · " + esc(l.note) : ""}</small></span>${mark(l)}</li>`;
+      const zh = l.labelZh || opts(l).map(i => ING[i].zh).join(" / ");
+      const note = l.noteZh || l.note;
+      return `<li><span class="amt">${fmtAmt(l, state.servings)}</span><span class="nm">${esc(en)}<small>${esc(zh)}${note ? " · " + esc(note) : ""}</small></span>${mark(l)}</li>`;
     };
     const req = required(r), gar = r.ingredients.filter(l => l.garnish);
     // Method in one language at a time; a line with no Chinese falls back to English.
@@ -277,9 +279,9 @@
       <h2 class="d-title">${esc(r.name)}</h2>
       <p class="d-zh">${esc(r.zh)}</p>
       <dl class="d-meta">
-        <div><dt>Method</dt><dd>${esc(r.method)}</dd></div>
-        <div><dt>Glass</dt><dd>${esc(r.glass)}</dd></div>
-        ${r.ice ? `<div><dt>Ice</dt><dd>${esc(r.ice)}</dd></div>` : ""}
+        <div><dt>Method</dt><dd>${esc(r.method)}${zhSub(TERMS[r.method])}</dd></div>
+        <div><dt>Glass</dt><dd>${esc(r.glass)}${zhSub(TERMS[r.glass])}</dd></div>
+        ${r.ice ? `<div><dt>Ice</dt><dd>${esc(r.ice)}${zhSub(r.iceZh)}</dd></div>` : ""}
       </dl>
 
       <section>
