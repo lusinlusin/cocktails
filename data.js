@@ -20,6 +20,9 @@
  *   flavor: 0–5 for sweet / sour / bitter / strong / refreshing
  *           (bubbles are a tag, "Fizzy", not a taste)
  *   filled: steps or glass not in the original recipe were suggested
+ *
+ * TAGS — Chinese name for each style tag, shown next to the English one.
+ *   A new tag with no entry here still works; it just shows in English only.
  */
 window.BAR = {
   ingredients: [
@@ -78,6 +81,13 @@ window.BAR = {
     { id: "mint", en: "Mint", zh: "薄荷", cat: "garnish", aka: ["mint sprig"] },
     { id: "lemon_wheel", en: "Lemon wheel", zh: "柠檬片", cat: "garnish" }
   ],
+
+  tags: {
+    "Fruity": "果味", "Citrusy": "柑橘", "Tropical": "热带", "Herbal": "草本", "Floral": "花香",
+    "Spiced": "香料", "Bittersweet": "苦甜", "Spirit-forward": "烈酒主导", "Sour": "酸酒",
+    "Fizzy": "气泡", "Highball": "高球", "Up": "不加冰", "Rocks": "加冰", "Muddled": "捣压",
+    "Egg white": "蛋白", "Equal parts": "等比", "Easy": "易做", "Batchable": "可批量"
+  },
 
   recipes: [
     {

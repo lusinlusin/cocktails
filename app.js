@@ -1,5 +1,5 @@
 (() => {
-  const { ingredients, recipes } = window.BAR;
+  const { ingredients, recipes, tags: TAG_ZH = {} } = window.BAR;
   const ING = Object.fromEntries(ingredients.map(i => [i.id, i]));
   const NUM = Object.fromEntries(recipes.map((r, i) => [r.id, String(i + 1).padStart(2, "0")]));
   const CATS = [
@@ -45,7 +45,7 @@
 
   function matches(r) {
     if (state.q) {
-      const hay = [r.name, r.zh, ...r.tags, r.method, r.glass,
+      const hay = [r.name, r.zh, ...r.tags, ...r.tags.map(t => TAG_ZH[t] || ""), r.method, r.glass,
         ...r.ingredients.flatMap(l => opts(l).flatMap(id => [ING[id].en, ING[id].zh]))].join(" ").toLowerCase();
       if (!state.q.toLowerCase().split(/\s+/).every(w => hay.includes(w))) return false;
     }
@@ -96,6 +96,7 @@
   }
 
   /* ---------- filter chips ---------- */
+  const tagLabel = t => esc(t) + (TAG_ZH[t] ? `<small>${esc(TAG_ZH[t])}</small>` : "");
   function renderFilters() {
     $("#baseChips").innerHTML = FAMILIES.filter(f => recipes.some(r => families(r).includes(f)))
       .map(f => `<button class="chip ${state.base === f ? "on" : ""}" data-base="${f}">${f}</button>`).join("");
@@ -104,7 +105,7 @@
       const txt = v === "low" ? `Low ${en.toLowerCase()}` : v === "high" ? `High ${en.toLowerCase()}` : en;
       return `<button class="chip tri ${v ? "on" : ""}" data-flavor="${k}" title="Click to cycle: any → low → high">${txt}<small>${zh}</small></button>`;
     }).join("");
-    $("#tagChips").innerHTML = allTags.map(t => `<button class="chip ${state.tags.has(t) ? "on" : ""}" data-tag="${esc(t)}">${esc(t)}</button>`).join("");
+    $("#tagChips").innerHTML = allTags.map(t => `<button class="chip ${state.tags.has(t) ? "on" : ""}" data-tag="${esc(t)}">${tagLabel(t)}</button>`).join("");
   }
 
   /* ---------- cards ---------- */
@@ -259,7 +260,7 @@
       <section class="d-taste">
         <h3>Taste</h3>
         ${wheel(r.flavor, "lg")}
-        <div class="chips d-tags">${r.tags.map(t => `<span class="chip static">${esc(t)}</span>`).join("")}</div>
+        <div class="chips d-tags">${r.tags.map(t => `<span class="chip static">${tagLabel(t)}</span>`).join("")}</div>
       </section>`;
     $("#overlay").hidden = false;
     document.body.classList.add("noscroll");
