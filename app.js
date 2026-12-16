@@ -266,26 +266,19 @@
     </a>`;
   }
 
-  // List view: one row per drink: number, name, base, main ingredients, its strongest taste, method and glass, mark.
-  // Base: the first spirit (or beer); four or more spirits read "4 spirits". Main: the next two ingredients that
-  // aren't everyday ones (citrus juice, simple syrup, sugar, soda). Strongest taste: the highest score on the
-  // taste wheel; a tie goes to the less common one (bitter, sour, strong, sweet, then refreshing).
-  const EVERYDAY = new Set(["lime", "lemon", "simple_syrup", "sugar", "club_soda"]);
+  // List view: one row per drink, in aligned columns: number, name, base, strongest taste, method, glass, mark.
+  // Base: the first spirit (or beer); four or more spirits read "4 spirits"; none (Jägerbomb): the first ingredient.
+  // Strongest taste: the highest score on the taste wheel; a tie goes to the less common one
+  // (bitter, sour, strong, sweet, then refreshing).
   const TASTE_ORDER = ["bitter", "sour", "strong", "sweet", "refreshing"];
-  function listIngs(r) {
+  function listBase(r) {
     const barOn = state.have.size > 0, lines = required(r);
     const spirits = lines.filter(l => opts(l).every(id => ING[id].cat === "spirit"));
-    const name = l => { const lab = l.any && l.label ? l.label.replace(/ or /g, " / ") : ""; return lab && lab.length < shortName(l).length ? lab : shortName(l); };
-    const span = (txt, ok, title = "") => `<span class="${barOn && !ok ? "miss" : ""}"${title ? ` title="${esc(title)}"` : ""}>${esc(txt)}</span>`;
-    let base, used;
-    if (spirits.length >= 4) { base = span(`${spirits.length} spirits`, spirits.every(lineOk), spirits.map(shortName).join(", ")); used = new Set(spirits); }
-    else {
-      const b = lines.find(l => opts(l).some(id => ING[id].family)) || lines[0];
-      base = span(name(b), lineOk(b)); used = new Set([b]);
-    }
-    const rest = lines.filter(l => !used.has(l));
-    const main = (rest.filter(l => !opts(l).every(id => EVERYDAY.has(id))).length ? rest.filter(l => !opts(l).every(id => EVERYDAY.has(id))) : rest).slice(0, 2);
-    return `<b class="base">${base}</b>${main.map(l => '<span class="dot">·</span><wbr>' + span(name(l), lineOk(l))).join("")}`;
+    const cls = ok => barOn && !ok ? ' class="miss"' : "";
+    if (spirits.length >= 4) return `<span${cls(spirits.every(lineOk))} title="${esc(spirits.map(shortName).join(", "))}">${spirits.length} spirits</span>`;
+    const l = lines.find(x => opts(x).some(id => ING[id].family)) || lines[0];
+    const lab = l.any && l.label ? l.label.replace(/ or /g, " / ") : "";
+    return `<span${cls(lineOk(l))}>${esc(lab && lab.length < shortName(l).length ? lab : shortName(l))}</span>`;
   }
   function topTaste(r) {
     const best = Math.max(...TASTE_ORDER.map(k => r.flavor[k] || 0));
@@ -298,10 +291,11 @@
     const mark = b ? `<span class="d-mark ${r.badge}" title="${b.label}"><svg viewBox="0 0 24 24" aria-hidden="true">${b.svg}</svg></span>` : "";
     return `<a class="row${td && td.lv === 0 ? " not-today" : ""}" href="#/${r.id}" data-id="${r.id}">
       <span class="num">${NUM[r.id]}</span>
-      <span class="r-name"><b>${esc(r.name)}</b><small>${esc(r.zh)}</small></span>
-      <span class="r-ings"><span class="ings">${listIngs(r)}</span>${statusHTML(r, miss)}</span>
+      <span class="r-name"><b>${esc(r.name)}</b><small>${esc(r.zh)}</small>${statusHTML(r, miss)}</span>
+      <span class="r-base">${listBase(r)}</span>
       <span class="r-feat">${topTaste(r)}</span>
-      <span class="r-meta">${esc(r.method)}<span class="sep">·</span>${glassIcons(r.glass)}</span>
+      <span class="r-method">${esc(r.method)}</span>
+      <span class="r-glass">${glassIcons(r.glass)}</span>
       <span class="r-mark">${mark}</span>
     </a>`;
   }
