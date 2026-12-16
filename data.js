@@ -28,6 +28,7 @@
  *
  * TAG GROUPS — each group is one filter row; `tags` gives each tag's Chinese name.
  *   onCards: the group's tags also show on the menu cards (taste and aroma only).
+ *   folded:  the row is hidden in the filters until "More" is clicked (it shows anyway while one of its tags is selected).
  *   A recipe tag missing from every group still works: it joins the first row, in English only.
  */
 window.BAR = {
@@ -100,8 +101,8 @@ window.BAR = {
     { label: "Style", onCards: true, tags: {   // how it tastes or smells
       "Fruity": "果味", "Citrusy": "柑橘", "Tropical": "热带", "Herbal": "草本", "Floral": "花香",
       "Spiced": "香料", "Smoky": "烟熏", "Bittersweet": "苦甜", "Spirit-forward": "酒感重", "Fizzy": "气泡" } },
-    { label: "Other", tags: {                  // how it's served, made or used
-      "Up": "不加冰", "Rocks": "加冰", "Highball": "高球", "Easy to make": "易做", "Batchable": "可批量",
+    { label: "Other", folded: true, tags: {    // how it's served, made or used; hidden until "More"
+      "Neat": "不加冰", "Rocks": "加冰", "Highball": "高球", "Easy to make": "易做", "Batchable": "可批量",
       "Sour": "酸酒", "Equal parts": "等比", "Muddled": "捣压", "Egg white": "蛋白" } }
   ],
 
@@ -118,7 +119,7 @@ window.BAR = {
       ],
       steps: ["Shake with ice, strain into a coupe.", "Serve with fresh lychee or raspberries on a pick."],
       stepsZh: ["加冰摇匀，滤入碟形杯。", "用酒签串上新鲜荔枝或覆盆子装饰后上桌。"],
-      tags: ["Fruity", "Spirit-forward", "Up"],
+      tags: ["Fruity", "Spirit-forward", "Neat"],
       flavor: { sweet: 3, sour: 1, bitter: 0, strong: 5, refreshing: 2 }
     },
     {
@@ -133,7 +134,7 @@ window.BAR = {
       ],
       steps: ["Shake with ice, strain into a coupe."],
       stepsZh: ["加冰摇匀，滤入碟形杯。"],
-      tags: ["Citrusy", "Fruity", "Up", "Equal parts"],
+      tags: ["Citrusy", "Fruity", "Neat", "Equal parts"],
       flavor: { sweet: 3, sour: 3, bitter: 1, strong: 3, refreshing: 3 }
     },
     {
@@ -159,7 +160,7 @@ window.BAR = {
         "用力摇匀，滤入冰过的杯子。",
         "用酒签串上覆盆子装饰后上桌。"
       ],
-      tags: ["Fruity", "Sour", "Muddled", "Up"],
+      tags: ["Fruity", "Sour", "Muddled", "Neat"],
       flavor: { sweet: 2, sour: 3, bitter: 0, strong: 3, refreshing: 3 }
     },
     {
@@ -191,7 +192,7 @@ window.BAR = {
       ],
       steps: ["Shake with ice.", "Strain into a coupe."],
       stepsZh: ["加冰摇匀。", "滤入碟形杯。"],
-      tags: ["Sour", "Bittersweet", "Equal parts", "Up"],
+      tags: ["Sour", "Bittersweet", "Equal parts", "Neat"],
       flavor: { sweet: 2, sour: 3, bitter: 3, strong: 3, refreshing: 2 }
     },
     {
@@ -214,7 +215,7 @@ window.BAR = {
         "滤入碟形杯。",
         "放一颗 Amarena 樱桃（或酒渍樱桃）装饰。"
       ],
-      tags: ["Spirit-forward", "Bittersweet", "Up"],
+      tags: ["Spirit-forward", "Bittersweet", "Neat"],
       flavor: { sweet: 2, sour: 0, bitter: 4, strong: 5, refreshing: 0 }
     },
     {
@@ -238,7 +239,7 @@ window.BAR = {
         "滤入碟形杯，或滤入加了冰的古典杯。",
         "加满汤力水。"
       ],
-      tags: ["Herbal", "Floral", "Up", "Rocks", "Fizzy"],
+      tags: ["Herbal", "Floral", "Neat", "Rocks", "Fizzy"],
       flavor: { sweet: 2, sour: 2, bitter: 1, strong: 2, refreshing: 5 }
     },
     {

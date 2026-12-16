@@ -71,7 +71,7 @@
     const n = {}; recipes.forEach(r => r.tags.forEach(t => n[t] = (n[t] || 0) + 1));
     const grouped = new Set(Object.keys(TAG_ZH));
     return TAG_GROUPS.map((g, i) => ({
-      label: g.label,
+      label: g.label, folded: !!g.folded,
       tags: Object.keys(n).filter(t => t in g.tags || (i === 0 && !grouped.has(t))).sort((a, b) => n[b] - n[a] || a.localeCompare(b))
     })).filter(row => row.tags.length);
   })();
@@ -134,6 +134,7 @@
   /* ---------- filter chips ---------- */
   const tagLabel = t => esc(t) + (TAG_ZH[t] ? `<small>${esc(TAG_ZH[t])}</small>` : "");
   const TOP_TAGS = 8; // a long row shows its most-used tags; the rest sit behind "+N more"
+  const MORE_KEY = "__more"; // state.openRows key for the folded rows (tagGroups with folded: true)
   function renderFilters() {
     $("#baseChips").innerHTML = FAMILIES.filter(f => recipes.some(r => families(r).includes(f)))
       .map(f => `<button class="chip ${state.base === f ? "on" : ""}" data-base="${f}">${f}</button>`).join("");
@@ -142,13 +143,23 @@
       const txt = v === "low" ? `Low ${en.toLowerCase()}` : v === "high" ? `High ${en.toLowerCase()}` : en;
       return `<button class="chip tri ${v ? "on" : ""}" data-flavor="${k}" title="Click to cycle: any → low → high">${txt}<small>${zh}</small></button>`;
     }).join("");
-    $("#tagRows").innerHTML = TAG_ROWS.map(({ label, tags }) => {
-      // A row only folds when it is long; a selected tag stays visible while folded.
+    // Folded rows (Other) stay hidden until "More"; one with a selected tag always shows, so no active filter is out of sight.
+    const moreOpen = state.openRows.has(MORE_KEY);
+    const rowOn = row => !row.folded || moreOpen || row.tags.some(t => state.tags.has(t));
+    const visible = TAG_ROWS.filter(rowOn), hiddenRows = TAG_ROWS.length - visible.length;
+    const lastFolded = [...visible].reverse().find(r => r.folded);
+    $("#tagRows").innerHTML = visible.map(row => {
+      const { label, tags } = row;
+      // A long row shows its most-used tags; a selected tag stays visible while folded.
       const foldable = tags.length > TOP_TAGS + 2, open = state.openRows.has(label);
       const shown = foldable && !open ? tags.filter((t, i) => i < TOP_TAGS || state.tags.has(t)) : tags;
       const hidden = tags.length - shown.length;
-      const more = foldable && (open || hidden)
+      let more = foldable && (open || hidden)
         ? `<button class="chip more" data-more="${esc(label)}" aria-expanded="${open}">${open ? "Show less" : `+${hidden} more`}</button>` : "";
+      if (hiddenRows && row === visible[visible.length - 1])
+        more += `<button class="chip more" data-more="${MORE_KEY}" aria-expanded="false">More<small>更多</small></button>`;
+      else if (moreOpen && row === lastFolded && !TAG_ROWS.some(r => r.folded && r.tags.some(t => state.tags.has(t))))
+        more += `<button class="chip more" data-more="${MORE_KEY}" aria-expanded="true">Less<small>收起</small></button>`;
       return `<div class="filter-row"><span class="filter-label">${esc(label)}</span><div class="chips">${
         shown.map(t => `<button class="chip ${state.tags.has(t) ? "on" : ""}" data-tag="${esc(t)}">${tagLabel(t)}</button>`).join("")}${more}</div></div>`;
     }).join("");
