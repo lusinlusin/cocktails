@@ -1206,6 +1206,8 @@
       if (d.length) {
         Object.assign(party, PARTY_DEFAULT(), { picks: d, guests: Math.min(200, Math.max(1, +p.get("n") || 10)), step: 4 });
         (p.get("s") || "").split(",").forEach(x => { const [id, v] = x.split(":"); if (BY_ID[id] && +v > 0) party.per[id] = Math.min(500, +v); });
+        // what the sender already has, so the shopping list is the same one they saw (not worked out from this browser's bar)
+        if (p.has("h")) { const h = new Set((p.get("h") || "").split(",")); partyItems().forEach(it => { party.have[it.key] = h.has(it.key); }); }
         saveParty();
       }
       history.replaceState(null, "", location.pathname + location.search + "#party");
@@ -1284,7 +1286,8 @@
     return lines.join("\n").trim();
   }
   const partyLink = () => location.origin + location.pathname + "#party?d=" + party.picks.join(",") + "&n=" + party.guests +
-    (Object.keys(party.per).length ? "&s=" + Object.entries(party.per).filter(([id]) => party.picks.includes(id)).map(([id, v]) => `${id}:${v}`).join(",") : "");
+    (Object.keys(party.per).length ? "&s=" + Object.entries(party.per).filter(([id]) => party.picks.includes(id)).map(([id, v]) => `${id}:${v}`).join(",") : "") +
+    "&h=" + partyItems().filter(partyHave).map(it => encodeURIComponent(it.key)).join(",");
   function shareOrCopy(btn, payload, doneLabel) {
     if (navigator.share) { navigator.share(payload).catch(() => {}); return; }
     const text = payload.url || payload.text, old = btn.innerHTML;
