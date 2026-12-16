@@ -416,38 +416,51 @@
       </section>`;
     $("#overlay").hidden = false;
     document.body.classList.add("noscroll");
-    // Snow falls once when a Snow recipe opens, not again when the same page re-renders (servings, oz/ml, language).
-    if (r.badge !== "snow") { stopSnow(); snowFor = null; }
-    else if (snowFor !== r.id) { snowFor = r.id; startSnow(); }
+    // A badge's effect plays once when its recipe opens, not again when the same page re-renders (servings, oz/ml, language).
+    const fx = FX[r.badge];
+    if (!fx) { stopFx(); fxFor = null; }
+    else if (fxFor !== r.id) { fxFor = r.id; fx(); }
   }
 
-  /* ---------- snowfall on Snow's recipes ----------
-     Blue flakes drift down over the recipe once, then are removed (6 s). Every opening is a new random pattern. They don't all start at the
-     top: most begin already part-way down, at evenly spread heights, so the snow fills more than half
-     the card from the first second instead of falling as one row; the rest keep coming in from the top.
-     They move with CSS transforms and opacity only, which the browser animates cheaply, and
-     never take clicks. Nothing falls when the system asks for reduced motion. */
+  /* ---------- effects when a marked recipe opens ----------
+     Each plays once in a fixed layer over the recipe card (from its top edge to the bottom of the screen), then the
+     layer is removed. They animate transforms and opacity only, which browsers do cheaply, and never take clicks.
+     Nothing plays when the system asks for reduced motion. */
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
-  let snowEl = null, snowTimer = 0, snowFor = null;
-  function stopSnow() {
-    clearTimeout(snowTimer);
-    window.removeEventListener("resize", placeSnow);
-    snowEl?.remove();
-    snowEl = null;
+  let fxEl = null, fxTimer = 0, fxFor = null;
+  function stopFx() {
+    clearTimeout(fxTimer);
+    window.removeEventListener("resize", placeFx);
+    fxEl?.remove();
+    fxEl = null;
   }
-  function placeSnow() { // a fixed layer over the recipe card's column, from its top edge to the bottom of the screen
-    if (!snowEl) return;
+  function placeFx() {
+    if (!fxEl) return;
     const box = $("#detail").getBoundingClientRect(), top = Math.max(0, box.top);
-    Object.assign(snowEl.style, { left: box.left + "px", width: box.width + "px", top: top + "px" });
-    snowEl.style.setProperty("--fall", Math.round(innerHeight - top + 30) + "px");
+    Object.assign(fxEl.style, { left: box.left + "px", width: box.width + "px", top: top + "px" });
+    fxEl.style.setProperty("--fall", Math.round(innerHeight - top + 30) + "px");
   }
+  function newFx(kind, seconds) { // an empty layer for one effect, removed after `seconds`
+    stopFx();
+    if (reduceMotion.matches) return null;
+    fxEl = document.createElement("div");
+    fxEl.className = "fx " + kind;
+    fxEl.setAttribute("aria-hidden", "true");
+    document.body.append(fxEl);
+    placeFx();
+    window.addEventListener("resize", placeFx);
+    fxTimer = setTimeout(stopFx, seconds * 1000);
+    return fxEl;
+  }
+
+  /* Snow (badge "snow"): blue flakes drift down over the recipe, all gone within 6 s. Every opening is a new
+     random pattern. They don't all start at the top: most begin already part-way down, at evenly spread heights,
+     so the snow fills more than half the card from the first second instead of falling as one row; the rest keep
+     coming in from the top. */
   function startSnow() {
-    stopSnow();
-    if (reduceMotion.matches) return;
-    snowEl = document.createElement("div");
-    snowEl.className = "snowfall";
-    snowEl.setAttribute("aria-hidden", "true");
     const SNOW_SECONDS = 6;                    // everything is gone by then
+    const el = newFx("snowfall", SNOW_SECONDS + 0.3);
+    if (!el) return;
     const n = innerWidth < 600 ? 30 : 44;      // flakes: phone : computer
     const START_SPREAD = 0.7;                  // already-falling flakes start anywhere in the top 70% of their path
     const rnd = (a, b) => a + Math.random() * (b - a);
@@ -464,13 +477,39 @@
       f.className = "flake";
       f.style.cssText = `left:${((i + rnd(0.1, 0.9)) / n * 100).toFixed(1)}%;width:${size.toFixed(1)}px;height:${size.toFixed(1)}px;animation-duration:${fall.toFixed(2)}s;animation-delay:${wait.toFixed(2)}s`;
       f.innerHTML = `<span style="animation-duration:${rnd(2.6, 4.2).toFixed(2)}s;animation-delay:-${rnd(0, 4).toFixed(2)}s;opacity:${rnd(0.45, 0.9).toFixed(2)}"><svg viewBox="0 0 24 24">${BADGES.snow.svg}</svg></span>`;
-      snowEl.append(f);
+      el.append(f);
     }
-    document.body.append(snowEl);
-    placeSnow();
-    window.addEventListener("resize", placeSnow);
-    snowTimer = setTimeout(stopSnow, (Math.min(last, SNOW_SECONDS) + 0.3) * 1000);
   }
+
+  /* Lightning (badge "bolt"), under 2 s: a pink flash and a big jagged bolt strikes down the whole card
+     (a new random shape each time, sometimes with a side branch), flickers once and fades; then a small bolt
+     pops up in the middle of the screen and fades. Two soft flashes at most, so nothing strobes. */
+  function startBolt() {
+    const el = newFx("boltfx", 2);
+    if (!el) return;
+    const w = el.clientWidth, h = el.clientHeight, rnd = (a, b) => a + Math.random() * (b - a);
+    const jag = (x, y, endY, stepY, swing) => {      // a zigzag from (x, y) down to endY
+      const pts = [[x, y]];
+      while (y < endY) {
+        y = Math.min(endY, y + stepY * rnd(0.6, 1.4));
+        x = Math.max(w * 0.06, Math.min(w * 0.94, x + rnd(-1, 1) * swing));
+        pts.push([x, y]);
+      }
+      return pts;
+    };
+    const d = pts => "M" + pts.map(p => p.map(v => v.toFixed(1)).join(" ")).join("L");
+    const main = jag(w * rnd(0.3, 0.7), -4, h + 4, h / 11, w * 0.11);
+    let paths = `<path class="glow" d="${d(main)}" pathLength="1"/><path class="core" d="${d(main)}" pathLength="1"/>`;
+    if (Math.random() < 0.7) {                        // a thinner side branch off the upper half
+      const k = 2 + Math.floor(Math.random() * 3), [bx, by] = main[Math.min(k, main.length - 2)];
+      const side = jag(bx, by, by + h * rnd(0.18, 0.3), h / 16, w * 0.08).map(([x, y], n) => [x + n * w * 0.035 * (bx < w / 2 ? -1 : 1), y]);
+      paths += `<path class="core branch" d="${d(side)}" pathLength="1"/>`;
+    }
+    el.innerHTML = `<div class="flash"></div>
+      <svg class="big" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${paths}</svg>
+      <span class="mini"><svg viewBox="0 0 24 24">${BADGES.bolt.svg}</svg></span>`;
+  }
+  const FX = { snow: startSnow, bolt: startBolt };
 
   /* ---------- taste map ("Help me pick") ---------- */
   // Four quadrants: bitter ↔ sweet across, easy-drinking ↔ strong up and down.
@@ -828,7 +867,7 @@
   }
 
   function closeDetail() {
-    stopSnow(); snowFor = null;
+    stopFx(); fxFor = null;
     if (returnToMap) { returnToMap = false; history.back(); return; }
     mapZoom = null;
     $("#overlay").hidden = true;
@@ -839,7 +878,7 @@
   const currentId = () => location.hash.startsWith("#/") ? decodeURIComponent(location.hash.slice(2)) : null;
   function route() {
     $("#overlay").scrollTop = 0;
-    if (!location.hash.startsWith("#/")) { stopSnow(); snowFor = null; }
+    if (!location.hash.startsWith("#/")) { stopFx(); fxFor = null; }
     if (location.hash === "#pick") { returnToMap = false; return renderPick(); }
     if (location.hash === "#stock") { returnToMap = false; return todayReady.then(renderStock); }
     if (location.hash.startsWith("#review")) { returnToMap = false; return todayReady.then(renderReview); }

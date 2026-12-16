@@ -113,13 +113,29 @@ small { font-size: .78em; color: var(--muted); }
 .card .badge.bolt svg, .eyebrow .d-mark.bolt svg { fill: currentColor; stroke: none; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 /* falling snow over a Snow recipe (see startSnow in app.js) */
-.snowfall { position: fixed; bottom: 0; z-index: 11; overflow: hidden; pointer-events: none; border-radius: 12px 12px 0 0; animation: snow-in .6s ease-out both; }
+/* effect layer over an opened recipe (newFx in app.js) */
+.fx { position: fixed; bottom: 0; z-index: 11; overflow: hidden; pointer-events: none; border-radius: 12px 12px 0 0; }
+.snowfall { animation: snow-in .6s ease-out both; }
 @keyframes snow-in { from { opacity: 0; } to { opacity: 1; } }
 .snowfall .flake { position: absolute; top: -26px; animation: snow-fall linear both; will-change: transform; }
 .snowfall .flake > span { display: block; width: 100%; height: 100%; animation: snow-sway ease-in-out infinite; }
 .snowfall svg { display: block; width: 100%; height: 100%; fill: none; stroke: var(--snow); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 @keyframes snow-fall { from { transform: translate3d(0, 0, 0); opacity: 0; } 8% { opacity: 1; } 80% { opacity: 1; } to { transform: translate3d(0, var(--fall, 100vh), 0); opacity: 0; } }
 @keyframes snow-sway { 0%, 100% { transform: translateX(-9px) rotate(-25deg); } 50% { transform: translateX(9px) rotate(25deg); } }
+/* lightning (startBolt in app.js): everything is over by 2 s */
+.boltfx .flash { position: absolute; inset: 0; background: var(--bolt); opacity: 0; animation: bolt-flash .7s ease-out both; }
+@keyframes bolt-flash { 0% { opacity: 0; } 6% { opacity: .16; } 35% { opacity: 0; } 45% { opacity: .08; } 70%, 100% { opacity: 0; } }
+.boltfx .big { position: absolute; inset: 0; overflow: visible; animation: bolt-flicker .8s linear both; }
+.boltfx .big path { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: bolt-draw .16s ease-out both; }
+.boltfx .big .glow { stroke: var(--bolt); stroke-width: 12; opacity: .22; }
+.boltfx .big .core { stroke: var(--bolt); stroke-width: 2.6; }
+.boltfx .big .branch { stroke-width: 1.6; animation-delay: .08s; }
+@keyframes bolt-draw { to { stroke-dashoffset: 0; } }
+@keyframes bolt-flicker { 0%, 30% { opacity: 1; } 38% { opacity: .2; } 46% { opacity: 1; } 100% { opacity: 0; } }
+.boltfx .mini { position: absolute; left: 50%; top: min(50%, 45vh); width: 56px; height: 56px; margin: -28px 0 0 -28px; color: var(--bolt); opacity: 0;
+  filter: drop-shadow(0 0 8px rgba(224, 105, 154, .45)); animation: bolt-pop 1.15s ease-out .7s both; }
+.boltfx .mini svg { display: block; width: 100%; height: 100%; fill: currentColor; }
+@keyframes bolt-pop { 0% { opacity: 0; transform: scale(.4); } 22% { opacity: 1; transform: scale(1.12); } 36% { transform: scale(1); } 70% { opacity: 1; } 100% { opacity: 0; transform: scale(.96); } }
 .card .badge svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .card-tags .chip { padding: 0 7px; font-size: 11px; line-height: 1.6; }
 .card-tags .chip small { margin-left: 3px; font-size: 10px; }
@@ -321,7 +337,7 @@ small { font-size: .78em; color: var(--muted); }
   .filter-label { flex: none; }
   .overlay { padding: 0; }
   .detail { min-height: 100%; border-radius: 0; padding: 28px 20px 40px; box-shadow: none; }
-  .snowfall { border-radius: 0; }
+  .fx { border-radius: 0; }
   .d-title { font-size: 36px; }
   .ing-list .amt { flex-basis: 78px; }
   .seg.sm button { padding: 4px 10px; } /* a little more to tap on a phone */

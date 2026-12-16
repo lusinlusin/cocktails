@@ -23,7 +23,7 @@
  *           (bubbles are a tag, "Fizzy", not a taste)
  *   filled: steps or glass not in the original recipe were suggested
  *   badge:  "snow" → a blue snowflake on the card and the recipe, and a light snowfall when the recipe opens
- *           "bolt" → a pink lightning bolt on the card and the recipe (no animation)
+ *           "bolt" → a pink lightning bolt on the card and the recipe, and a 2-second lightning strike when it opens
  *   stepsZh / tipsZh / batchZh: Chinese for steps, tips and batch (the Method EN / 中文 switch)
  *   labelZh / noteZh on an ingredient line: Chinese shown under the English
  *
