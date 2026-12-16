@@ -484,6 +484,33 @@ window.BAR = {
       flavor: { sweet: 3, sour: 2, bitter: 0, strong: 5, refreshing: 3 }
     },
     {
+      id: "travel-around-the-world",
+      name: "Travel around the World", zh: "环游世界", badge: "bolt",
+      method: "Pour", glass: "Highball", ice: "Fill the glass",
+      filled: "Method and glass suggested — the original lists ingredients only.",
+      ingredients: [
+        { any: ["passion_fruit_juice", "orange_juice"], amt: 50, unit: "ml", label: "Passion fruit or orange juice", labelZh: "百香果汁或橙汁" },
+        { id: "grenadine", amt: 10, unit: "ml" },
+        { id: "tequila", amt: 10, unit: "ml" },
+        { id: "vodka", amt: 10, unit: "ml" },
+        { id: "white_rum", amt: 10, unit: "ml" },
+        { id: "gin", amt: 10, unit: "ml" },
+        { id: "whiskey", amt: 10, unit: "ml", label: "Whisk(e)y" },
+        { id: "blue_curacao", amt: 20, unit: "ml" },
+        { id: "lemon_lime_soda", unit: "top" }
+      ],
+      steps: [
+        "Pour the juice, grenadine, tequila, vodka, white rum, gin, whiskey and blue curaçao into a highball glass filled with ice.",
+        "Top with Sprite or 7UP."
+      ],
+      stepsZh: [
+        "把果汁、红石榴糖浆、龙舌兰、伏特加、白朗姆酒、金酒、威士忌和蓝橙力娇酒倒入装满冰的高球杯。",
+        "加满雪碧或七喜。"
+      ],
+      tags: ["Fruity", "Fizzy", "Highball"],
+      flavor: { sweet: 4, sour: 1, bitter: 0, strong: 4, refreshing: 3 }
+    },
+    {
       id: "pina-colada",
       name: "Piña Colada", zh: "椰林飘香",
       method: "Blend", glass: "Hurricane",
@@ -590,33 +617,6 @@ window.BAR = {
       stepsZh: ["骡子杯装满冰。", "加入伏特加和青柠汁，加满姜汁啤酒，搅拌。", "用一片青柠装饰。"],
       tags: ["Spiced", "Citrusy", "Fizzy", "Easy to make"],
       flavor: { sweet: 2, sour: 2, bitter: 0, strong: 2, refreshing: 5 }
-    },
-    {
-      id: "travel-around-the-world",
-      name: "Travel around the World", zh: "环游世界",
-      method: "Pour", glass: "Highball", ice: "Fill the glass",
-      filled: "Method and glass suggested — the original lists ingredients only.",
-      ingredients: [
-        { any: ["passion_fruit_juice", "orange_juice"], amt: 50, unit: "ml", label: "Passion fruit or orange juice", labelZh: "百香果汁或橙汁" },
-        { id: "grenadine", amt: 10, unit: "ml" },
-        { id: "tequila", amt: 10, unit: "ml" },
-        { id: "vodka", amt: 10, unit: "ml" },
-        { id: "white_rum", amt: 10, unit: "ml" },
-        { id: "gin", amt: 10, unit: "ml" },
-        { id: "whiskey", amt: 10, unit: "ml", label: "Whisk(e)y" },
-        { id: "blue_curacao", amt: 20, unit: "ml" },
-        { id: "lemon_lime_soda", unit: "top" }
-      ],
-      steps: [
-        "Pour the juice, grenadine, tequila, vodka, white rum, gin, whiskey and blue curaçao into a highball glass filled with ice.",
-        "Top with Sprite or 7UP."
-      ],
-      stepsZh: [
-        "把果汁、红石榴糖浆、龙舌兰、伏特加、白朗姆酒、金酒、威士忌和蓝橙力娇酒倒入装满冰的高球杯。",
-        "加满雪碧或七喜。"
-      ],
-      tags: ["Fruity", "Fizzy", "Highball"],
-      flavor: { sweet: 4, sour: 1, bitter: 0, strong: 4, refreshing: 3 }
     }
   ]
 };
