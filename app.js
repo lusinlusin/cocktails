@@ -266,7 +266,8 @@
     </a>`;
   }
 
-  // List view: one row per drink, in aligned columns: number, name, base, strongest taste, glass, mark.
+  // List view: one row per drink, in aligned columns: number, name, base, strongest taste, main style, glass, mark.
+  // Main style: the first taste-and-aroma tag (the ones the cards show) in the recipe's own tag order.
   // Base: the first spirit (or beer); four or more spirits read "4 spirits"; none (Jägerbomb): the first ingredient.
   // Strongest taste: the highest score on the taste wheel; a tie goes to the less common one
   // (bitter, sour, strong, sweet, then refreshing).
@@ -288,12 +289,15 @@
   }
   function row(r, miss) {
     const td = todayOf(r), b = BADGES[r.badge];
+    // One line per drink: today's status and what My Bar is missing go in the hover text, not a second line
+    // (a drink that's out today is also faded).
+    const note = [td && td.lv === 0 ? "Not today · 今天没有" : td && td.lv === 1 ? "Limited today · 今日少量" : "",
+      miss.length === 1 ? `Need ${shortName(miss[0])}` : miss.length > 1 ? `Missing ${miss.length}` : ""].filter(Boolean).join(" · ");
     const mark = b ? `<span class="d-mark ${r.badge}" title="${b.label}"><svg viewBox="0 0 24 24" aria-hidden="true">${b.svg}</svg></span>` : "";
-    return `<a class="row${td && td.lv === 0 ? " not-today" : ""}" href="#/${r.id}" data-id="${r.id}">
+    return `<a class="row${td && td.lv === 0 ? " not-today" : td && td.lv === 1 ? " low-today" : ""}" href="#/${r.id}" data-id="${r.id}"${note ? ` title="${esc(note)}"` : ""}>
       <span class="num">${NUM[r.id]}</span>
-      <span class="r-name"><b>${esc(r.name)}</b><small>${esc(r.zh)}</small>${statusHTML(r, miss)}</span>
-      <span class="r-base">${listBase(r)}</span>
-      <span class="r-feat">${topTaste(r)}</span>
+      <span class="r-name"><b>${esc(r.name)}</b><small>${esc(r.zh)}</small></span>
+      <span class="r-info"><span class="r-base">${listBase(r)}</span><span class="r-feat">${topTaste(r)}</span><span class="r-style">${(t => t ? `<span class="chip static">${tagLabel(t)}</span>` : "")(r.tags.find(t => CARD_TAGS.has(t)))}</span></span>
       <span class="r-glass">${glassIcons(r.glass)}</span>
       <span class="r-mark">${mark}</span>
     </a>`;
