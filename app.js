@@ -402,7 +402,7 @@
   }
 
   /* ---------- snowfall on Snow's recipes ----------
-     About two dozen blue flakes drift down over the recipe once, then are removed (about 12 s).
+     About two dozen blue flakes drift down over the recipe once, then are removed (6 s).
      They move with CSS transforms and opacity only, which the browser animates cheaply, and
      never take clicks. Nothing falls when the system asks for reduced motion. */
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -428,7 +428,7 @@
     const n = innerWidth < 600 ? 18 : 26, rnd = (a, b) => a + Math.random() * (b - a);
     let last = 0;
     for (let i = 0; i < n; i++) {
-      const size = rnd(11, 22), fall = rnd(7, 11), wait = rnd(0, 4);
+      const size = rnd(11, 22), fall = rnd(4, 5.2), wait = rnd(0, 0.8); // all gone within 6 s
       last = Math.max(last, fall + wait);
       const f = document.createElement("span");
       f.className = "flake";
