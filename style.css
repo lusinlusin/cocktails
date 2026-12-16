@@ -397,6 +397,8 @@ small { font-size: .78em; color: var(--muted); }
 .p-steps .link:disabled { opacity: .4; cursor: default; }
 .p-search { width: 100%; box-sizing: border-box; margin: 4px 0 12px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); font: inherit; outline: none; }
 .p-search:focus { border-color: var(--ink); }
+.p-grp .sub-sec { margin: 18px 0 2px; }
+.p-grp:first-of-type .sub-sec { margin-top: 6px; }
 .p-pick, .p-items, .p-serv, .p-shop { list-style: none; margin: 0; padding: 0; }
 .p-pick, .p-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); column-gap: 28px; }
 .p-row { display: flex; align-items: baseline; gap: 10px; width: 100%; padding: 9px 2px; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }

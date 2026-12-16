@@ -1226,10 +1226,12 @@
       body = `<h2 class="d-title">Which drinks?</h2>
         <p class="d-zh">Tick the drinks you'll make for sure.<br>勾选这次一定要做的酒。</p>
         <input type="search" id="partySearch" class="p-search" placeholder="Search drinks, ingredients…" autocomplete="off">
-        <ul class="p-pick">${recipes.map(r => `<li data-ptext="${esc([r.name, r.zh, ...r.ingredients.flatMap(l => opts(l).map(x => ING[x].en + " " + ING[x].zh))].join(" ").toLowerCase())}">
+        ${["bolt", "snow", "other"].map(key => [key, recipes.filter(r => (BADGE_RANK[r.badge] === undefined ? "other" : r.badge) === key)]).filter(([, rs]) => rs.length).map(([key, rs]) =>
+        `<div class="p-grp"><h3 class="sub-sec">${groupLabel(key)}<span class="n">${rs.length}</span></h3>
+        <ul class="p-pick">${rs.map(r => `<li data-ptext="${esc([r.name, r.zh, ...r.ingredients.flatMap(l => opts(l).map(x => ING[x].en + " " + ING[x].zh))].join(" ").toLowerCase())}">
           <button class="p-row${party.picks.includes(r.id) ? " on" : ""}" data-ppick="${r.id}" aria-pressed="${party.picks.includes(r.id)}">
             <span class="p-box" aria-hidden="true"></span><span class="num">${NUM[r.id]}</span>
-            <span class="p-nm"><b>${esc(r.name)}</b>&ensp;<small>${esc(r.zh)}</small></span><span class="p-base">${listBase(r)}</span><span class="p-mark">${markIcon(r)}</span></button></li>`).join("")}</ul>`;
+            <span class="p-nm"><b>${esc(r.name)}</b>&ensp;<small>${esc(r.zh)}</small></span><span class="p-base">${listBase(r)}</span><span class="p-mark">${markIcon(r)}</span></button></li>`).join("")}</ul></div>`).join("")}`;
       foot = `<p class="stock-sum" id="partySum">${party.picks.length} selected<small>已选 ${party.picks.length} 杯</small></p>
         <button class="pick-btn" data-pstep="2"${party.picks.length ? "" : " disabled"} id="partyNext">Next<small>下一步</small></button>`;
     } else if (step === 2) {
@@ -1418,6 +1420,7 @@
     if (e.target.id !== "partySearch") return;
     const q = e.target.value.trim().toLowerCase();
     document.querySelectorAll(".p-pick li").forEach(li => { li.hidden = !!q && !li.dataset.ptext.includes(q); });
+    document.querySelectorAll(".p-grp").forEach(g => { g.hidden = !g.querySelector("li:not([hidden])"); });
   });
   let resizeTimer;
   window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (location.hash === "#pick") drawMap(); }, 120); });
