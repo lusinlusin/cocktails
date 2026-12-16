@@ -350,7 +350,9 @@
   // A one-sentence intro under the name (blurb and/or blurbZh in data.js); nothing when there is none.
   function detailBlurb(r) {
     const en = r.blurb ? `<span>${esc(r.blurb)}</span>` : "";
-    const zh = r.blurbZh ? `<span lang="zh">${esc(r.blurbZh)}</span>` : "";
+    // A run of emoji at the end stays together, with the two characters before it, so no leaf is left alone on a line.
+    const keepEmoji = t => esc(t).replace(/(.{0,2}\p{Extended_Pictographic}[\p{Extended_Pictographic}\u200d\ufe0f]*)$/u, '<span class="nw">$1</span>');
+    const zh = r.blurbZh ? `<span lang="zh">${keepEmoji(r.blurbZh)}</span>` : "";
     return en || zh ? `<p class="d-blurb">${en}${en && zh ? "<br>" : ""}${zh}</p>` : "";
   }
   function detailToday(r) {

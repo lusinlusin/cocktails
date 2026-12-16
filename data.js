@@ -319,6 +319,7 @@ window.BAR = {
     {
       id: "melon-vodka-spritz",
       name: "Melon Vodka Spritz", zh: "天涯何处无芳草", badge: "bolt",
+      blurb: "Plenty of fish in the sea, plenty of green in the glass. To err is human; to sip, divine.",
       blurbZh: "天涯何处无芳草，春风一吹绿油油，人非圣贤，孰能无过？🌿🍃🌱",
       method: "Shake & top", glass: "Highball", ice: "Fill ⅓–½ of the glass",
       ingredients: [
