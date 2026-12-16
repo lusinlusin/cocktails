@@ -346,8 +346,8 @@ window.BAR = {
       flavor: { sweet: 4, sour: 1, bitter: 0, strong: 1, refreshing: 5 }
     },
     {
-      id: "unnamed",
-      name: "Unnamed", zh: "未命名", badge: "snow",
+      id: "paper-flame",
+      name: "Paper Flame", zh: "纸焰", badge: "snow",
       method: "Stir", glass: "Rocks", ice: "1 large cube",
       ingredients: [
         { id: "mezcal", amt: 1, unit: "oz" },
