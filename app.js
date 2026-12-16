@@ -20,12 +20,13 @@
   const DRAFT_KEY = "cocktail.stockDraft";
   const SORT_KEY = "cocktail.sort";         // how the menu is ordered: menu | base | signature
   const VIEW_KEY = "cocktail.view";         // grid (cards) or list  // the stock page's unsent edits, on this device
+  const TODAY_ONLY_KEY = "cocktail.todayOnly"; // "0" once "Show all" was picked: today's menu then lists every drink
   const REPO = "lusinlusin/cocktails";      // "Publish" opens a stock issue here (.github/workflows/today-stock.yml)
   const loadBar = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
   const known = ids => ids.filter(id => ING[id]);
   const sharedParam = new URLSearchParams(location.search).get("have");
 
-  const state = { have: new Set(), shared: sharedParam != null, q: "", base: null, tags: new Set(), openRows: new Set(), today: null, published: null, todayOnly: true, draft: null, lang: localStorage.getItem(LANG_KEY) === "zh" ? "zh" : "en", flavor: {}, unit: "oz", servings: 1 };
+  const state = { have: new Set(), shared: sharedParam != null, q: "", base: null, tags: new Set(), openRows: new Set(), today: null, published: null, todayOnly: localStorage.getItem(TODAY_ONLY_KEY) !== "0", draft: null, lang: localStorage.getItem(LANG_KEY) === "zh" ? "zh" : "en", flavor: {}, unit: "oz", servings: 1 };
   known(state.shared ? sharedParam.split(",") : loadBar()).forEach(id => state.have.add(id));
 
   const $ = s => document.querySelector(s);
@@ -1426,7 +1427,11 @@
     else if (t.id === "stockReset") { state.draft = publishedMap(); try { localStorage.removeItem(DRAFT_KEY); } catch { /* storage blocked */ } renderStock(); }
     else if (t.id === "sendStock") sendStock(t);
     else if (t.id === "reviewEdit") { state.draft = new Map(parseReview().st); saveDraft(); location.hash = "stock"; }
-    else if (d.todayonly) { state.todayOnly = !state.todayOnly; renderToday(); renderResults(); }
+    else if (d.todayonly) {
+      state.todayOnly = !state.todayOnly;
+      try { localStorage.setItem(TODAY_ONLY_KEY, state.todayOnly ? "1" : "0"); } catch { /* storage blocked */ }
+      renderToday(); renderResults();
+    }
     else if (d.view) { state.view = d.view; try { localStorage.setItem(VIEW_KEY, d.view); } catch { /* storage blocked */ } renderSort(); renderResults(); }
     else if (d.sort) { state.sort = d.sort; try { localStorage.setItem(SORT_KEY, d.sort); } catch { /* storage blocked */ } renderSort(); renderResults(); }
     else if (d.base) { state.base = state.base === d.base ? null : d.base; renderFilters(); renderResults(); }
