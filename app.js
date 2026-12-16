@@ -303,8 +303,10 @@
     </a>`;
   }
   // A run of drinks as cards or as list rows, whichever view is on. items: [[recipe, missing], …]
+  // In the list view every group and section goes into one table (renderResults wraps it), so the
+  // columns line up from the first row to the last, across the Base / Signature groups too.
   const block = items => state.view === "list"
-    ? `<div class="list">${items.map(([r, m]) => row(r, m)).join("")}</div>`
+    ? items.map(([r, m]) => row(r, m)).join("")
     : `<div class="grid">${items.map(([r, m]) => card(r, m)).join("")}</div>`;
 
   function nextBuys(list) {
@@ -345,7 +347,7 @@
 
   function renderResults() {
     const list = recipes.filter(matches).sort(bySort);
-    const out = [];
+    const out = [], lead = [];
     if (!list.length) {
       out.push(recipes.some(hiddenToday)
         ? `<p class="empty">Nothing on today's menu matches. <button class="link" id="resetFilters">Reset filters</button> <button class="link" data-todayonly="1">Show all drinks</button></p>`
@@ -360,7 +362,7 @@
       const rest = withMiss.filter(([, m]) => m.length > 1).sort((a, b) => a[1].length - b[1].length || bySort(a[0], b[0]));
       const buys = nextBuys(list);
       if (buys.length) {
-        out.push(`<div class="buys"><h2>Best bottle to add next</h2><ol>${buys.map(([id, rs]) =>
+        lead.push(`<div class="buys"><h2>Best bottle to add next</h2><ol>${buys.map(([id, rs]) =>
           `<li><b>${esc(ING[id].en)}</b> <span class="zhs">${esc(ING[id].zh)}</span><span class="unlock">+${rs.length} · ${rs.map(r => esc(r.name)).join(", ")}</span></li>`
         ).join("")}</ol></div>`);
       }
@@ -369,7 +371,7 @@
       out.push(sec("One ingredient away", one, "one"));
       out.push(sec("Further away", rest, "far"));
     }
-    $("#results").innerHTML = out.join("");
+    $("#results").innerHTML = lead.join("") + (state.view === "list" && list.length ? `<div class="list">${out.join("")}</div>` : out.join(""));
     const ready = recipes.filter(r => !missing(r).length).length;
     const onToday = state.today ? recipes.filter(r => todayOf(r).lv > 0).length : 0;
     $("#count").textContent = `${recipes.length} drinks` + (state.today ? ` · ${onToday} on today` : "") + (state.have.size ? ` · ${ready} ready to make` : "");
