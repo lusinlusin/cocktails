@@ -22,6 +22,7 @@
  *   flavor: 0–5 for sweet / sour / bitter / strong / refreshing
  *           (bubbles are a tag, "Fizzy", not a taste)
  *   filled: steps or glass not in the original recipe were suggested
+ *   badge:  a small mark in the card's bottom-right corner: "snow" (a snowflake, for Snow's recipes)
  *   stepsZh / tipsZh / batchZh: Chinese for steps, tips and batch (the Method EN / 中文 switch)
  *   labelZh / noteZh on an ingredient line: Chinese shown under the English
  *
@@ -371,7 +372,7 @@ window.BAR = {
     },
     {
       id: "snows-gin-tonic",
-      name: "Snow’s G&T", zh: "Snow 的金汤力",
+      name: "Snow’s G&T", zh: "Snow 的金汤力", badge: "snow",
       method: "Pour", glass: "Rocks or highball", ice: "Fill the glass",
       ingredients: [
         { id: "gin", amt: 1, unit: "oz" },
@@ -386,7 +387,7 @@ window.BAR = {
     },
     {
       id: "snows-moscow-mule",
-      name: "Snow’s Moscow Mule", zh: "Snow 的莫斯科骡子",
+      name: "Snow’s Moscow Mule", zh: "Snow 的莫斯科骡子", badge: "snow",
       method: "Pour", glass: "Mule mug", ice: "Fill the mug",
       ingredients: [
         { id: "vodka", amt: 3, unit: "oz" },

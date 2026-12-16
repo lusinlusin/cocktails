@@ -188,6 +188,15 @@
     return `<svg class="wheel ${size}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${aria}">${rings}${spokes}<polygon class="area" points="${poly(vals)}"/>${dots}${labels}</svg>`;
   }
 
+  // Small marks for a card's bottom-right corner (a recipe's `badge`).
+  const BADGES = {
+    snow: { label: "Snow’s recipe",
+      svg: [0, 60, 120].map(a => `<g transform="rotate(${a} 12 12)"><path d="M12 2.5v19"/><path d="M9.6 4.6 12 7l2.4-2.4"/><path d="M9.6 19.4 12 17l2.4 2.4"/></g>`).join("") }
+  };
+  const badge = r => {
+    const b = BADGES[r.badge];
+    return b ? `<span class="badge" role="img" aria-label="${b.label}" title="${b.label}"><svg viewBox="0 0 24 24" aria-hidden="true">${b.svg}</svg></span>` : "";
+  };
   function card(r, miss) {
     const barOn = state.have.size > 0;
     const ings = required(r).map(l => {
@@ -210,6 +219,7 @@
       </div>
       <div class="flav">${wheel(r.flavor, "sm")}</div>
       <div class="chips card-tags">${r.tags.filter(t => CARD_TAGS.has(t)).map(t => `<span class="chip static">${tagLabel(t)}</span>`).join("")}</div>
+      ${badge(r)}
     </a>`;
   }
 
