@@ -431,7 +431,7 @@ window.BAR = {
     {
       id: "long-island-iced-tea",
       name: "Long Island Iced Tea", zh: "长岛冰茶",
-      method: "Pour", glass: "Highball", ice: "Fill the glass",
+      method: "Shake & top", glass: "Highball", ice: "Fill the glass",
       ingredients: [
         { id: "tequila", amt: 15, unit: "ml" },
         { id: "vodka", amt: 15, unit: "ml" },
@@ -444,22 +444,24 @@ window.BAR = {
         { id: "lemon_wheel", label: "Lemon wheel (optional)", labelZh: "柠檬片（可不加）", garnish: true }
       ],
       steps: [
-        "Pour tequila, vodka, white rum, triple sec, gin, lemon juice and simple syrup into a highball glass filled with ice.",
-        "Top with cola and stir gently.",
+        "Shake tequila, vodka, white rum, triple sec, gin, lemon juice and simple syrup with ice.",
+        "Strain into a highball glass filled with ice and top with cola.",
         "Garnish with a lemon wheel if you like."
       ],
       stepsZh: [
-        "把龙舌兰、伏特加、白朗姆酒、橙皮利口酒、金酒、柠檬汁和简单糖浆倒入装满冰的高球杯。",
-        "加满可乐，轻轻搅拌。",
+        "把龙舌兰、伏特加、白朗姆酒、橙皮利口酒、金酒、柠檬汁和简单糖浆加冰摇匀。",
+        "滤入装满冰的高球杯，加满可乐。",
         "喜欢的话用一片柠檬装饰。"
       ],
+      tips: ["The IBA version skips the shaker: pour everything over ice, stir, top with cola."],
+      tipsZh: ["IBA 标准做法不用摇：所有材料直接倒在冰上搅拌，再加满可乐。"],
       tags: ["Citrusy", "Fizzy", "Highball"],
       flavor: { sweet: 3, sour: 2, bitter: 1, strong: 5, refreshing: 2 }
     },
     {
       id: "see-you-tomorrow",
       name: "See You Tomorrow", zh: "明天见",
-      method: "Pour", glass: "Highball", ice: "Fill the glass",
+      method: "Shake & top", glass: "Highball", ice: "Fill the glass",
       ingredients: [
         { id: "tequila", amt: 15, unit: "ml" },
         { id: "vodka", amt: 15, unit: "ml" },
@@ -471,12 +473,12 @@ window.BAR = {
         { id: "lemon_lime_soda", unit: "top" }
       ],
       steps: [
-        "Pour tequila, vodka, white rum, blue curaçao, gin, lemon juice and simple syrup into a highball glass filled with ice.",
-        "Top with Sprite or 7UP and stir gently."
+        "Shake tequila, vodka, white rum, blue curaçao, gin, lemon juice and simple syrup with ice.",
+        "Strain into a highball glass filled with ice and top with Sprite or 7UP."
       ],
       stepsZh: [
-        "把龙舌兰、伏特加、白朗姆酒、蓝橙力娇酒、金酒、柠檬汁和简单糖浆倒入装满冰的高球杯。",
-        "加满雪碧或七喜，轻轻搅拌。"
+        "把龙舌兰、伏特加、白朗姆酒、蓝橙力娇酒、金酒、柠檬汁和简单糖浆加冰摇匀。",
+        "滤入装满冰的高球杯，加满雪碧或七喜。"
       ],
       tips: ["A blue Long Island: blue curaçao instead of triple sec, Sprite or 7UP instead of cola."],
       tipsZh: ["蓝色版长岛冰茶：用蓝橙力娇酒代替橙皮利口酒，用雪碧或七喜代替可乐。"],
@@ -486,8 +488,8 @@ window.BAR = {
     {
       id: "travel-around-the-world",
       name: "Travel around the World", zh: "环游世界", badge: "bolt",
-      method: "Pour", glass: "Highball", ice: "Fill the glass",
-      filled: "Method and glass suggested — the original lists ingredients only.",
+      method: "Shake & top", glass: "Highball", ice: "Fill the glass",
+      filled: "Glass suggested — the original lists ingredients only.",
       ingredients: [
         { any: ["passion_fruit_juice", "orange_juice"], amt: 50, unit: "ml", label: "Passion fruit or orange juice", labelZh: "百香果汁或橙汁" },
         { id: "grenadine", amt: 10, unit: "ml" },
@@ -500,12 +502,12 @@ window.BAR = {
         { id: "lemon_lime_soda", unit: "top" }
       ],
       steps: [
-        "Pour the juice, grenadine, tequila, vodka, white rum, gin, whiskey and blue curaçao into a highball glass filled with ice.",
-        "Top with Sprite or 7UP."
+        "Shake the juice, grenadine, tequila, vodka, white rum, gin, whiskey and blue curaçao with ice.",
+        "Strain into a highball glass filled with ice and top with Sprite or 7UP."
       ],
       stepsZh: [
-        "把果汁、红石榴糖浆、龙舌兰、伏特加、白朗姆酒、金酒、威士忌和蓝橙力娇酒倒入装满冰的高球杯。",
-        "加满雪碧或七喜。"
+        "把果汁、红石榴糖浆、龙舌兰、伏特加、白朗姆酒、金酒、威士忌和蓝橙力娇酒加冰摇匀。",
+        "滤入装满冰的高球杯，加满雪碧或七喜。"
       ],
       tags: ["Fruity", "Fizzy", "Highball"],
       flavor: { sweet: 4, sour: 1, bitter: 0, strong: 4, refreshing: 3 }
