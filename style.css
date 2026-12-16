@@ -176,9 +176,10 @@ small { font-size: .78em; color: var(--muted); }
 .close:hover { color: var(--ink); }
 .d-title { font: 600 44px/1.05 var(--serif); margin: 8px 0 2px; }
 .d-zh { margin: 0 0 18px; color: var(--muted); }
-/* one-sentence intro under the name: English in italic serif, Chinese upright */
-.d-blurb { margin: -6px 0 20px; max-width: 34em; color: #5f5a52; font: italic 400 19px/1.45 var(--serif); }
-.d-blurb [lang="zh"] { font: 400 15px/1.8 var(--sans); letter-spacing: .02em; }
+/* one-sentence intro under the name, in grey serif: English in italics; Chinese in a Song (serif) face,
+   upright, because Chinese has no real italics and slanted characters look broken */
+.d-blurb { margin: -6px 0 20px; max-width: 34em; color: var(--muted); font: italic 400 19px/1.45 var(--serif); }
+.d-blurb [lang="zh"] { font: 400 16px/1.8 "Songti SC", "STSong", "Noto Serif SC", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif; letter-spacing: .03em; }
 .d-meta { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0 0 6px; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .d-meta dt { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .d-meta dd { margin: 0; font-size: 14px; }
