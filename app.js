@@ -4,6 +4,7 @@
   const CARD_TAGS = new Set(TAG_GROUPS.filter(g => g.onCards).flatMap(g => Object.keys(g.tags)));
   const ING = Object.fromEntries(ingredients.map(i => [i.id, i]));
   const NUM = Object.fromEntries(recipes.map((r, i) => [r.id, String(i + 1).padStart(2, "0")]));
+  const BY_ID = Object.fromEntries(recipes.map(r => [r.id, r]));
   const CATS = [
     ["spirit", "Spirits"], ["liqueur", "Liqueurs & amari"], ["beer", "Beer"], ["bitters", "Bitters"],
     ["syrup", "Syrups"], ["fresh", "Fresh & juice"], ["mixer", "Mixers"],
@@ -130,6 +131,7 @@
     }).join("");
     const n = state.have.size;
     $("#barCount").textContent = n ? `${n} selected` : "";
+    $("#barBtnCount").textContent = n ? ` · ${n}` : "";
     $("#sharedNote").hidden = !state.shared;
   }
 
@@ -375,6 +377,53 @@
     const ready = recipes.filter(r => !missing(r).length).length;
     const onToday = state.today ? recipes.filter(r => todayOf(r).lv > 0).length : 0;
     $("#count").textContent = `${recipes.length} drinks` + (state.today ? ` · ${onToday} on today` : "") + (state.have.size ? ` · ${ready} ready to make` : "");
+    renderJump();
+  }
+
+  /* ---------- My Bar panel on a computer ----------
+     Folded away by default; the My Bar button opens it as a column on the left and the menu moves over
+     (nothing is covered). Open or closed is remembered in this browser; a shared-bar link opens it.
+     On a phone the bar keeps its own fold, so the button is hidden there. */
+  const BAR_KEY = "cocktail.barOpen";
+  state.barOpen = state.shared || localStorage.getItem(BAR_KEY) === "1";
+  function applyBar() {
+    $("main.layout").classList.toggle("bar-closed", !state.barOpen);
+    $("#barBtn").classList.toggle("on", state.barOpen);
+    $("#barBtn").setAttribute("aria-expanded", state.barOpen);
+  }
+
+  /* ---------- quick-jump index (computers with a mouse) ----------
+     A column of small dots at the right edge, one per drink in the order shown (filters and sort included),
+     with a gap between groups. The dots of the drinks now on screen are dark. Hovering opens it into a list
+     of numbers and names (group names too); clicking one scrolls to that drink. */
+  function renderJump() {
+    const nav = $("#jump"), parts = [...$("#results").querySelectorAll(".sub-sec, .sec, [data-id]")];
+    if (!parts.some(e => e.dataset.id)) { nav.hidden = true; nav.innerHTML = ""; return; }
+    const heading = h => { const c = h.cloneNode(true); c.querySelectorAll(".n, .sr, h2 > span").forEach(x => x.remove()); return c.innerHTML; };
+    nav.innerHTML = `<ol>${parts.map(e => e.dataset.id
+      ? `<li><a href="#/${e.dataset.id}" data-jump="${e.dataset.id}"><span class="lbl"><span class="no">${NUM[e.dataset.id]}</span>${esc(BY_ID[e.dataset.id].name)}</span><span class="d"></span></a></li>`
+      : `<li class="grp"><span class="lbl">${heading(e)}</span></li>`).join("")}</ol>`;
+    nav.hidden = false;
+    spyJump();
+  }
+  function spyJump() {
+    const nav = $("#jump");
+    if (nav.hidden) return;
+    const vh = innerHeight;
+    nav.querySelectorAll("a[data-jump]").forEach(a => {
+      const r = $("#results").querySelector(`[data-id="${a.dataset.jump}"]`)?.getBoundingClientRect();
+      a.classList.toggle("on", !!r && r.bottom > vh * 0.12 && r.top < vh * 0.88);
+    });
+  }
+  let spyFrame = 0;
+  const spySoon = () => { cancelAnimationFrame(spyFrame); spyFrame = requestAnimationFrame(spyJump); };
+  window.addEventListener("scroll", spySoon, { passive: true });
+  window.addEventListener("resize", spySoon);
+  function jumpTo(id) {
+    const el = $("#results").querySelector(`[data-id="${id}"]`);
+    if (!el) return;
+    el.scrollIntoView({ behavior: reduceMotion.matches ? "auto" : "smooth", block: "center" });
+    el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
   }
 
   // The strip above the menu while today's menu is on: what's on, when it was updated, and show all / only today's.
@@ -1052,7 +1101,9 @@
     const t = e.target.closest("button, a");
     if (!t) { if (e.target === $("#overlay")) closeDetail(); return; }
     const d = t.dataset;
-    if (d.ing) { state.have.has(d.ing) ? state.have.delete(d.ing) : state.have.add(d.ing); barChanged(); }
+    if (d.jump) { e.preventDefault(); jumpTo(d.jump); }
+    else if (t.id === "barBtn") { state.barOpen = !state.barOpen; try { localStorage.setItem(BAR_KEY, state.barOpen ? "1" : "0"); } catch { /* storage blocked */ } applyBar(); spySoon(); }
+    else if (d.ing) { state.have.has(d.ing) ? state.have.delete(d.ing) : state.have.add(d.ing); barChanged(); }
     else if (d.stock) setStock(d.stock, +d.lv);
     else if (d.all) { state.draft = new Map(+d.all ? ingredients.map(i => [i.id, +d.all]) : []); saveDraft(); renderStock(); }
     else if (t.id === "stockReset") { state.draft = publishedMap(); try { localStorage.removeItem(DRAFT_KEY); } catch { /* storage blocked */ } renderStock(); }
@@ -1124,6 +1175,7 @@
       state.today = { updated: state.published.updated, status: Object.fromEntries(recipes.map(r => [r.id, stockStatus(r, st)])) };
     });
 
+  applyBar();
   renderAll();
   route();
   todayReady.then(() => {
