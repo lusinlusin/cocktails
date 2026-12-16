@@ -78,8 +78,8 @@ small { font-size: .78em; color: var(--muted); }
 .sort-row .view-seg { margin-left: auto; }
 /* list view: one row per drink */
 /* The rows share one set of columns (subgrid), so base, taste, method and glass line up down the list. */
-.list { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto auto auto auto 16px; column-gap: 18px; border-top: 1px solid var(--line); margin-bottom: 8px; }
-.row { grid-column: 1 / -1; display: grid; grid-template-columns: 26px minmax(0, 1fr) 110px 110px 110px 48px 16px; grid-template-columns: subgrid; align-items: center; padding: 11px 6px; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; transition: background .15s; }
+.list { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto auto auto 16px; column-gap: 18px; border-top: 1px solid var(--line); margin-bottom: 8px; }
+.row { grid-column: 1 / -1; display: grid; grid-template-columns: 26px minmax(0, 1fr) 110px 110px 48px 16px; grid-template-columns: subgrid; align-items: center; padding: 11px 6px; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; transition: background .15s; }
 .row:hover { background: var(--card); }
 .row.not-today { opacity: .55; }
 .row.not-today:hover { opacity: 1; }
@@ -91,7 +91,6 @@ small { font-size: .78em; color: var(--muted); }
 .row .r-base .miss { color: var(--no); text-decoration: underline dotted; text-underline-offset: 3px; }
 .row .r-feat .chip { padding: 0 7px; font-size: 11px; line-height: 1.6; white-space: nowrap; }
 .row .r-feat .chip small { margin-left: 3px; font-size: 10px; }
-.row .r-method { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
 .row .r-glass { display: inline-flex; align-items: center; }
 .row .r-glass .glass-ico svg { width: 16px; height: 16px; stroke: var(--muted); stroke-width: 1.6; }
 .row .r-glass .glass-ico .or { font-size: 10px; }
@@ -236,7 +235,9 @@ small { font-size: .78em; color: var(--muted); }
 .stepper, .seg { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; font-size: 13px; }
 .stepper button, .seg button { background: none; border: 0; padding: 4px 11px; }
 .stepper span { padding: 0 4px; min-width: 82px; text-align: center; }
-.seg button.on { background: var(--ink); color: var(--paper); }
+/* the selected option: a soft warm grey instead of near-black, and its Chinese in the same light colour */
+.seg button.on { background: #5c5750; color: var(--paper); }
+.seg button.on small { color: inherit; opacity: .8; }
 /* the Method language switch: a quieter, smaller version */
 .seg.sm { font-size: 11px; }
 .seg.sm button { padding: 2px 8px; line-height: 1.4; }
@@ -371,7 +372,7 @@ small { font-size: .78em; color: var(--muted); }
   .row { grid-template-columns: 22px 1fr auto 16px; grid-template-areas: "num name name mark" ". base feat feat"; gap: 4px 10px; padding: 11px 2px; align-items: baseline; }
   .row .num { grid-area: num; } .row .r-name { grid-area: name; } .row .r-mark { grid-area: mark; align-self: center; }
   .row .r-base { grid-area: base; } .row .r-feat { grid-area: feat; justify-self: end; }
-  .row .r-method, .row .r-glass { display: none; }
+  .row .r-glass { display: none; }
   .row .r-name b { font-size: 18px; }
   .sort-row .seg button small { display: none; } /* English only on a phone, so Sort and Cards / List fit on one line */
   .sort-row { flex-wrap: wrap; row-gap: 8px; }

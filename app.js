@@ -266,7 +266,7 @@
     </a>`;
   }
 
-  // List view: one row per drink, in aligned columns: number, name, base, strongest taste, method, glass, mark.
+  // List view: one row per drink, in aligned columns: number, name, base, strongest taste, glass, mark.
   // Base: the first spirit (or beer); four or more spirits read "4 spirits"; none (Jägerbomb): the first ingredient.
   // Strongest taste: the highest score on the taste wheel; a tie goes to the less common one
   // (bitter, sour, strong, sweet, then refreshing).
@@ -294,7 +294,6 @@
       <span class="r-name"><b>${esc(r.name)}</b><small>${esc(r.zh)}</small>${statusHTML(r, miss)}</span>
       <span class="r-base">${listBase(r)}</span>
       <span class="r-feat">${topTaste(r)}</span>
-      <span class="r-method">${esc(r.method)}</span>
       <span class="r-glass">${glassIcons(r.glass)}</span>
       <span class="r-mark">${mark}</span>
     </a>`;
