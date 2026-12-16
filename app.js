@@ -351,12 +351,15 @@
     const r = recipes.find(x => x.id === id);
     if (!r) return closeDetail();
     const barOn = state.have.size > 0;
+    const st = state.today ? stockMap(state.published) : null; // today's stock, when the menu is on
     const mark = l => !barOn ? "" : lineOk(l) ? `<span class="mk ok" title="You have this">✓</span>` : `<span class="mk no" title="Missing">✕</span>`;
     const row = l => {
       const en = l.label || shortName(l);
       const zh = l.labelZh || opts(l).map(i => ING[i].zh).join(" / ");
       const note = l.noteZh || l.note;
-      return `<li><span class="amt">${fmtAmt(l, state.servings)}</span><span class="nm">${esc(en)}<small>${esc(zh)}${note ? " · " + esc(note) : ""}</small></span>${mark(l)}</li>`;
+      // With today's menu on, an ingredient that's out today is shown in red (garnishes too).
+      const out = st && Math.max(...opts(l).map(id => level(id, st))) === 0;
+      return `<li${out ? ' class="st-out" title="Out today · 今天没有"' : ""}><span class="amt">${fmtAmt(l, state.servings)}</span><span class="nm">${esc(en)}<small>${esc(zh)}${note ? " · " + esc(note) : ""}</small></span>${mark(l)}</li>`;
     };
     const req = required(r), gar = r.ingredients.filter(l => l.garnish);
     // Method in one language at a time; a line with no Chinese falls back to English.

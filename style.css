@@ -246,6 +246,7 @@ small { font-size: .78em; color: var(--muted); }
 .d-today { margin: -10px 0 16px; font-size: 13px; }
 .d-today.out { color: var(--no); }
 .d-today.low { color: var(--low); }
+.ing-list li.st-out, .ing-list li.st-out .nm small { color: var(--no); } /* out today */
 
 /* stock page */
 .stock-tools { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 18px; margin: 0 0 20px; }
