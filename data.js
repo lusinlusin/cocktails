@@ -304,7 +304,7 @@ window.BAR = {
     {
       id: "melon-vodka-spritz",
       name: "Melon Vodka Spritz", zh: "蜜瓜伏特加气泡", badge: "bolt",
-      method: "Pour", glass: "Highball", ice: "Fill ⅓–½ of the glass",
+      method: "Shake & top", glass: "Highball", ice: "Fill ⅓–½ of the glass",
       ingredients: [
         { id: "melon_liqueur", amt: 30, unit: "ml" },
         { id: "vodka", amt: 30, unit: "ml" },
@@ -315,14 +315,14 @@ window.BAR = {
       ],
       steps: [
         "Fill ⅓–½ of the glass with ice.",
-        "Add melon liqueur, vodka and lemon juice.",
+        "Shake melon liqueur, vodka and lemon juice with ice, then strain into the glass.",
         "Top with Sprite or 7UP.",
         "Garnish with a mint sprig and a lemon wheel."
       ],
       batch: "Melon liqueur : vodka : lemon juice = 3 : 3 : 1. Top each glass with Sprite or 7UP when serving.",
       stepsZh: [
         "杯中装入冰块，约占杯子容量的 1/3–1/2。",
-        "加入蜜瓜利口酒、伏特加和柠檬汁。",
+        "把蜜瓜利口酒、伏特加和柠檬汁加冰摇匀，滤入杯中。",
         "加满雪碧或七喜。",
         "用一枝薄荷和一片柠檬装饰。"
       ],
