@@ -243,7 +243,7 @@ window.BAR = {
     {
       id: "sambuca-summer",
       name: "Sambuca Summer", zh: "森布卡之夏",
-      method: "Build", glass: "Highball",
+      method: "Pour", glass: "Highball",
       ingredients: [
         { id: "tequila", amt: 2, unit: "oz" },
         { id: "sambuca", amt: 0.75, unit: "oz" },
@@ -286,7 +286,7 @@ window.BAR = {
     {
       id: "malibu-pineapple",
       name: "Malibu + Pineapple", zh: "马利宝菠萝",
-      method: "Build", glass: "Highball", ice: "Fill ⅓–½ of the glass",
+      method: "Pour", glass: "Highball", ice: "Fill ⅓–½ of the glass",
       ingredients: [
         { id: "malibu", amt: 2, unit: "oz" },
         { id: "pineapple_juice", amt: 4, unit: "oz" }
@@ -301,7 +301,7 @@ window.BAR = {
     {
       id: "melon-vodka-spritz",
       name: "Melon Vodka Spritz", zh: "蜜瓜伏特加气泡",
-      method: "Build", glass: "Highball", ice: "Fill ⅓–½ of the glass",
+      method: "Pour", glass: "Highball", ice: "Fill ⅓–½ of the glass",
       ingredients: [
         { id: "melon_liqueur", amt: 30, unit: "ml" },
         { id: "vodka", amt: 30, unit: "ml" },
@@ -344,7 +344,7 @@ window.BAR = {
     {
       id: "star-flower",
       name: "Star Flower", zh: "星花",
-      method: "Build", glass: "Bottle",
+      method: "Pour", glass: "Bottle",
       ingredients: [
         { id: "stella", amt: 1, unit: "bottle" },
         { id: "st_germain", amt: 1, unit: "oz" },
@@ -358,7 +358,7 @@ window.BAR = {
     {
       id: "tokyo-drift",
       name: "Tokyo Drift", zh: "东京漂移",
-      method: "Build", glass: "Bottle",
+      method: "Pour", glass: "Bottle",
       ingredients: [
         { id: "japanese_beer", amt: 1, unit: "bottle", label: "Japanese beer (Sapporo / Asahi)", labelZh: "日本啤酒（札幌 / 朝日）" },
         { id: "japanese_whisky", amt: 1, unit: "oz" },
@@ -372,7 +372,7 @@ window.BAR = {
     {
       id: "snows-gin-tonic",
       name: "Snow’s G&T", zh: "Snow 的金汤力",
-      method: "Build", glass: "Rocks or highball", ice: "Fill the glass",
+      method: "Pour", glass: "Rocks or highball", ice: "Fill the glass",
       ingredients: [
         { id: "gin", amt: 1, unit: "oz" },
         { id: "triple_sec", amt: 1, unit: "oz" },
@@ -387,7 +387,7 @@ window.BAR = {
     {
       id: "snows-moscow-mule",
       name: "Snow’s Moscow Mule", zh: "Snow 的莫斯科骡子",
-      method: "Build", glass: "Mule mug", ice: "Fill the mug",
+      method: "Pour", glass: "Mule mug", ice: "Fill the mug",
       ingredients: [
         { id: "vodka", amt: 3, unit: "oz" },
         { id: "ginger_syrup", amt: 1, unit: "oz" },
