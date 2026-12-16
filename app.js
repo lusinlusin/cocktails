@@ -16,7 +16,8 @@
      without touching yours; it only becomes yours once you change a selection. */
   const KEY = "cocktail.have";
   const LANG_KEY = "cocktail.methodLang"; // "en" or "zh": which language the Method section shows
-  const DRAFT_KEY = "cocktail.stockDraft";  // the stock page's unsent edits, on this device
+  const DRAFT_KEY = "cocktail.stockDraft";
+  const SORT_KEY = "cocktail.sort";         // how the menu is ordered: menu | base | signature  // the stock page's unsent edits, on this device
   const REPO = "lusinlusin/cocktails";      // "Publish" opens a stock issue here (.github/workflows/today-stock.yml)
   const loadBar = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
   const known = ids => ids.filter(id => ING[id]);
@@ -267,20 +268,43 @@
     return [...m.entries()].sort((a, b) => b[1].length - a[1].length || ING[a[0]].en.localeCompare(ING[b[0]].en)).slice(0, 5);
   }
 
+  /* ---------- sort ----------
+     Menu: the numbered order. Base: grouped by each drink's first base spirit, in the filter's order
+     (four or more spirits: "Mixed").
+     Signature: drinks with the lightning first, then the snowflake, then the rest. Remembered in this browser. */
+  const SORTS = [["menu", "Menu", "菜单"], ["base", "Base", "基酒"], ["signature", "Signature", "特调"]];
+  state.sort = SORTS.some(([k]) => k === localStorage.getItem(SORT_KEY)) ? localStorage.getItem(SORT_KEY) : "menu";
+  const ORDER = Object.fromEntries(recipes.map((r, i) => [r.id, i]));
+  const BADGE_RANK = { bolt: 0, snow: 1 };
+  // A drink with four or more base spirits (the Long Islands) is "Mixed" rather than filed under its first one.
+  const baseOf = r => required(r).filter(l => opts(l).every(id => ING[id].cat === "spirit")).length >= 4 ? "Mixed" : (families(r)[0] || "Other");
+  const BASE_ORDER = [...FAMILIES, "Mixed", "Other"];
+  const groupKey = r => state.sort === "base" ? baseOf(r) : state.sort === "signature" ? (r.badge || "other") : "";
+  const rank = r => state.sort === "base" ? BASE_ORDER.indexOf(baseOf(r)) : state.sort === "signature" ? (BADGE_RANK[r.badge] ?? 9) : 0;
+  const bySort = (a, b) => rank(a) - rank(b) || ORDER[a.id] - ORDER[b.id];
+  const groups = list => { const m = new Map(); list.forEach(r => { const k = groupKey(r); m.has(k) ? m.get(k).push(r) : m.set(k, [r]); }); return m; };
+  const groupLabel = key => BADGES[key] ? `<span class="d-mark ${key}" title="${BADGES[key].label}"><svg viewBox="0 0 24 24" aria-hidden="true">${BADGES[key].svg}</svg><span class="sr">${BADGES[key].label}</span></span>`
+    : key === "other" ? "Others<small>其他</small>" : esc(key);
+  function renderSort() {
+    $("#sortRow").innerHTML = `<span class="filter-label">Sort</span><div class="seg sm" role="group" aria-label="Sort the menu">${SORTS.map(([k, en, zh]) =>
+      `<button data-sort="${k}" class="${state.sort === k ? "on" : ""}" aria-pressed="${state.sort === k}">${en}<small>${zh}</small></button>`).join("")}</div>`;
+  }
+
   function renderResults() {
-    const list = recipes.filter(matches);
+    const list = recipes.filter(matches).sort(bySort);
     const out = [];
     if (!list.length) {
       out.push(recipes.some(hiddenToday)
         ? `<p class="empty">Nothing on today's menu matches. <button class="link" id="resetFilters">Reset filters</button> <button class="link" data-todayonly="1">Show all drinks</button></p>`
         : `<p class="empty">No drinks match these filters. <button class="link" id="resetFilters">Reset filters</button></p>`);
     } else if (!state.have.size) {
-      out.push(`<div class="grid">${list.map(r => card(r, [])).join("")}</div>`);
+      if (state.sort === "menu") out.push(`<div class="grid">${list.map(r => card(r, [])).join("")}</div>`);
+      else for (const [key, rs] of groups(list)) out.push(`<h3 class="sub-sec">${groupLabel(key)}<span class="n">${rs.length}</span></h3><div class="grid">${rs.map(r => card(r, [])).join("")}</div>`);
     } else {
       const withMiss = list.map(r => [r, missing(r)]);
       const ready = withMiss.filter(([, m]) => m.length === 0);
       const one = withMiss.filter(([, m]) => m.length === 1);
-      const rest = withMiss.filter(([, m]) => m.length > 1).sort((a, b) => a[1].length - b[1].length);
+      const rest = withMiss.filter(([, m]) => m.length > 1).sort((a, b) => a[1].length - b[1].length || bySort(a[0], b[0]));
       const buys = nextBuys(list);
       if (buys.length) {
         out.push(`<div class="buys"><h2>Best bottle to add next</h2><ol>${buys.map(([id, rs]) =>
@@ -966,7 +990,7 @@
   }
   const shareUrl = () => location.href.split(/[?#]/)[0] + (state.have.size ? "?have=" + [...state.have].join(",") : "");
 
-  function renderAll() { renderPicker(); renderFilters(); renderToday(); renderResults(); }
+  function renderAll() { renderPicker(); renderFilters(); renderToday(); renderSort(); renderResults(); }
 
   /* ---------- events ---------- */
   document.addEventListener("click", e => {
@@ -980,6 +1004,7 @@
     else if (t.id === "sendStock") sendStock(t);
     else if (t.id === "reviewEdit") { state.draft = new Map(parseReview().st); saveDraft(); location.hash = "stock"; }
     else if (d.todayonly) { state.todayOnly = !state.todayOnly; renderToday(); renderResults(); }
+    else if (d.sort) { state.sort = d.sort; try { localStorage.setItem(SORT_KEY, d.sort); } catch { /* storage blocked */ } renderSort(); renderResults(); }
     else if (d.base) { state.base = state.base === d.base ? null : d.base; renderFilters(); renderResults(); }
     else if (d.tag) { state.tags.has(d.tag) ? state.tags.delete(d.tag) : state.tags.add(d.tag); renderFilters(); renderResults(); }
     else if (d.flavor) {
