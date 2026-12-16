@@ -464,6 +464,9 @@
      stays there. A tap jumps straight to that drink. The touch area is much wider than the dots. */
   let scrub = null, scrubEnded = 0;
   const jumpNav = $("#jump");
+  // On a phone the dots sit over the right edge: while the sort row (Sort · Cards / List) is on screen they step aside,
+  // so its buttons can't be caught by mistake; they come back once you scroll into the drinks.
+  if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => jumpNav.classList.toggle("by-top", e.isIntersecting)).observe($("#sortRow"));
   function scrubAt(y) {
     const links = [...jumpNav.querySelectorAll("a[data-jump]")];
     if (!links.length) return;

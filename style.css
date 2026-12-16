@@ -486,6 +486,8 @@ small { font-size: .78em; color: var(--muted); }
   .jump a.cur .d { background: var(--ink); transform: scale(2); }
   .jump .grp { height: calc(var(--jh, 12px) * .75); }
   .jump.scrubbing { background: rgba(245, 242, 236, .92); }
+  .jump.by-top { opacity: 0; visibility: hidden; transition: opacity .2s, visibility 0s .2s; }
+  .jump:not(.by-top) { transition: background .15s, opacity .2s; }
   .jump-bubble { position: absolute; right: 34px; transform: translateY(-50%); padding: 6px 11px; border-radius: 9px; background: #5c5750; color: var(--paper); font-size: 13.5px; white-space: nowrap; box-shadow: 0 6px 20px rgba(0, 0, 0, .18); pointer-events: none; }
   .jump-bubble b { font-weight: 500; opacity: .7; margin-right: 4px; font-variant-numeric: tabular-nums; }
   .jump-bubble small { display: block; margin-bottom: 1px; font-size: 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: inherit; opacity: .75; }
