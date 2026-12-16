@@ -356,7 +356,7 @@
     $("#detail").innerHTML = `
       <button class="close" id="closeDetail" aria-label="Close">✕</button>
       ${returnToMap ? `<p class="back-row"><button class="link" id="backToMap">← Taste map</button></p>` : ""}
-      <p class="eyebrow">No. ${NUM[r.id]} · ${esc(families(r).join(" / "))}</p>
+      <p class="eyebrow">No. ${NUM[r.id]} · ${esc(families(r).join(" / "))}${r.badge === "snow" ? ` · <span class="snow-mark"><svg viewBox="0 0 24 24" aria-hidden="true">${BADGES.snow.svg}</svg>Snow’s recipe</span>` : ""}</p>
       <h2 class="d-title">${esc(r.name)}</h2>
       <p class="d-zh">${esc(r.zh)}</p>
       ${detailToday(r)}
@@ -396,6 +396,50 @@
       </section>`;
     $("#overlay").hidden = false;
     document.body.classList.add("noscroll");
+    // Snow falls once when a Snow recipe opens, not again when the same page re-renders (servings, oz/ml, language).
+    if (r.badge !== "snow") { stopSnow(); snowFor = null; }
+    else if (snowFor !== r.id) { snowFor = r.id; startSnow(); }
+  }
+
+  /* ---------- snowfall on Snow's recipes ----------
+     A dozen or so blue flakes drift down over the recipe once, then are removed (about 12 s).
+     They move with CSS transforms and opacity only, which the browser animates cheaply, and
+     never take clicks. Nothing falls when the system asks for reduced motion. */
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  let snowEl = null, snowTimer = 0, snowFor = null;
+  function stopSnow() {
+    clearTimeout(snowTimer);
+    window.removeEventListener("resize", placeSnow);
+    snowEl?.remove();
+    snowEl = null;
+  }
+  function placeSnow() { // a fixed layer over the recipe card's column, from its top edge to the bottom of the screen
+    if (!snowEl) return;
+    const box = $("#detail").getBoundingClientRect(), top = Math.max(0, box.top);
+    Object.assign(snowEl.style, { left: box.left + "px", width: box.width + "px", top: top + "px" });
+    snowEl.style.setProperty("--fall", Math.round(innerHeight - top + 30) + "px");
+  }
+  function startSnow() {
+    stopSnow();
+    if (reduceMotion.matches) return;
+    snowEl = document.createElement("div");
+    snowEl.className = "snowfall";
+    snowEl.setAttribute("aria-hidden", "true");
+    const n = innerWidth < 600 ? 10 : 14, rnd = (a, b) => a + Math.random() * (b - a);
+    let last = 0;
+    for (let i = 0; i < n; i++) {
+      const size = rnd(7, 15), fall = rnd(7, 11), wait = rnd(0, 3.5);
+      last = Math.max(last, fall + wait);
+      const f = document.createElement("span");
+      f.className = "flake";
+      f.style.cssText = `left:${((i + rnd(0.1, 0.9)) / n * 100).toFixed(1)}%;width:${size.toFixed(1)}px;height:${size.toFixed(1)}px;animation-duration:${fall.toFixed(2)}s;animation-delay:${wait.toFixed(2)}s`;
+      f.innerHTML = `<span style="animation-duration:${rnd(2.6, 4.2).toFixed(2)}s;animation-delay:-${rnd(0, 4).toFixed(2)}s;opacity:${rnd(0.45, 0.9).toFixed(2)}"><svg viewBox="0 0 24 24">${BADGES.snow.svg}</svg></span>`;
+      snowEl.append(f);
+    }
+    document.body.append(snowEl);
+    placeSnow();
+    window.addEventListener("resize", placeSnow);
+    snowTimer = setTimeout(stopSnow, (last + 0.5) * 1000);
   }
 
   /* ---------- taste map ("Help me pick") ---------- */
@@ -754,6 +798,7 @@
   }
 
   function closeDetail() {
+    stopSnow(); snowFor = null;
     if (returnToMap) { returnToMap = false; history.back(); return; }
     mapZoom = null;
     $("#overlay").hidden = true;
@@ -764,6 +809,7 @@
   const currentId = () => location.hash.startsWith("#/") ? decodeURIComponent(location.hash.slice(2)) : null;
   function route() {
     $("#overlay").scrollTop = 0;
+    if (!location.hash.startsWith("#/")) { stopSnow(); snowFor = null; }
     if (location.hash === "#pick") { returnToMap = false; return renderPick(); }
     if (location.hash === "#stock") { returnToMap = false; return todayReady.then(renderStock); }
     if (location.hash.startsWith("#review")) { returnToMap = false; return todayReady.then(renderReview); }
