@@ -113,7 +113,7 @@
     }
     const out = vals.map(v => String(+(v * mult).toFixed(2)));
     if (l.unit === "dash") return out.join("–") + (out.length === 1 && out[0] === "1" ? " dash" : " dashes");
-    if (l.unit === "bottle") return out.join("–") + (out.length === 1 && out[0] === "1" ? " bottle" : " bottles");
+    if (l.unit === "bottle" || l.unit === "can") return out.join("–") + " " + l.unit + (out.length === 1 && out[0] === "1" ? "" : "s");
     return out.join("–");
   }
 
@@ -295,7 +295,7 @@
 
   /* ---------- method highlighting ---------- */
   // Bartending verbs set in bold, and this recipe's own ingredients (by name or `aka`) marked.
-  const ACTIONS = ["dry-shake", "double-strain", "shake", "stir", "strain", "muddle", "pour", "add", "top", "fill", "garnish", "serve", "float", "rinse", "express", "empty", "drink"];
+  const ACTIONS = ["dry-shake", "double-strain", "shake", "stir", "strain", "muddle", "pour", "add", "top", "fill", "garnish", "serve", "float", "rinse", "express", "empty", "drink", "blend", "drop"];
   const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const alt = words => [...new Set(words.map(w => w.toLowerCase()))].sort((a, b) => b.length - a.length).map(reEsc).join("|");
   function stepMarker(r) {
@@ -313,7 +313,7 @@
 
   // The same for the Chinese steps: their verbs, and the recipe's ingredients by Chinese name.
   // 装满 is skipped where it only describes ("装满冰的调酒杯"), as "filled" is in English.
-  const ZH_ACTIONS = "装满(?!冰的)|干摇|摇匀|搅拌|滤入|捣碎|倒入|加入|加满|补上|装入|装饰|上桌|倒掉|喝掉|倒|搅";
+  const ZH_ACTIONS = "装满(?!冰的)|干摇|摇匀|搅拌|滤入|捣碎|倒入|加入|加满|补上|装入|装饰|上桌|倒掉|喝掉|捣压|打到|放入|倒|搅";
   function stepMarkerZh(r) {
     const names = r.ingredients.flatMap(l => opts(l).flatMap(id => [ING[id].zh, ING[id].pickZh, ...(ING[id].akaZh || [])].filter(Boolean)));
     const re = new RegExp(`(${alt(names)})|(${ZH_ACTIONS})`, "gi"); // alt() lowercases, so "Amarena 樱桃" needs i
@@ -337,6 +337,8 @@
     flute: '<path d="M12.5 3.5h7l-.6 11a2.9 2.9 0 0 1-5.8 0z"/><path d="M16 17.5v9"/><path d="M12 26.5h8"/>',
     wine: '<path d="M10 4h12c0 7-2.5 11-6 11s-6-4-6-11z"/><path d="M16 15v11"/><path d="M11 26.5h10"/>',
     bottle: '<path d="M14 3.5h4v7l2.5 3.5v12.5h-9V14l2.5-3.5z"/><path d="M11.5 18.5h9"/>',
+    hurricane: '<path d="M11 3.5h10c.4 3.6-2 5.4-2 8.4 0 2.6 2.4 4 1.7 6.9-.5 2-2.4 3.1-4.7 3.1s-4.2-1.1-4.7-3.1c-.7-2.9 1.7-4.3 1.7-6.9 0-3-2.4-4.8-2-8.4z"/><path d="M16 21.9v4.6"/><path d="M12 26.5h8"/>',
+    pint: '<path d="M9 4h14l-1.6 22.5H10.6z"/><path d="M9.5 9.5h13"/>',
     "mule mug": '<path d="M7 9.5h14v15a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"/><path d="M21 13h2.5a2 2 0 0 1 2 2v4.5a2 2 0 0 1-2 2H21"/>'
   };
   function glassIcons(glass) {
