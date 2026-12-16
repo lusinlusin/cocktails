@@ -462,6 +462,7 @@ window.BAR = {
     {
       id: "see-you-tomorrow",
       name: "See You Tomorrow", zh: "明天见",
+      blurb: "A polite name for a famously impolite drink.",
       blurbZh: "明天见，但不是你金针菇。",
       method: "Shake & top", glass: "Highball", ice: "Fill the glass",
       ingredients: [
