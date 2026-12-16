@@ -322,7 +322,7 @@
   /* ---------- sort ----------
      Menu: the numbered order. Base: grouped by each drink's first base spirit, in the filter's order
      (four or more spirits: "Mixed").
-     Signature: drinks with the lightning first, then the snowflake, then the rest. Remembered in this browser. */
+     Signature: drinks with the lightning first, then the snowflake, then the rest ("Classic"). Remembered in this browser. */
   const SORTS = [["menu", "Menu", "菜单"], ["base", "Base", "基酒"], ["signature", "Signature", "特调"]];
   state.sort = SORTS.some(([k]) => k === localStorage.getItem(SORT_KEY)) ? localStorage.getItem(SORT_KEY) : "menu";
   const VIEWS = [["grid", "Cards", "卡片"], ["list", "List", "列表"]];
@@ -337,7 +337,7 @@
   const bySort = (a, b) => rank(a) - rank(b) || ORDER[a.id] - ORDER[b.id];
   const groups = list => { const m = new Map(); list.forEach(r => { const k = groupKey(r); m.has(k) ? m.get(k).push(r) : m.set(k, [r]); }); return m; };
   const groupLabel = key => BADGES[key] ? `<span class="d-mark ${key}" title="${BADGES[key].label}"><svg viewBox="0 0 24 24" aria-hidden="true">${BADGES[key].svg}</svg><span class="sr">${BADGES[key].label}</span></span>`
-    : key === "other" ? "Others<small>其他</small>" : esc(key);
+    : key === "other" ? "Classic<small>经典</small>" : esc(key);
   function renderSort() {
     $("#sortRow").innerHTML = `<span class="filter-label">Sort</span><div class="seg sm" role="group" aria-label="Sort the menu">${SORTS.map(([k, en, zh]) =>
       `<button data-sort="${k}" class="${state.sort === k ? "on" : ""}" aria-pressed="${state.sort === k}">${en}<small>${zh}</small></button>`).join("")}</div>
