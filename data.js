@@ -22,7 +22,7 @@
  *   flavor: 0–5 for sweet / sour / bitter / strong / refreshing
  *           (bubbles are a tag, "Fizzy", not a taste)
  *   filled: steps or glass not in the original recipe were suggested
- *   badge:  a small mark in the card's bottom-right corner: "snow" (a snowflake, for Snow's recipes)
+ *   badge:  "snow" → a blue snowflake on the card and the recipe, and a light snowfall when the recipe opens
  *   stepsZh / tipsZh / batchZh: Chinese for steps, tips and batch (the Method EN / 中文 switch)
  *   labelZh / noteZh on an ingredient line: Chinese shown under the English
  *
@@ -108,7 +108,7 @@ window.BAR = {
   recipes: [
     {
       id: "lychee-martini",
-      name: "Lychee Martini", zh: "荔枝马天尼",
+      name: "Lychee Martini", zh: "荔枝马天尼", badge: "snow",
       method: "Shake", glass: "Coupe",
       ingredients: [
         { id: "vodka", amt: 3, unit: "oz" },
@@ -123,7 +123,7 @@ window.BAR = {
     },
     {
       id: "yuzu-cosmo",
-      name: "Yuzu Cosmo", zh: "柚子大都会",
+      name: "Yuzu Cosmo", zh: "柚子大都会", badge: "snow",
       method: "Shake", glass: "Coupe",
       ingredients: [
         { id: "vodka", amt: 1, unit: "oz" },
@@ -138,7 +138,7 @@ window.BAR = {
     },
     {
       id: "raspberry-gimlet",
-      name: "Raspberry Gimlet", zh: "覆盆子螺丝起子",
+      name: "Raspberry Gimlet", zh: "覆盆子螺丝起子", badge: "snow",
       method: "Muddle & shake", glass: "Coupe",
       ingredients: [
         { id: "gin", amt: 1.75, unit: "oz" },
@@ -164,7 +164,7 @@ window.BAR = {
     },
     {
       id: "maple-cinnamon-sour",
-      name: "Maple Cinnamon Sour", zh: "枫糖肉桂酸酒",
+      name: "Maple Cinnamon Sour", zh: "枫糖肉桂酸酒", badge: "snow",
       method: "Shake", glass: "Coupe or rocks",
       ingredients: [
         { id: "fireball", amt: 2, unit: "oz" },
@@ -219,7 +219,7 @@ window.BAR = {
     },
     {
       id: "lemongrass-gimlet",
-      name: "Lemongrass Gimlet", zh: "香茅螺丝起子",
+      name: "Lemongrass Gimlet", zh: "香茅螺丝起子", badge: "snow",
       method: "Shake & top", glass: "Coupe or rocks",
       ingredients: [
         { id: "gin", amt: 1.5, unit: "oz" },
@@ -243,7 +243,7 @@ window.BAR = {
     },
     {
       id: "sambuca-summer",
-      name: "Sambuca Summer", zh: "森布卡之夏",
+      name: "Sambuca Summer", zh: "森布卡之夏", badge: "snow",
       method: "Pour", glass: "Highball",
       ingredients: [
         { id: "tequila", amt: 2, unit: "oz" },
@@ -263,7 +263,7 @@ window.BAR = {
     },
     {
       id: "coconut-pandan-old-fashioned",
-      name: "Coconut Pandan Old Fashioned", zh: "椰香斑斓古典",
+      name: "Coconut Pandan Old Fashioned", zh: "椰香斑斓古典", badge: "snow",
       method: "Stir", glass: "Rocks", ice: "1 large cube, or 2–3 small",
       ingredients: [
         { id: "whiskey", amt: 1, unit: "oz", label: "Whiskey" },
@@ -301,7 +301,7 @@ window.BAR = {
     },
     {
       id: "melon-vodka-spritz",
-      name: "Melon Vodka Spritz", zh: "蜜瓜伏特加气泡",
+      name: "Melon Vodka Spritz", zh: "蜜瓜伏特加气泡", badge: "snow",
       method: "Pour", glass: "Highball", ice: "Fill ⅓–½ of the glass",
       ingredients: [
         { id: "melon_liqueur", amt: 30, unit: "ml" },
@@ -330,7 +330,7 @@ window.BAR = {
     },
     {
       id: "unnamed",
-      name: "Unnamed", zh: "未命名",
+      name: "Unnamed", zh: "未命名", badge: "snow",
       method: "Stir", glass: "Rocks", ice: "1 large cube",
       ingredients: [
         { id: "mezcal", amt: 1, unit: "oz" },
@@ -344,7 +344,7 @@ window.BAR = {
     },
     {
       id: "star-flower",
-      name: "Star Flower", zh: "星花",
+      name: "Star Flower", zh: "星花", badge: "snow",
       method: "Pour", glass: "Bottle",
       ingredients: [
         { id: "stella", amt: 1, unit: "bottle" },
@@ -358,7 +358,7 @@ window.BAR = {
     },
     {
       id: "tokyo-drift",
-      name: "Tokyo Drift", zh: "东京漂移",
+      name: "Tokyo Drift", zh: "东京漂移", badge: "snow",
       method: "Pour", glass: "Bottle",
       ingredients: [
         { id: "japanese_beer", amt: 1, unit: "bottle", label: "Japanese beer (Sapporo / Asahi)", labelZh: "日本啤酒（札幌 / 朝日）" },
