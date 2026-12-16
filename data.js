@@ -45,7 +45,7 @@ window.BAR = {
     { id: "tequila", en: "Silver tequila", zh: "银标龙舌兰", pickZh: "龙舌兰", cat: "spirit", family: "Tequila", aka: ["tequila"], akaZh: ["龙舌兰"] },
     { id: "mezcal", en: "Mezcal", zh: "梅斯卡尔", cat: "spirit", family: "Mezcal" },
     { id: "white_rum", en: "White rum", zh: "白朗姆酒", pickZh: "白朗姆", cat: "spirit", family: "Rum" },
-    { id: "malibu", en: "Malibu coconut rum", zh: "马利宝椰子朗姆酒", pickZh: "马利宝", cat: "spirit", family: "Rum", aka: ["Malibu"] },
+    { id: "malibu", en: "Malibu coconut rum", zh: "马利宝椰子朗姆酒", pickZh: "马利宝", cat: "spirit", family: "Rum", aka: ["Malibu"], akaZh: ["马利宝"] },
 
     // Liqueurs & amari
     { id: "triple_sec", en: "Triple sec", zh: "橙皮利口酒", pickZh: "橙皮酒", cat: "liqueur" },
@@ -70,6 +70,7 @@ window.BAR = {
     // Syrups
     { id: "simple_syrup", en: "Simple syrup", zh: "简单糖浆", cat: "syrup", from: ["sugar"], aka: ["sugar syrup"], akaZh: ["糖浆"] },
     { id: "grenadine", en: "Grenadine", zh: "红石榴糖浆", cat: "syrup" },
+    { id: "vanilla_syrup", en: "Vanilla syrup", zh: "香草糖浆", cat: "syrup" },
     { id: "lychee_syrup", en: "Lychee syrup", zh: "荔枝糖浆", cat: "syrup" },
     { id: "yuzu_syrup", en: "Yuzu syrup", zh: "柚子糖浆", cat: "syrup" },
     { id: "lemongrass_syrup", en: "Lemongrass syrup", zh: "香茅糖浆", cat: "syrup" },
@@ -99,13 +100,14 @@ window.BAR = {
     // Pantry
     { id: "sugar", en: "Sugar", zh: "白糖", cat: "pantry" },
     { id: "cream_of_coconut", en: "Cream of coconut", zh: "椰浆", cat: "pantry" },
+    { id: "coconut_milk", en: "Coconut milk", zh: "椰奶", cat: "pantry" },
 
     // Garnish
     { id: "lychee", en: "Fresh lychee", zh: "新鲜荔枝", pickZh: "荔枝", cat: "garnish" },
     { id: "cherry", en: "Amarena / Brandied cherry", zh: "酒渍樱桃", cat: "garnish", aka: ["Amarena cherry", "brandied cherry", "cherry"], akaZh: ["Amarena 樱桃", "樱桃"] },
     { id: "mint", en: "Mint", zh: "薄荷", cat: "garnish", aka: ["mint sprig"] },
     { id: "lemon_wheel", en: "Lemon wheel", zh: "柠檬片", cat: "garnish", akaZh: ["柠檬"] },
-    { id: "lime_wedge", en: "Lime wedge", zh: "青柠角", cat: "garnish", aka: ["lime peel", "lime slice"], akaZh: ["青柠皮", "青柠片", "青柠"] },
+    { id: "lime_wedge", en: "Lime wedge", zh: "青柠角", cat: "garnish", aka: ["lime peel", "lime slice", "lime wheel"], akaZh: ["青柠皮", "青柠片", "青柠"] },
     { id: "orange_slice", en: "Orange slice", zh: "橙片", cat: "garnish", aka: ["orange slice"], akaZh: ["橙子"] },
     { id: "pineapple_wedge", en: "Pineapple wedge", zh: "菠萝角", cat: "garnish" }
   ],
@@ -586,6 +588,32 @@ window.BAR = {
       ],
       tags: ["Herbal", "Citrusy", "Fizzy", "Muddled", "Highball"],
       flavor: { sweet: 2, sour: 3, bitter: 0, strong: 2, refreshing: 5 }
+    },
+    {
+      id: "coconut-mojito",
+      name: "Coconut Mojito", zh: "椰子莫吉托",
+      method: "Shake", glass: "Rocks", ice: "Dirty pour (the shaker ice)",
+      ingredients: [
+        { id: "malibu", amt: 2, unit: "oz" },
+        { id: "coconut_milk", amt: 2, unit: "oz" },
+        { id: "lime", amt: 2, unit: "oz" },
+        { id: "vanilla_syrup", amt: 1, unit: "oz" },
+        { id: "mint", amt: 6, unit: "whole", label: "Mint leaves", labelZh: "薄荷叶" },
+        { id: "mint", label: "Mint sprig", labelZh: "薄荷枝", garnish: true },
+        { id: "lime_wedge", label: "Lime wheel", labelZh: "青柠片", garnish: true }
+      ],
+      steps: [
+        "Add Malibu, coconut milk, lime juice, vanilla syrup and mint leaves to a shaker tin with ice.",
+        "Shake hard, then dirty pour (ice and all, no straining) into a rocks glass.",
+        "Garnish with a mint sprig and a lime wheel."
+      ],
+      stepsZh: [
+        "把马利宝、椰奶、青柠汁、香草糖浆和薄荷叶放进加了冰的摇酒壶。",
+        "用力摇匀，连冰一起直接倒入古典杯，不过滤。",
+        "用一枝薄荷和一片青柠装饰。"
+      ],
+      tags: ["Tropical", "Herbal", "Citrusy", "Rocks"],
+      flavor: { sweet: 3, sour: 3, bitter: 0, strong: 2, refreshing: 4 }
     },
     {
       id: "jagerbomb",
