@@ -15,7 +15,7 @@
  *
  * RECIPES
  *   ingredients: { id | any:[ids], amt, unit, label?, note?, garnish? }
- *     unit: oz | ml | dash | whole | top
+ *     unit: oz | ml | dash | whole | top | bottle
  *     amt:  number, or [min, max] for a range
  *     any:  alternatives — any one of them is enough
  *     garnish: true → optional, never blocks "can make"
@@ -38,7 +38,9 @@ window.BAR = {
     { id: "bourbon", en: "Bourbon", zh: "波本威士忌", pickZh: "波本", cat: "spirit", parent: "whiskey", family: "Whiskey" },
     { id: "rye", en: "Rye whiskey", zh: "黑麦威士忌", pickZh: "黑麦", cat: "spirit", parent: "whiskey", family: "Whiskey" },
     { id: "fireball", en: "Fireball", zh: "火球肉桂威士忌", pickZh: "火球威士忌", cat: "spirit", family: "Whiskey" },
+    { id: "japanese_whisky", en: "Japanese whisky", zh: "日本威士忌", cat: "spirit", parent: "whiskey", family: "Whiskey" },
     { id: "tequila", en: "Silver tequila", zh: "银标龙舌兰", pickZh: "龙舌兰", cat: "spirit", family: "Tequila", aka: ["tequila"] },
+    { id: "mezcal", en: "Mezcal", zh: "梅斯卡尔", cat: "spirit", family: "Mezcal" },
     { id: "malibu", en: "Malibu coconut rum", zh: "马利宝椰子朗姆酒", pickZh: "马利宝", cat: "spirit", family: "Rum", aka: ["Malibu"] },
 
     // Liqueurs & amari
@@ -63,6 +65,7 @@ window.BAR = {
     { id: "pandan_syrup", en: "Pandan syrup", zh: "斑斓糖浆", cat: "syrup" },
     { id: "maple_syrup", en: "Maple syrup", zh: "枫糖浆", cat: "syrup" },
     { id: "agave", en: "Agave syrup", zh: "龙舌兰糖浆", cat: "syrup", aka: ["agave"] },
+    { id: "ginger_syrup", en: "Ginger syrup", zh: "姜糖浆", cat: "syrup" },
 
     // Fresh & juice
     { id: "lime", en: "Lime juice", zh: "青柠汁", cat: "fresh" },
@@ -77,6 +80,10 @@ window.BAR = {
     { id: "club_soda", en: "Club soda", zh: "苏打水", cat: "mixer" },
     { id: "lemon_lime_soda", en: "Sprite / 7UP", zh: "雪碧 / 七喜", cat: "mixer", aka: ["Sprite", "7UP"], akaZh: ["雪碧", "七喜"] },
 
+    // Beer (a "Beer" base in the filter)
+    { id: "stella", en: "Stella Artois", zh: "时代啤酒", cat: "beer", family: "Beer", aka: ["beer"], akaZh: ["啤酒"] },
+    { id: "japanese_beer", en: "Japanese beer", zh: "日本啤酒", cat: "beer", family: "Beer", aka: ["beer"], akaZh: ["啤酒"] },
+
     // Pantry
     { id: "sugar", en: "Sugar", zh: "白糖", cat: "pantry" },
 
@@ -84,13 +91,14 @@ window.BAR = {
     { id: "lychee", en: "Fresh lychee", zh: "新鲜荔枝", pickZh: "荔枝", cat: "garnish" },
     { id: "cherry", en: "Amarena / Brandied cherry", zh: "酒渍樱桃", cat: "garnish", aka: ["Amarena cherry", "brandied cherry"], akaZh: ["Amarena 樱桃"] },
     { id: "mint", en: "Mint", zh: "薄荷", cat: "garnish", aka: ["mint sprig"] },
-    { id: "lemon_wheel", en: "Lemon wheel", zh: "柠檬片", cat: "garnish", akaZh: ["柠檬"] }
+    { id: "lemon_wheel", en: "Lemon wheel", zh: "柠檬片", cat: "garnish", akaZh: ["柠檬"] },
+    { id: "lime_wedge", en: "Lime wedge", zh: "青柠角", cat: "garnish", aka: ["lime peel"], akaZh: ["青柠皮", "青柠"] }
   ],
 
   tagGroups: [
     { label: "Style", onCards: true, tags: {   // how it tastes or smells
       "Fruity": "果味", "Citrusy": "柑橘", "Tropical": "热带", "Herbal": "草本", "Floral": "花香",
-      "Spiced": "香料", "Bittersweet": "苦甜", "Spirit-forward": "酒感重", "Fizzy": "气泡" } },
+      "Spiced": "香料", "Smoky": "烟熏", "Bittersweet": "苦甜", "Spirit-forward": "酒感重", "Fizzy": "气泡" } },
     { label: "Other", tags: {                  // how it's served, made or used
       "Up": "不加冰", "Rocks": "加冰", "Highball": "高球", "Easy to make": "易做", "Batchable": "可批量",
       "Sour": "酸酒", "Equal parts": "等比", "Muddled": "捣压", "Egg white": "蛋白" } }
@@ -318,6 +326,91 @@ window.BAR = {
       batchZh: "蜜瓜利口酒 : 伏特加 : 柠檬汁 = 3 : 3 : 1。饮用前每杯加满雪碧或七喜。",
       tags: ["Fruity", "Highball", "Batchable", "Fizzy"],
       flavor: { sweet: 4, sour: 1, bitter: 0, strong: 1, refreshing: 5 }
+    },
+    {
+      id: "unnamed",
+      name: "Unnamed", zh: "未命名",
+      method: "Stir", glass: "Rocks", ice: "1 large cube",
+      ingredients: [
+        { id: "mezcal", amt: 1, unit: "oz" },
+        { id: "aperol", amt: 1, unit: "oz" },
+        { id: "amaro_nonino", amt: 1, unit: "oz" }
+      ],
+      steps: ["Pour the mezcal, Aperol and Amaro Nonino into a rocks glass with 1 large ice cube, then stir."],
+      stepsZh: ["把梅斯卡尔、阿佩罗和诺尼诺苦酒倒入放了 1 块大冰块的古典杯，搅拌。"],
+      tags: ["Smoky", "Bittersweet", "Spirit-forward", "Equal parts", "Rocks", "Easy to make"],
+      flavor: { sweet: 2, sour: 0, bitter: 4, strong: 4, refreshing: 0 }
+    },
+    {
+      id: "star-flower",
+      name: "Star Flower", zh: "星花",
+      method: "Build", glass: "Bottle",
+      ingredients: [
+        { id: "stella", amt: 1, unit: "bottle" },
+        { id: "st_germain", amt: 1, unit: "oz" },
+        { id: "lemon", amt: 0.5, unit: "oz" }
+      ],
+      steps: ["Empty or drink the neck of the beer.", "Pour the St-Germain and lemon juice into the beer bottle."],
+      stepsZh: ["先把啤酒瓶颈那一截倒掉或喝掉。", "把圣哲曼和柠檬汁倒入啤酒瓶。"],
+      tags: ["Floral", "Fizzy", "Easy to make"],
+      flavor: { sweet: 2, sour: 1, bitter: 1, strong: 1, refreshing: 5 }
+    },
+    {
+      id: "tokyo-drift",
+      name: "Tokyo Drift", zh: "东京漂移",
+      method: "Build", glass: "Bottle",
+      ingredients: [
+        { id: "japanese_beer", amt: 1, unit: "bottle", label: "Japanese beer (Sapporo / Asahi)", labelZh: "日本啤酒（札幌 / 朝日）" },
+        { id: "japanese_whisky", amt: 1, unit: "oz" },
+        { id: "yuzu_syrup", amt: 0.5, unit: "oz" }
+      ],
+      steps: ["Empty or drink the neck of the beer.", "Pour the Japanese whisky and yuzu syrup into the beer bottle."],
+      stepsZh: ["先把啤酒瓶颈那一截倒掉或喝掉。", "把日本威士忌和柚子糖浆倒入啤酒瓶。"],
+      tags: ["Citrusy", "Fizzy", "Easy to make"],
+      flavor: { sweet: 2, sour: 1, bitter: 1, strong: 2, refreshing: 4 }
+    },
+    {
+      id: "snows-gin-tonic",
+      name: "Snow’s G&T", zh: "Snow 的金汤力",
+      method: "Build", glass: "Highball", ice: "Fill the glass",
+      filled: "Glass suggested — the original only says “an ice-filled glass”.",
+      ingredients: [
+        { id: "gin", amt: 1, unit: "oz" },
+        { id: "triple_sec", amt: 1, unit: "oz" },
+        { id: "tonic", unit: "top" },
+        { id: "lime_wedge", label: "Lime wedge", labelZh: "青柠角", garnish: true }
+      ],
+      steps: ["Pour the gin and triple sec into a glass filled with ice.", "Fill with tonic.", "Serve with a lime wedge."],
+      stepsZh: ["把金酒和橙皮利口酒倒入装满冰的杯子。", "加满汤力水。", "配一块青柠角上桌。"],
+      tags: ["Citrusy", "Fizzy", "Highball", "Easy to make"],
+      flavor: { sweet: 3, sour: 1, bitter: 2, strong: 2, refreshing: 5 }
+    },
+    {
+      id: "snows-moscow-mule",
+      name: "Snow’s Moscow Mule", zh: "Snow 的莫斯科骡子",
+      method: "Build", glass: "Mule mug", ice: "Fill the mug",
+      ingredients: [
+        { id: "vodka", amt: 3, unit: "oz" },
+        { id: "ginger_syrup", amt: 1, unit: "oz" },
+        { id: "lime", amt: 1, unit: "oz" },
+        { id: "angostura", amt: [1, 2], unit: "dash" },
+        { any: ["club_soda", "tonic"], amt: 3, unit: "oz", label: "Club soda or tonic water", labelZh: "苏打水或汤力水" },
+        { id: "lime_wedge", label: "Lime or lime peel", labelZh: "青柠或青柠皮", garnish: true }
+      ],
+      steps: [
+        "Fill a mule mug with ice.",
+        "Add the vodka, ginger syrup, lime juice and Angostura bitters, then stir.",
+        "Top with 3 oz club soda or tonic water.",
+        "Garnish with lime or lime peel."
+      ],
+      stepsZh: [
+        "骡子杯装满冰。",
+        "加入伏特加、姜糖浆、青柠汁和安高天娜苦精，搅拌。",
+        "最后加满 3 oz（约 90 ml）苏打水或汤力水。",
+        "用青柠或青柠皮装饰。"
+      ],
+      tags: ["Spiced", "Citrusy", "Fizzy", "Easy to make"],
+      flavor: { sweet: 2, sour: 3, bitter: 1, strong: 3, refreshing: 4 }
     }
   ]
 };

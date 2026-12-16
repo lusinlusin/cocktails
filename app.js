@@ -6,11 +6,11 @@
   const NUM = Object.fromEntries(recipes.map((r, i) => [r.id, String(i + 1).padStart(2, "0")]));
   const CATS = [
     ["spirit", "Spirits"], ["liqueur", "Liqueurs & amari"], ["bitters", "Bitters"],
-    ["syrup", "Syrups"], ["fresh", "Fresh & juice"], ["mixer", "Mixers"],
+    ["syrup", "Syrups"], ["fresh", "Fresh & juice"], ["mixer", "Mixers"], ["beer", "Beer"],
     ["pantry", "Pantry"], ["garnish", "Garnish"]
   ];
   const FLAVORS = [["sweet", "Sweet", "甜"], ["sour", "Sour", "酸"], ["bitter", "Bitter", "苦"], ["strong", "Strong", "烈"], ["refreshing", "Refreshing", "清爽"]];
-  const FAMILIES = ["Vodka", "Gin", "Whiskey", "Tequila", "Rum"];
+  const FAMILIES = ["Vodka", "Gin", "Whiskey", "Tequila", "Mezcal", "Rum", "Beer"];
 
   /* My Bar lives in this browser's localStorage. A ?have= link shows someone else's bar
      without touching yours; it only becomes yours once you change a selection. */
@@ -40,7 +40,7 @@
   const required = r => r.ingredients.filter(l => !l.garnish);
   const missing = r => required(r).filter(l => !lineOk(l));
   const shortName = l => opts(l).map(id => ING[id].en).join(" / ");
-  const families = r => [...new Set(required(r).flatMap(l => opts(l).map(id => ING[id]).filter(i => i.cat === "spirit").map(i => i.family)))];
+  const families = r => [...new Set(required(r).flatMap(l => opts(l).map(id => ING[id]).filter(i => i.family).map(i => i.family)))];
 
   /* ---------- today's stock ---------- */
   // today.json (written by the publish workflow) lists the bar's stock: `have` and `low` ingredient ids;
@@ -113,6 +113,7 @@
     }
     const out = vals.map(v => String(+(v * mult).toFixed(2)));
     if (l.unit === "dash") return out.join("–") + (out.length === 1 && out[0] === "1" ? " dash" : " dashes");
+    if (l.unit === "bottle") return out.join("–") + (out.length === 1 && out[0] === "1" ? " bottle" : " bottles");
     return out.join("–");
   }
 
@@ -267,7 +268,7 @@
 
   /* ---------- method highlighting ---------- */
   // Bartending verbs set in bold, and this recipe's own ingredients (by name or `aka`) marked.
-  const ACTIONS = ["dry-shake", "double-strain", "shake", "stir", "strain", "muddle", "pour", "add", "top", "fill", "garnish", "serve", "float", "rinse", "express"];
+  const ACTIONS = ["dry-shake", "double-strain", "shake", "stir", "strain", "muddle", "pour", "add", "top", "fill", "garnish", "serve", "float", "rinse", "express", "empty", "drink"];
   const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const alt = words => [...new Set(words.map(w => w.toLowerCase()))].sort((a, b) => b.length - a.length).map(reEsc).join("|");
   function stepMarker(r) {
@@ -285,7 +286,7 @@
 
   // The same for the Chinese steps: their verbs, and the recipe's ingredients by Chinese name.
   // 装满 is skipped where it only describes ("装满冰的调酒杯"), as "filled" is in English.
-  const ZH_ACTIONS = "装满(?!冰的)|干摇|摇匀|搅拌|滤入|捣碎|倒入|加入|加满|补上|装入|装饰|上桌|倒|搅";
+  const ZH_ACTIONS = "装满(?!冰的)|干摇|摇匀|搅拌|滤入|捣碎|倒入|加入|加满|补上|装入|装饰|上桌|倒掉|喝掉|倒|搅";
   function stepMarkerZh(r) {
     const names = r.ingredients.flatMap(l => opts(l).flatMap(id => [ING[id].zh, ING[id].pickZh, ...(ING[id].akaZh || [])].filter(Boolean)));
     const re = new RegExp(`(${alt(names)})|(${ZH_ACTIONS})`, "gi"); // alt() lowercases, so "Amarena 樱桃" needs i
@@ -307,7 +308,9 @@
     highball: '<path d="M10.5 3.5l.9 23h9.2l.9-23"/><path d="M11.2 23h9.6"/>',
     martini: '<path d="M5 7h22L16 18z"/><path d="M16 18v8"/><path d="M11 26.5h10"/>',
     flute: '<path d="M12.5 3.5h7l-.6 11a2.9 2.9 0 0 1-5.8 0z"/><path d="M16 17.5v9"/><path d="M12 26.5h8"/>',
-    wine: '<path d="M10 4h12c0 7-2.5 11-6 11s-6-4-6-11z"/><path d="M16 15v11"/><path d="M11 26.5h10"/>'
+    wine: '<path d="M10 4h12c0 7-2.5 11-6 11s-6-4-6-11z"/><path d="M16 15v11"/><path d="M11 26.5h10"/>',
+    bottle: '<path d="M14 3.5h4v7l2.5 3.5v12.5h-9V14l2.5-3.5z"/><path d="M11.5 18.5h9"/>',
+    "mule mug": '<path d="M7 9.5h14v15a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"/><path d="M21 13h2.5a2 2 0 0 1 2 2v4.5a2 2 0 0 1-2 2H21"/>'
   };
   function glassIcons(glass) {
     const kinds = glass.toLowerCase().split(/\s+or\s+/);
