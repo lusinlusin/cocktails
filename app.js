@@ -367,7 +367,7 @@
       const note = l.noteZh || l.note;
       // With today's menu on, an ingredient that's out today is shown in red (garnishes too).
       const out = st && Math.max(...opts(l).map(id => level(id, st))) === 0;
-      return `<li${out ? ' class="st-out" title="Out today · 今天没有"' : ""}><span class="amt">${fmtAmt(l, state.servings)}</span><span class="nm">${esc(en)}<small>${esc(zh)}${note ? " · " + esc(note) : ""}</small></span>${mark(l)}</li>`;
+      return `<li${out ? ' class="st-out" title="Out today · 今天没有"' : ""}><span class="amt">${fmtAmt(l, state.servings)}</span><span class="nm">${esc(en)}&ensp;<small>${esc(zh)}${note ? " · " + esc(note) : ""}</small></span>${mark(l)}</li>`;
     };
     const req = required(r), gar = r.ingredients.filter(l => l.garnish);
     // Method in one language at a time; a line with no Chinese falls back to English.

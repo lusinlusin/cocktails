@@ -202,10 +202,11 @@ small { font-size: .78em; color: var(--muted); }
 .seg.sm { font-size: 11px; }
 .seg.sm button { padding: 2px 8px; line-height: 1.4; }
 .ing-list { list-style: none; margin: 0; padding: 0; }
-.ing-list li { display: flex; align-items: baseline; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.ing-list li { display: flex; align-items: baseline; gap: 14px; padding: 7px 0; border-bottom: 1px solid var(--line); }
 .ing-list .amt { flex: 0 0 96px; font-variant-numeric: tabular-nums; font-weight: 500; }
 .ing-list .nm { flex: 1; }
-.ing-list .nm small { display: block; }
+/* Chinese sits on the same line, after the English; a long pair wraps as one phrase */
+.ing-list .nm small { display: inline-block; } /* the gap is an en space in app.js, so a wrapped line starts flush left */
 .ing-list.gar .amt { display: none; }
 .ing-list.gar li { color: #4a4640; }
 .mk { font-size: 13px; }
