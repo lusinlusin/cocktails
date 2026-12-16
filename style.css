@@ -5,6 +5,7 @@
   --muted: #7a746b;
   --faint: #b9b2a6;
   --snow: #6f9fcd;   /* Snow's snowflakes */
+  --bolt: #d99a0b;   /* the lightning mark */
   --line: #e3ddd1;
   --ok: #4c6a37;
   --no: #a24a2c;
@@ -104,9 +105,13 @@ small { font-size: .78em; color: var(--muted); }
 .flav { border-top: 1px solid var(--line); padding-top: 12px; }
 .card-tags { margin-top: 10px; gap: 4px; justify-content: center; align-self: start; }
 .card { position: relative; }
-.card .badge { position: absolute; right: 9px; bottom: 9px; width: 14px; height: 14px; color: var(--snow); }
-.eyebrow .snow-mark { display: inline-flex; align-items: center; gap: 4px; color: var(--snow); vertical-align: -2px; }
-.eyebrow .snow-mark svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.card .badge { position: absolute; right: 9px; bottom: 9px; width: 14px; height: 14px; }
+.eyebrow .d-mark { display: inline-flex; align-items: center; gap: 4px; vertical-align: -2px; }
+.eyebrow .d-mark svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.badge.snow, .d-mark.snow { color: var(--snow); }
+.badge.bolt, .d-mark.bolt { color: var(--bolt); }
+.card .badge.bolt svg, .eyebrow .d-mark.bolt svg { fill: currentColor; stroke: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 /* falling snow over a Snow recipe (see startSnow in app.js) */
 .snowfall { position: fixed; bottom: 0; z-index: 11; overflow: hidden; pointer-events: none; border-radius: 12px 12px 0 0; animation: snow-in .6s ease-out both; }
 @keyframes snow-in { from { opacity: 0; } to { opacity: 1; } }

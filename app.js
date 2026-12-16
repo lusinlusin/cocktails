@@ -199,14 +199,20 @@
     return `<svg class="wheel ${size}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${aria}">${rings}${spokes}<polygon class="area" points="${poly(vals)}"/>${dots}${labels}</svg>`;
   }
 
-  // Small marks for a card's bottom-right corner (a recipe's `badge`).
+  // Small marks (a recipe's `badge`): bottom-right of its card, and after the number at the top of the recipe.
+  // label: hover text; text: words shown next to the mark in the recipe (none for bolt). Colours: --snow, --bolt in style.css.
   const BADGES = {
-    snow: { label: "Snow’s recipe",
-      svg: [0, 60, 120].map(a => `<g transform="rotate(${a} 12 12)"><path d="M12 2.5v19"/><path d="M9.6 4.6 12 7l2.4-2.4"/><path d="M9.6 19.4 12 17l2.4 2.4"/></g>`).join("") }
+    snow: { label: "Snow’s recipe", text: "Snow’s recipe",
+      svg: [0, 60, 120].map(a => `<g transform="rotate(${a} 12 12)"><path d="M12 2.5v19"/><path d="M9.6 4.6 12 7l2.4-2.4"/><path d="M9.6 19.4 12 17l2.4 2.4"/></g>`).join("") },
+    bolt: { label: "Lightning", svg: '<path d="M13.8 2 4.8 13.6h6.3L10 22l9.2-11.8h-6.4z"/>' }  // a solid bolt
   };
   const badge = r => {
     const b = BADGES[r.badge];
-    return b ? `<span class="badge" role="img" aria-label="${b.label}" title="${b.label}"><svg viewBox="0 0 24 24" aria-hidden="true">${b.svg}</svg></span>` : "";
+    return b ? `<span class="badge ${r.badge}" role="img" aria-label="${b.label}" title="${b.label}"><svg viewBox="0 0 24 24" aria-hidden="true">${b.svg}</svg></span>` : "";
+  };
+  const detailMark = r => {
+    const b = BADGES[r.badge];
+    return b ? ` · <span class="d-mark ${r.badge}" title="${b.label}"><svg viewBox="0 0 24 24" aria-hidden="true">${b.svg}</svg>${b.text ? esc(b.text) : `<span class="sr">${b.label}</span>`}</span>` : "";
   };
   function card(r, miss) {
     const barOn = state.have.size > 0;
@@ -370,7 +376,7 @@
     $("#detail").innerHTML = `
       <button class="close" id="closeDetail" aria-label="Close">✕</button>
       ${returnToMap ? `<p class="back-row"><button class="link" id="backToMap">← Taste map</button></p>` : ""}
-      <p class="eyebrow">No. ${NUM[r.id]} · ${esc(families(r).join(" / "))}${r.badge === "snow" ? ` · <span class="snow-mark"><svg viewBox="0 0 24 24" aria-hidden="true">${BADGES.snow.svg}</svg>Snow’s recipe</span>` : ""}</p>
+      <p class="eyebrow">No. ${NUM[r.id]} · ${esc(families(r).join(" / "))}${detailMark(r)}</p>
       <h2 class="d-title">${esc(r.name)}</h2>
       <p class="d-zh">${esc(r.zh)}</p>
       ${detailToday(r)}

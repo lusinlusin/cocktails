@@ -23,6 +23,7 @@
  *           (bubbles are a tag, "Fizzy", not a taste)
  *   filled: steps or glass not in the original recipe were suggested
  *   badge:  "snow" → a blue snowflake on the card and the recipe, and a light snowfall when the recipe opens
+ *           "bolt" → a gold lightning bolt on the card and the recipe (no animation)
  *   stepsZh / tipsZh / batchZh: Chinese for steps, tips and batch (the Method EN / 中文 switch)
  *   labelZh / noteZh on an ingredient line: Chinese shown under the English
  *
@@ -302,7 +303,7 @@ window.BAR = {
     },
     {
       id: "melon-vodka-spritz",
-      name: "Melon Vodka Spritz", zh: "蜜瓜伏特加气泡", badge: "snow",
+      name: "Melon Vodka Spritz", zh: "蜜瓜伏特加气泡", badge: "bolt",
       method: "Pour", glass: "Highball", ice: "Fill ⅓–½ of the glass",
       ingredients: [
         { id: "melon_liqueur", amt: 30, unit: "ml" },
