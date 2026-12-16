@@ -413,7 +413,9 @@
   }
 
   /* ---------- snowfall on Snow's recipes ----------
-     About two dozen blue flakes drift down over the recipe once, then are removed (6 s).
+     Blue flakes drift down over the recipe once, then are removed (8 s). They don't all start at the
+     top: most begin already part-way down, at evenly spread heights, so the snow fills more than half
+     the card from the first second instead of falling as one row; the rest keep coming in from the top.
      They move with CSS transforms and opacity only, which the browser animates cheaply, and
      never take clicks. Nothing falls when the system asks for reduced motion. */
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -436,11 +438,19 @@
     snowEl = document.createElement("div");
     snowEl.className = "snowfall";
     snowEl.setAttribute("aria-hidden", "true");
-    const n = innerWidth < 600 ? 18 : 26, rnd = (a, b) => a + Math.random() * (b - a);
+    const SNOW_SECONDS = 8;                    // everything is gone by then
+    const n = innerWidth < 600 ? 30 : 44;      // flakes: phone : computer
+    const START_SPREAD = 0.7;                  // already-falling flakes start anywhere in the top 70% of their path
+    const rnd = (a, b) => a + Math.random() * (b - a);
+    // Spread the already-falling flakes evenly in height, in a shuffled order so height and left-right don't line up.
+    const order = [...Array(n).keys()].sort(() => Math.random() - 0.5);
     let last = 0;
     for (let i = 0; i < n; i++) {
-      const size = rnd(11, 22), fall = rnd(4, 5.2), wait = rnd(0, 0.8); // all gone within 6 s
-      last = Math.max(last, fall + wait);
+      const size = rnd(9, 22), fall = rnd(5.5, 7.5);   // seconds for one flake to cross the whole screen
+      let wait;
+      if (i % 5 < 2) wait = rnd(0, Math.min(2, SNOW_SECONDS - fall));           // 2 in 5 come in from the top, over the first 2 s
+      else wait = -((order[i] + rnd(0, 1)) / n) * START_SPREAD * fall;           // the rest start part-way down (negative delay)
+      last = Math.max(last, wait + fall);
       const f = document.createElement("span");
       f.className = "flake";
       f.style.cssText = `left:${((i + rnd(0.1, 0.9)) / n * 100).toFixed(1)}%;width:${size.toFixed(1)}px;height:${size.toFixed(1)}px;animation-duration:${fall.toFixed(2)}s;animation-delay:${wait.toFixed(2)}s`;
@@ -450,7 +460,7 @@
     document.body.append(snowEl);
     placeSnow();
     window.addEventListener("resize", placeSnow);
-    snowTimer = setTimeout(stopSnow, (last + 0.5) * 1000);
+    snowTimer = setTimeout(stopSnow, (Math.min(last, SNOW_SECONDS) + 0.3) * 1000);
   }
 
   /* ---------- taste map ("Help me pick") ---------- */

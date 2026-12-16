@@ -108,7 +108,8 @@ small { font-size: .78em; color: var(--muted); }
 .eyebrow .snow-mark { display: inline-flex; align-items: center; gap: 4px; color: var(--snow); vertical-align: -2px; }
 .eyebrow .snow-mark svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
 /* falling snow over a Snow recipe (see startSnow in app.js) */
-.snowfall { position: fixed; bottom: 0; z-index: 11; overflow: hidden; pointer-events: none; border-radius: 12px 12px 0 0; }
+.snowfall { position: fixed; bottom: 0; z-index: 11; overflow: hidden; pointer-events: none; border-radius: 12px 12px 0 0; animation: snow-in .6s ease-out both; }
+@keyframes snow-in { from { opacity: 0; } to { opacity: 1; } }
 .snowfall .flake { position: absolute; top: -26px; animation: snow-fall linear both; will-change: transform; }
 .snowfall .flake > span { display: block; width: 100%; height: 100%; animation: snow-sway ease-in-out infinite; }
 .snowfall svg { display: block; width: 100%; height: 100%; fill: none; stroke: var(--snow); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
