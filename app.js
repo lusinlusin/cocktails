@@ -216,10 +216,24 @@
   };
   function card(r, miss) {
     const barOn = state.have.size > 0;
-    const ings = required(r).map(l => {
+    // Cards keep the ingredient line short: four or more base spirits fold into "5 spirits" (hover lists them),
+    // and an either/or line uses its label when that is shorter ("Bitters" for orange / Angostura).
+    const lines = required(r);
+    const spirits = lines.filter(l => opts(l).every(id => ING[id].cat === "spirit"));
+    const fold = spirits.length >= 4;
+    const cardName = l => l.any && l.label && l.label.length < shortName(l).length ? l.label : shortName(l);
+    const items = [];
+    for (const l of lines) {
+      if (fold && spirits.includes(l)) {
+        if (l !== spirits[0]) continue;
+        const bad = barOn && spirits.some(x => !lineOk(x));
+        items.push(`<span class="${bad ? "miss" : ""}" title="${esc(spirits.map(shortName).join(", "))}">${spirits.length} spirits</span>`);
+        continue;
+      }
       const bad = barOn && !lineOk(l);
-      return `<span class="${bad ? "miss" : ""}">${esc(shortName(l))}</span>`;
-    }).join('<span class="dot">·</span>');
+      items.push(`<span class="${bad ? "miss" : ""}">${esc(cardName(l))}</span>`);
+    }
+    const ings = items.join('<span class="dot">·</span>');
     const need = !barOn || !miss.length ? "" : miss.length === 1
       ? `<p class="need">Need ${esc(shortName(miss[0]))}</p>`
       : `<p class="need far">Missing ${miss.length}</p>`;
