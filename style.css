@@ -321,6 +321,18 @@ small { font-size: .78em; color: var(--muted); }
 .map-tip .hint { margin-top: 4px; font-size: 11px; color: var(--muted); }
 .map-note { margin: 10px 0 0; font-size: 12.5px; color: var(--muted); }
 .map-bar[hidden] { display: none; }
+/* the snowflake & lightning switch: grey when off, in their own colours when on */
+.map-marks { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--faint); cursor: pointer; }
+.map-marks:hover { border-color: var(--faint); }
+.map-marks svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.map-marks svg.bolt { width: 16px; height: 16px; fill: currentColor; stroke: none; }
+.map-marks.on { border-color: var(--line); background: var(--paper); }
+.map-marks.on svg.snow { color: var(--snow); }
+.map-marks.on svg.bolt { color: var(--bolt); }
+.map-svg .mk-bg { fill: var(--card); }
+.map-svg .mk.snow { fill: none; stroke: var(--snow); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.map-svg .mk.bolt { fill: var(--bolt); }
+.map-svg .plain .dot { fill: var(--faint); }
 .map-svg .quad-link { cursor: pointer; outline: none; }
 .map-svg .quad-link:hover .quad, .map-svg .quad-link:focus-visible .quad { fill: var(--ink); text-decoration: underline; }
 

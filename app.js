@@ -782,6 +782,9 @@
     ["lb", -1, -1, "Bitter & easy", "苦而好入口"], ["rb", 1, -1, "Sweet & easy", "甜而好入口"]
   ];
   let mapZoom = null;       // a QUADS key while that quadrant fills the map
+  // The snowflake/lightning switch above the map: dots become their marks (blue snowflake, pink bolt, grey dot for the rest).
+  const MARKS_KEY = "cocktail.mapMarks";
+  let mapMarks = localStorage.getItem(MARKS_KEY) === "1";
   let returnToMap = false; // a drink opened from the map closes back to the map
   // On touch screens the first tap on a dot names it, the second opens it.
   let lastPointer = "mouse", armedDot = null, showMapTip = () => {};
@@ -931,19 +934,27 @@
     });
 
     const scores = f => `sweet ${f.sweet}, bitter ${f.bitter}, strong ${f.strong}, refreshing ${f.refreshing}`;
+    // with the marks switch on, a snowflake or bolt stands in for the dot (a card-coloured disc behind keeps gridlines off it)
+    const shape = p => {
+      const b = mapMarks && BADGES[p.r.badge], s = p.r.badge === "bolt" ? 18 : 16;
+      return b ? `<circle class="mk-bg" cx="${n1(p.x)}" cy="${n1(p.y)}" r="8"/><svg class="mk ${p.r.badge}" x="${n1(p.x - s / 2)}" y="${n1(p.y - s / 2)}" width="${s}" height="${s}" viewBox="0 0 24 24" overflow="visible">${b.svg}</svg>`
+        : `<circle class="dot" cx="${n1(p.x)}" cy="${n1(p.y)}" r="5"/>`;
+    };
     const dots = [...shown].sort((a, b) => a.on - b.on).map(p => `
-      <a class="pt ${status(p)}${p.on ? "" : " off"}" href="#/${p.r.id}" data-map="${p.r.id}" aria-label="${esc(`${p.r.name}: ${scores(p.r.flavor)}`)}">
+      <a class="pt ${mapMarks ? (BADGES[p.r.badge] ? "marked" : "plain") : status(p)}${p.on ? "" : " off"}" href="#/${p.r.id}" data-map="${p.r.id}" aria-label="${esc(`${p.r.name}: ${scores(p.r.flavor)}`)}">
         <circle class="hitarea" cx="${n1(p.x)}" cy="${n1(p.y)}" r="14"/>
-        <circle class="halo" cx="${n1(p.x)}" cy="${n1(p.y)}" r="9"/>
-        <circle class="dot" cx="${n1(p.x)}" cy="${n1(p.y)}" r="5"/>
+        <circle class="halo" cx="${n1(p.x)}" cy="${n1(p.y)}" r="${mapMarks && BADGES[p.r.badge] ? 11 : 9}"/>
+        ${shape(p)}
         ${p.label ? `<text class="pt-label" font-size="${FS}" x="${n1(p.label[0])}" y="${n1(p.label[1])}" text-anchor="${p.label[2]}">${esc(p.r.name)}</text>` : ""}
       </a>`).join("");
     const label = zq ? `Taste map, ${zq[3]} quadrant` : "Taste map: bitter to sweet across, easy-drinking to strong up";
     box.innerHTML = `<svg class="map-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="${label}">${furniture}${dots}</svg><div class="map-tip" hidden></div>`;
 
     // Above the map: the way back out of a quadrant, and the My Bar key. Below: what to do next.
+    const icon = k => `<svg class="${k}" viewBox="0 0 24 24" aria-hidden="true">${BADGES[k].svg}</svg>`;
     const bar = (zq ? `<button class="link" id="mapAll">← All 全部</button>` : "")
-      + (barOn ? `<span class="map-legend"><span class="k ok">Ready to make</span><span class="k one">One away</span><span class="k far">Further</span></span>` : "");
+      + (barOn && !mapMarks ? `<span class="map-legend"><span class="k ok">Ready to make</span><span class="k one">One away</span><span class="k far">Further</span></span>` : "")
+      + `<button class="map-marks${mapMarks ? " on" : ""}" id="mapMarks" aria-pressed="${mapMarks}" title="Snowflake & lightning">${icon("snow")}${icon("bolt")}<span class="sr">Show snowflake and lightning marks</span></button>`;
     $("#mapBar").innerHTML = bar;
     $("#mapBar").hidden = !bar;
     const unnamed = shown.filter(p => p.on && !p.label).length;
@@ -1422,6 +1433,7 @@
     }
     else if (d.zoom) { e.preventDefault(); mapZoom = d.zoom; drawMap(); }
     else if (t.id === "mapAll") { mapZoom = null; drawMap(); }
+    else if (t.id === "mapMarks") { mapMarks = !mapMarks; try { localStorage.setItem(MARKS_KEY, mapMarks ? "1" : "0"); } catch { /* storage blocked */ } drawMap(); }
     else if (t.id === "pickBtn") location.hash = "pick";
     else if (t.id === "closeDetail" || t.id === "backToMap") closeDetail();
     else if (t.id === "clearBar") { state.have.clear(); barChanged(); }
