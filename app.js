@@ -17,7 +17,8 @@
   const KEY = "cocktail.have";
   const LANG_KEY = "cocktail.methodLang"; // "en" or "zh": which language the Method section shows
   const DRAFT_KEY = "cocktail.stockDraft";
-  const SORT_KEY = "cocktail.sort";         // how the menu is ordered: menu | base | signature  // the stock page's unsent edits, on this device
+  const SORT_KEY = "cocktail.sort";         // how the menu is ordered: menu | base | signature
+  const VIEW_KEY = "cocktail.view";         // grid (cards) or list  // the stock page's unsent edits, on this device
   const REPO = "lusinlusin/cocktails";      // "Publish" opens a stock issue here (.github/workflows/today-stock.yml)
   const loadBar = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } };
   const known = ids => ids.filter(id => ING[id]);
@@ -215,7 +216,7 @@
     const b = BADGES[r.badge];
     return b ? ` · <span class="d-mark ${r.badge}" title="${b.label}"><svg viewBox="0 0 24 24" aria-hidden="true">${b.svg}</svg>${b.text ? esc(b.text) : `<span class="sr">${b.label}</span>`}</span>` : "";
   };
-  function card(r, miss) {
+  function ingsHTML(r) {
     const barOn = state.have.size > 0;
     // Cards keep the ingredient line short: four or more base spirits fold into "5 spirits" (hover lists them),
     // and an either/or line uses its label, with "or" written as "/", when that is shorter ("Bitters" for orange / Angostura).
@@ -237,26 +238,50 @@
       const bad = barOn && !lineOk(l);
       items.push(`<span class="${bad ? "miss" : ""}">${esc(cardName(l))}</span>`);
     }
-    const ings = items.join('<span class="dot">·</span><wbr>'); // lines break only after a dot, never inside a name
-    const need = !barOn || !miss.length ? "" : miss.length === 1
+    return items.join('<span class="dot">·</span><wbr>'); // lines break only after a dot, never inside a name
+  }
+  // The small red / grey lines under a drink: today's menu, and what My Bar is missing.
+  function statusHTML(r, miss) {
+    const need = !state.have.size || !miss.length ? "" : miss.length === 1
       ? `<p class="need">Need ${esc(shortName(miss[0]))}</p>`
       : `<p class="need far">Missing ${miss.length}</p>`;
     const td = todayOf(r);
     const today = !td || td.lv === 2 ? "" : td.lv === 1
       ? `<p class="today-st low">Limited today <small>今日少量</small></p>`
       : `<p class="today-st out">Not today <small>今天没有</small></p>`;
+    return today + need;
+  }
+  function card(r, miss) {
+    const td = todayOf(r);
     return `<a class="card${td && td.lv === 0 ? " not-today" : ""}" href="#/${r.id}" data-id="${r.id}">
       <div class="card-head">
         <div class="card-top"><span class="num">${NUM[r.id]}</span><span class="meta">${esc(r.method)}<span class="sep">·</span>${glassIcons(r.glass)}</span></div>
         <h3>${esc(r.name)}</h3><p class="zh">${esc(r.zh)}</p>
-        <p class="ings">${ings}</p>
-        ${today}${need}
+        <p class="ings">${ingsHTML(r)}</p>
+        ${statusHTML(r, miss)}
       </div>
       <div class="flav">${wheel(r.flavor, "sm")}</div>
       <div class="chips card-tags">${r.tags.filter(t => CARD_TAGS.has(t)).map(t => `<span class="chip static">${tagLabel(t)}</span>`).join("")}</div>
       ${badge(r)}
     </a>`;
   }
+
+  // List view: one row per drink, with its number, name, ingredients, method and glass, and its mark.
+  function row(r, miss) {
+    const td = todayOf(r), b = BADGES[r.badge];
+    const mark = b ? `<span class="d-mark ${r.badge}" title="${b.label}"><svg viewBox="0 0 24 24" aria-hidden="true">${b.svg}</svg></span>` : "";
+    return `<a class="row${td && td.lv === 0 ? " not-today" : ""}" href="#/${r.id}" data-id="${r.id}">
+      <span class="num">${NUM[r.id]}</span>
+      <span class="r-name"><b>${esc(r.name)}</b><small>${esc(r.zh)}</small></span>
+      <span class="r-ings"><span class="ings">${ingsHTML(r)}</span>${statusHTML(r, miss)}</span>
+      <span class="r-meta">${esc(r.method)}<span class="sep">·</span>${glassIcons(r.glass)}</span>
+      <span class="r-mark">${mark}</span>
+    </a>`;
+  }
+  // A run of drinks as cards or as list rows, whichever view is on. items: [[recipe, missing], …]
+  const block = items => state.view === "list"
+    ? `<div class="list">${items.map(([r, m]) => row(r, m)).join("")}</div>`
+    : `<div class="grid">${items.map(([r, m]) => card(r, m)).join("")}</div>`;
 
   function nextBuys(list) {
     const m = new Map();
@@ -274,6 +299,8 @@
      Signature: drinks with the lightning first, then the snowflake, then the rest. Remembered in this browser. */
   const SORTS = [["menu", "Menu", "菜单"], ["base", "Base", "基酒"], ["signature", "Signature", "特调"]];
   state.sort = SORTS.some(([k]) => k === localStorage.getItem(SORT_KEY)) ? localStorage.getItem(SORT_KEY) : "menu";
+  const VIEWS = [["grid", "Cards", "卡片"], ["list", "List", "列表"]];
+  state.view = localStorage.getItem(VIEW_KEY) === "list" ? "list" : "grid";
   const ORDER = Object.fromEntries(recipes.map((r, i) => [r.id, i]));
   const BADGE_RANK = { bolt: 0, snow: 1 };
   // A drink with four or more base spirits (the Long Islands) is "Mixed" rather than filed under its first one.
@@ -287,7 +314,9 @@
     : key === "other" ? "Others<small>其他</small>" : esc(key);
   function renderSort() {
     $("#sortRow").innerHTML = `<span class="filter-label">Sort</span><div class="seg sm" role="group" aria-label="Sort the menu">${SORTS.map(([k, en, zh]) =>
-      `<button data-sort="${k}" class="${state.sort === k ? "on" : ""}" aria-pressed="${state.sort === k}">${en}<small>${zh}</small></button>`).join("")}</div>`;
+      `<button data-sort="${k}" class="${state.sort === k ? "on" : ""}" aria-pressed="${state.sort === k}">${en}<small>${zh}</small></button>`).join("")}</div>
+      <div class="seg sm view-seg" role="group" aria-label="Show the menu as">${VIEWS.map(([k, en, zh]) =>
+      `<button data-view="${k}" class="${state.view === k ? "on" : ""}" aria-pressed="${state.view === k}">${en}<small>${zh}</small></button>`).join("")}</div>`;
   }
 
   function renderResults() {
@@ -298,8 +327,8 @@
         ? `<p class="empty">Nothing on today's menu matches. <button class="link" id="resetFilters">Reset filters</button> <button class="link" data-todayonly="1">Show all drinks</button></p>`
         : `<p class="empty">No drinks match these filters. <button class="link" id="resetFilters">Reset filters</button></p>`);
     } else if (!state.have.size) {
-      if (state.sort === "menu") out.push(`<div class="grid">${list.map(r => card(r, [])).join("")}</div>`);
-      else for (const [key, rs] of groups(list)) out.push(`<h3 class="sub-sec">${groupLabel(key)}<span class="n">${rs.length}</span></h3><div class="grid">${rs.map(r => card(r, [])).join("")}</div>`);
+      if (state.sort === "menu") out.push(block(list.map(r => [r, []])));
+      else for (const [key, rs] of groups(list)) out.push(`<h3 class="sub-sec">${groupLabel(key)}<span class="n">${rs.length}</span></h3>${block(rs.map(r => [r, []]))}`);
     } else {
       const withMiss = list.map(r => [r, missing(r)]);
       const ready = withMiss.filter(([, m]) => m.length === 0);
@@ -311,7 +340,7 @@
           `<li><b>${esc(ING[id].en)}</b> <span class="zhs">${esc(ING[id].zh)}</span><span class="unlock">+${rs.length} · ${rs.map(r => esc(r.name)).join(", ")}</span></li>`
         ).join("")}</ol></div>`);
       }
-      const sec = (title, items, cls) => items.length ? `<h2 class="sec ${cls}">${title} <span>${items.length}</span></h2><div class="grid">${items.map(([r, m]) => card(r, m)).join("")}</div>` : "";
+      const sec = (title, items, cls) => items.length ? `<h2 class="sec ${cls}">${title} <span>${items.length}</span></h2>${block(items)}` : "";
       out.push(ready.length ? sec("Ready to make", ready, "ok") : `<h2 class="sec ok">Ready to make <span>0</span></h2><p class="empty">Nothing yet — pick a few more ingredients.</p>`);
       out.push(sec("One ingredient away", one, "one"));
       out.push(sec("Further away", rest, "far"));
@@ -1004,6 +1033,7 @@
     else if (t.id === "sendStock") sendStock(t);
     else if (t.id === "reviewEdit") { state.draft = new Map(parseReview().st); saveDraft(); location.hash = "stock"; }
     else if (d.todayonly) { state.todayOnly = !state.todayOnly; renderToday(); renderResults(); }
+    else if (d.view) { state.view = d.view; try { localStorage.setItem(VIEW_KEY, d.view); } catch { /* storage blocked */ } renderSort(); renderResults(); }
     else if (d.sort) { state.sort = d.sort; try { localStorage.setItem(SORT_KEY, d.sort); } catch { /* storage blocked */ } renderSort(); renderResults(); }
     else if (d.base) { state.base = state.base === d.base ? null : d.base; renderFilters(); renderResults(); }
     else if (d.tag) { state.tags.has(d.tag) ? state.tags.delete(d.tag) : state.tags.add(d.tag); renderFilters(); renderResults(); }
