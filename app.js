@@ -416,7 +416,7 @@
   }
 
   /* ---------- snowfall on Snow's recipes ----------
-     Blue flakes drift down over the recipe once, then are removed (8 s). They don't all start at the
+     Blue flakes drift down over the recipe once, then are removed (6 s). Every opening is a new random pattern. They don't all start at the
      top: most begin already part-way down, at evenly spread heights, so the snow fills more than half
      the card from the first second instead of falling as one row; the rest keep coming in from the top.
      They move with CSS transforms and opacity only, which the browser animates cheaply, and
@@ -441,7 +441,7 @@
     snowEl = document.createElement("div");
     snowEl.className = "snowfall";
     snowEl.setAttribute("aria-hidden", "true");
-    const SNOW_SECONDS = 8;                    // everything is gone by then
+    const SNOW_SECONDS = 6;                    // everything is gone by then
     const n = innerWidth < 600 ? 30 : 44;      // flakes: phone : computer
     const START_SPREAD = 0.7;                  // already-falling flakes start anywhere in the top 70% of their path
     const rnd = (a, b) => a + Math.random() * (b - a);
@@ -449,9 +449,9 @@
     const order = [...Array(n).keys()].sort(() => Math.random() - 0.5);
     let last = 0;
     for (let i = 0; i < n; i++) {
-      const size = rnd(9, 22), fall = rnd(5.5, 7.5);   // seconds for one flake to cross the whole screen
+      const size = rnd(9, 22), fall = rnd(4.5, 5.8);   // seconds for one flake to cross the whole screen
       let wait;
-      if (i % 5 < 2) wait = rnd(0, Math.min(2, SNOW_SECONDS - fall));           // 2 in 5 come in from the top, over the first 2 s
+      if (i % 5 < 2) wait = rnd(0, Math.min(1.5, SNOW_SECONDS - fall));         // 2 in 5 come in from the top, over the first 1.5 s
       else wait = -((order[i] + rnd(0, 1)) / n) * START_SPREAD * fall;           // the rest start part-way down (negative delay)
       last = Math.max(last, wait + fall);
       const f = document.createElement("span");
