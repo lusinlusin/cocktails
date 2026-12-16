@@ -489,7 +489,6 @@ window.BAR = {
       id: "travel-around-the-world",
       name: "Travel around the World", zh: "环游世界", badge: "bolt",
       method: "Shake & top", glass: "Highball", ice: "Fill the glass",
-      filled: "Glass suggested — the original lists ingredients only.",
       ingredients: [
         { any: ["passion_fruit_juice", "orange_juice"], amt: 50, unit: "ml", label: "Passion fruit or orange juice", labelZh: "百香果汁或橙汁" },
         { id: "grenadine", amt: 10, unit: "ml" },
