@@ -372,8 +372,7 @@ window.BAR = {
     {
       id: "snows-gin-tonic",
       name: "Snow’s G&T", zh: "Snow 的金汤力",
-      method: "Build", glass: "Highball", ice: "Fill the glass",
-      filled: "Glass suggested — the original only says “an ice-filled glass”.",
+      method: "Build", glass: "Rocks or highball", ice: "Fill the glass",
       ingredients: [
         { id: "gin", amt: 1, unit: "oz" },
         { id: "triple_sec", amt: 1, unit: "oz" },
@@ -382,7 +381,7 @@ window.BAR = {
       ],
       steps: ["Pour the gin and triple sec into a glass filled with ice.", "Fill with tonic.", "Serve with a lime wedge."],
       stepsZh: ["把金酒和橙皮利口酒倒入装满冰的杯子。", "加满汤力水。", "配一块青柠角上桌。"],
-      tags: ["Citrusy", "Fizzy", "Highball", "Easy to make"],
+      tags: ["Citrusy", "Fizzy", "Rocks", "Highball", "Easy to make"],
       flavor: { sweet: 3, sour: 1, bitter: 2, strong: 2, refreshing: 5 }
     },
     {
