@@ -10,7 +10,7 @@
   --ok: #4c6a37;
   --no: #a24a2c;
   --low: #8f6a1c; /* today's stock: running low */
-  --tint: rgba(29, 28, 26, .1); /* taste-wheel fill */
+  --tint: rgba(29, 28, 26, .1); /* taste-wheel fill and method ingredient highlight */
   --serif: "Cormorant Garamond", "Songti SC", "Noto Serif SC", Georgia, serif;
   --sans: "Inter", -apple-system, "PingFang SC", "Noto Sans SC", "Helvetica Neue", Arial, sans-serif;
 }
@@ -279,7 +279,7 @@ small { font-size: .78em; color: var(--muted); }
 .steps { margin: 0; padding-left: 22px; }
 .steps li { padding: 3px 0; }
 .hl-act { font-weight: 600; }
-.hl-ing { color: #8a6a43; } /* ingredients in the method: amber ink, no background */
+.hl-ing { background: var(--tint); padding: 1px 3px; margin: 0 -1px; border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .filled { font-size: 12.5px; font-style: italic; color: var(--muted); margin: 10px 0 0; }
 .tip { font-size: 13.5px; margin: 10px 0 0; padding: 10px 14px; background: var(--paper); border-radius: 8px; }
 .tip b { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; margin-right: 6px; }
