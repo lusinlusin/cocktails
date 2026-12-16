@@ -127,13 +127,17 @@ small { font-size: .78em; color: var(--muted); }
 @keyframes snow-sway { 0%, 100% { transform: translateX(-9px) rotate(-25deg); } 50% { transform: translateX(9px) rotate(25deg); } }
 /* lightning (startBolt in app.js): everything is over by 2.8 s */
 .boltfx .flash { position: absolute; inset: 0; background: var(--bolt); opacity: 0; animation: bolt-flash 2.4s ease-out both; }
-@keyframes bolt-flash { 0% { opacity: 0; } 2% { opacity: .16; } 14% { opacity: 0; } 38% { opacity: 0; } 39.5% { opacity: .1; } 48% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes bolt-flash { 0% { opacity: 0; } 2% { opacity: .2; } 14% { opacity: 0; } 38% { opacity: 0; } 39.5% { opacity: .1; } 48% { opacity: 0; } 100% { opacity: 0; } }
 .boltfx svg { position: absolute; inset: 0; overflow: visible; }
 .boltfx .big { animation: bolt-flicker .8s linear both; }
 .boltfx .big path { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: bolt-draw .16s ease-out both; }
-.boltfx .big .glow { stroke: var(--bolt); stroke-width: 12; opacity: .22; }
-.boltfx .big .core { stroke: var(--bolt); stroke-width: 2.6; }
-.boltfx .big .branch { stroke-width: 1.6; animation-delay: .08s; }
+.boltfx .big .halo path { stroke: var(--bolt); stroke-width: 20; opacity: .6; }
+.boltfx .big .halo .branch { stroke-width: 10; }
+.boltfx .big .chan { stroke: var(--bolt); stroke-width: 6; }
+.boltfx .big .hot { stroke: #fff; stroke-width: 2.4; }
+.boltfx .big .branch .chan { stroke-width: 2.8; }
+.boltfx .big .branch .hot { stroke-width: 1.1; }
+.boltfx .big .branch path, .boltfx .big .halo .branch { animation-delay: .08s; }
 @keyframes bolt-draw { to { stroke-dashoffset: 0; } }
 @keyframes bolt-flicker { 0%, 30% { opacity: 1; } 38% { opacity: .2; } 46% { opacity: 1; } 100% { opacity: 0; } }
 /* the second, realistic strike: pink halo, pink channel, white-hot core; flickers like return strokes */

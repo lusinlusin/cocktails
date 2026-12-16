@@ -501,12 +501,17 @@
     };
     const d = pts => "M" + pts.map(p => p.map(v => v.toFixed(1)).join(" ")).join("L");
     const main = jag(w * rnd(0.3, 0.7), -4, h + 4, h / 11, w * 0.11);
-    let paths = `<path class="glow" d="${d(main)}" pathLength="1"/><path class="core" d="${d(main)}" pathLength="1"/>`;
+    // Like the second strike, but bigger: a blurred pink halo, a pink channel and a white-hot core, all drawn down fast.
+    const layer = pd => `<path class="chan" d="${pd}" pathLength="1"/><path class="hot" d="${pd}" pathLength="1"/>`;
+    let halo = `<path d="${d(main)}" pathLength="1"/>`, paths = layer(d(main));
     if (Math.random() < 0.7) {                        // a thinner side branch off the upper half
       const k = 2 + Math.floor(Math.random() * 3), [bx, by] = main[Math.min(k, main.length - 2)];
-      const side = jag(bx, by, by + h * rnd(0.18, 0.3), h / 16, w * 0.08).map(([x, y], n) => [x + n * w * 0.035 * (bx < w / 2 ? -1 : 1), y]);
-      paths += `<path class="core branch" d="${d(side)}" pathLength="1"/>`;
+      const side = d(jag(bx, by, by + h * rnd(0.18, 0.3), h / 16, w * 0.08).map(([x, y], n) => [Math.max(w * 0.04, Math.min(w * 0.96, x + n * w * 0.035 * (bx < w / 2 ? -1 : 1))), y]));
+      halo += `<path class="branch" d="${side}" pathLength="1"/>`;
+      paths += `<g class="branch">${layer(side)}</g>`;
     }
+    paths = `<defs><filter id="bolt-blur-big" x="-30%" y="-5%" width="160%" height="110%"><feGaussianBlur stdDeviation="8"/></filter></defs>
+      <g class="halo" filter="url(#bolt-blur-big)">${halo}</g>${paths}`;
     // The second strike: a channel split again and again at random midpoints, so it has fine, natural jags.
     const crack = (x1, y1, x2, y2, disp, out) => {
       if (disp < 3) { out.push([x2, y2]); return out; }
