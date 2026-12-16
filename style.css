@@ -325,7 +325,6 @@ small { font-size: .78em; color: var(--muted); }
 .map-tip .st.one, .map-tip .st.far { color: var(--no); }
 .map-tip .hint { margin-top: 4px; font-size: 11px; color: var(--muted); }
 .map-tip.tap { pointer-events: auto; cursor: pointer; }
-.map-tip.tap .hint { margin-top: 6px; font-size: 12px; font-weight: 600; color: var(--ink); }
 .map-note { margin: 10px 0 0; font-size: 12.5px; color: var(--muted); }
 .map-bar[hidden] { display: none; }
 /* the snowflake & lightning switch: grey when off, in their own colours when on */

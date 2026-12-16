@@ -989,7 +989,6 @@
       if (barOn) line("div", "st " + status(p), !p.miss.length ? "Ready to make" : p.miss.length === 1 ? `Need ${shortName(p.miss[0])}` : `Missing ${p.miss.length}`);
       const td = todayOf(p.r);
       if (td && td.lv < 2) line("div", "st " + (td.lv ? "one" : "far"), td.lv ? "Limited today" : "Not today");
-      if (touch) line("div", "hint", "Open recipe › 打开配方");
       tip.hidden = false;
       let left = p.x + 14, top = p.y - tip.offsetHeight - 10;
       if (left + tip.offsetWidth > W) left = p.x - tip.offsetWidth - 14;
