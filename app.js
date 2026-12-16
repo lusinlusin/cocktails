@@ -934,14 +934,15 @@
     });
 
     const scores = f => `sweet ${f.sweet}, bitter ${f.bitter}, strong ${f.strong}, refreshing ${f.refreshing}`;
-    // with the marks switch on, a snowflake or bolt stands in for the dot (a card-coloured disc behind keeps gridlines off it)
+    // with the marks switch on, a snowflake or bolt stands in for the dot (a card-coloured disc behind keeps gridlines off it);
+    // the other drinks keep their usual dots
     const shape = p => {
       const b = mapMarks && BADGES[p.r.badge], s = p.r.badge === "bolt" ? 18 : 16;
       return b ? `<circle class="mk-bg" cx="${n1(p.x)}" cy="${n1(p.y)}" r="8"/><svg class="mk ${p.r.badge}" x="${n1(p.x - s / 2)}" y="${n1(p.y - s / 2)}" width="${s}" height="${s}" viewBox="0 0 24 24" overflow="visible">${b.svg}</svg>`
         : `<circle class="dot" cx="${n1(p.x)}" cy="${n1(p.y)}" r="5"/>`;
     };
     const dots = [...shown].sort((a, b) => a.on - b.on).map(p => `
-      <a class="pt ${mapMarks ? (BADGES[p.r.badge] ? "marked" : "plain") : status(p)}${p.on ? "" : " off"}" href="#/${p.r.id}" data-map="${p.r.id}" aria-label="${esc(`${p.r.name}: ${scores(p.r.flavor)}`)}">
+      <a class="pt ${mapMarks && BADGES[p.r.badge] ? "marked" : status(p)}${p.on ? "" : " off"}" href="#/${p.r.id}" data-map="${p.r.id}" aria-label="${esc(`${p.r.name}: ${scores(p.r.flavor)}`)}">
         <circle class="hitarea" cx="${n1(p.x)}" cy="${n1(p.y)}" r="14"/>
         <circle class="halo" cx="${n1(p.x)}" cy="${n1(p.y)}" r="${mapMarks && BADGES[p.r.badge] ? 11 : 9}"/>
         ${shape(p)}
@@ -953,7 +954,7 @@
     // Above the map: the way back out of a quadrant, and the My Bar key. Below: what to do next.
     const icon = k => `<svg class="${k}" viewBox="0 0 24 24" aria-hidden="true">${BADGES[k].svg}</svg>`;
     const bar = (zq ? `<button class="link" id="mapAll">← All 全部</button>` : "")
-      + (barOn && !mapMarks ? `<span class="map-legend"><span class="k ok">Ready to make</span><span class="k one">One away</span><span class="k far">Further</span></span>` : "")
+      + (barOn ? `<span class="map-legend"><span class="k ok">Ready to make</span><span class="k one">One away</span><span class="k far">Further</span></span>` : "")
       + `<button class="map-marks${mapMarks ? " on" : ""}" id="mapMarks" aria-pressed="${mapMarks}" title="Snowflake & lightning">${icon("snow")}${icon("bolt")}<span class="sr">Show snowflake and lightning marks</span></button>`;
     $("#mapBar").innerHTML = bar;
     $("#mapBar").hidden = !bar;

@@ -332,7 +332,6 @@ small { font-size: .78em; color: var(--muted); }
 .map-svg .mk-bg { fill: var(--card); }
 .map-svg .mk.snow { fill: none; stroke: var(--snow); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .map-svg .mk.bolt { fill: var(--bolt); }
-.map-svg .plain .dot { fill: var(--faint); }
 .map-svg .quad-link { cursor: pointer; outline: none; }
 .map-svg .quad-link:hover .quad, .map-svg .quad-link:focus-visible .quad { fill: var(--ink); text-decoration: underline; }
 
