@@ -591,7 +591,7 @@ window.BAR = {
     },
     {
       id: "coconut-mojito",
-      name: "Coconut Mojito", zh: "椰子莫吉托",
+      name: "Coconut Mojito", zh: "椰子莫吉托", badge: "bolt",
       method: "Shake", glass: "Rocks", ice: "Dirty pour (the shaker ice)",
       ingredients: [
         { id: "malibu", amt: 2, unit: "oz" },
