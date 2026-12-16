@@ -983,11 +983,13 @@
       const p = shown.find(q => q.r.id === a.dataset.map);
       const line = (tag, cls, text) => { const e = document.createElement(tag); e.className = cls; e.textContent = text; tip.append(e); };
       tip.replaceChildren();
+      // after a tap the tooltip itself opens the drink (that's where people tap next)
+      tip.classList.toggle("tap", !!touch); tip.dataset.open = touch ? p.r.id : "";
       line("b", "", p.r.name); line("span", "zh", p.r.zh);
       if (barOn) line("div", "st " + status(p), !p.miss.length ? "Ready to make" : p.miss.length === 1 ? `Need ${shortName(p.miss[0])}` : `Missing ${p.miss.length}`);
       const td = todayOf(p.r);
       if (td && td.lv < 2) line("div", "st " + (td.lv ? "one" : "far"), td.lv ? "Limited today" : "Not today");
-      if (touch) line("div", "hint", "Tap again to open");
+      if (touch) line("div", "hint", "Open recipe › 打开配方");
       tip.hidden = false;
       let left = p.x + 14, top = p.y - tip.offsetHeight - 10;
       if (left + tip.offsetWidth > W) left = p.x - tip.offsetWidth - 14;
@@ -1000,7 +1002,11 @@
       if (!e.relatedTarget || !e.target.closest("a.pt")?.contains(e.relatedTarget)) tip.hidden = true;
     };
     box.onfocusout = () => { if (lastPointer !== "touch") tip.hidden = true; };
-    box.onclick = e => { if (!e.target.closest("a.pt")) { tip.hidden = true; armedDot = null; } };
+    box.onclick = e => {
+      const open = e.target.closest(".map-tip.tap")?.dataset.open;
+      if (open) { returnToMap = true; location.hash = "/" + open; return; }
+      if (!e.target.closest("a.pt")) { tip.hidden = true; armedDot = null; }
+    };
     showMapTip = a => show(a, true);
     armedDot = null;
   }
