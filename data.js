@@ -22,6 +22,7 @@
  *   flavor: 0–5 for sweet / sour / bitter / strong / refreshing
  *           (bubbles are a tag, "Fizzy", not a taste)
  *   filled: steps or glass not in the original recipe were suggested
+ *   blurb / blurbZh: a one-sentence intro shown under the name in the recipe (either or both)
  *   badge:  "snow" → a blue snowflake on the card and the recipe, and a light snowfall when the recipe opens
  *           "bolt" → a pink lightning bolt on the card and the recipe, and a lightning strike (under 3 s) when it opens
  *   stepsZh / tipsZh / batchZh: Chinese for steps, tips and batch (the Method EN / 中文 switch)
@@ -318,6 +319,7 @@ window.BAR = {
     {
       id: "melon-vodka-spritz",
       name: "Melon Vodka Spritz", zh: "天涯何处无芳草", badge: "bolt",
+      blurbZh: "天涯何处无芳草，春风一吹绿油油，人非圣贤，孰能无过？🌿🍃🌱",
       method: "Shake & top", glass: "Highball", ice: "Fill ⅓–½ of the glass",
       ingredients: [
         { id: "melon_liqueur", amt: 30, unit: "ml" },

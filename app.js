@@ -347,6 +347,12 @@
     return `<span class="glass-ico" role="img" aria-label="${esc(glass)}" title="${esc(glass)}">${
       kinds.map(k => `<svg viewBox="0 0 32 32" aria-hidden="true">${GLASS_ICONS[k]}</svg>`).join('<span class="or" aria-hidden="true">/</span>')}</span>`;
   }
+  // A one-sentence intro under the name (blurb and/or blurbZh in data.js); nothing when there is none.
+  function detailBlurb(r) {
+    const en = r.blurb ? `<span>${esc(r.blurb)}</span>` : "";
+    const zh = r.blurbZh ? `<span lang="zh">${esc(r.blurbZh)}</span>` : "";
+    return en || zh ? `<p class="d-blurb">${en}${en && zh ? "<br>" : ""}${zh}</p>` : "";
+  }
   function detailToday(r) {
     const td = todayOf(r);
     if (!td || td.lv === 2) return "";
@@ -381,6 +387,7 @@
       <p class="eyebrow">No. ${NUM[r.id]} · ${esc(families(r).join(" / "))}${detailMark(r)}</p>
       <h2 class="d-title">${esc(r.name)}</h2>
       <p class="d-zh">${esc(r.zh)}</p>
+      ${detailBlurb(r)}
       ${detailToday(r)}
       <dl class="d-meta">
         <div><dt>Method</dt><dd>${esc(r.method)}</dd></div>
