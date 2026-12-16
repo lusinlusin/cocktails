@@ -407,6 +407,26 @@ small { font-size: .78em; color: var(--muted); }
   .jump .grp .d-mark svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
   .jump .grp .d-mark.bolt svg { fill: currentColor; stroke: none; }
 }
+.jump-bubble[hidden] { display: none; }
+/* touch screens: the same dots as a scrubber (press and slide; app.js scrubAt) */
+@media (hover: none) {
+  .jump:not([hidden]) { display: block; position: fixed; right: 0; top: 50%; transform: translateY(-50%); z-index: 6; padding: 12px 9px 12px 24px; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; border-radius: 12px 0 0 12px; transition: background .15s; }
+  .jump ol { list-style: none; margin: 0; padding: 0; }
+  .jump a { display: flex; align-items: center; justify-content: flex-end; height: var(--jh, 12px); -webkit-tap-highlight-color: transparent; }
+  .jump .lbl { display: none; }
+  .jump .d { width: 5px; height: 5px; border-radius: 50%; background: var(--faint); transition: transform .12s, background .12s; }
+  .jump a.on .d { background: var(--ink); }
+  .jump a.cur .d { background: var(--ink); transform: scale(2); }
+  .jump .grp { height: calc(var(--jh, 12px) * .75); }
+  .jump.scrubbing { background: rgba(245, 242, 236, .92); }
+  .jump-bubble { position: absolute; right: 34px; transform: translateY(-50%); padding: 6px 11px; border-radius: 9px; background: #5c5750; color: var(--paper); font-size: 13.5px; white-space: nowrap; box-shadow: 0 6px 20px rgba(0, 0, 0, .18); pointer-events: none; }
+  .jump-bubble b { font-weight: 500; opacity: .7; margin-right: 4px; font-variant-numeric: tabular-nums; }
+  .jump-bubble small { display: block; margin-bottom: 1px; font-size: 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: inherit; opacity: .75; }
+  .jump-bubble small small { display: inline; margin-left: 3px; letter-spacing: 0; }
+  .jump-bubble .d-mark { display: inline-flex; vertical-align: -2px; }
+  .jump-bubble .d-mark svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+  .jump-bubble .d-mark.bolt svg { fill: currentColor; stroke: none; }
+}
 /* the drink you jumped to glows briefly */
 .card.flash, .row.flash { animation: jump-flash 1.4s ease-out; }
 @keyframes jump-flash { 0%, 30% { box-shadow: 0 0 0 2px #c9bfb0; } 100% { box-shadow: 0 0 0 2px transparent; } }

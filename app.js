@@ -419,8 +419,11 @@
     const heading = h => { const c = h.cloneNode(true); c.querySelectorAll(".n, .sr, h2 > span").forEach(x => x.remove()); return c.innerHTML; };
     nav.innerHTML = `<ol>${parts.map(e => e.dataset.id
       ? `<li><a href="#/${e.dataset.id}" data-jump="${e.dataset.id}"><span class="lbl"><span class="no">${NUM[e.dataset.id]}</span>${esc(BY_ID[e.dataset.id].name)}</span><span class="d"></span></a></li>`
-      : `<li class="grp"><span class="lbl">${heading(e)}</span></li>`).join("")}</ol>`;
+      : `<li class="grp"><span class="lbl">${heading(e)}</span></li>`).join("")}</ol><div class="jump-bubble" hidden></div>`;
     nav.hidden = false;
+    // on a touch screen the dots fill at most about two thirds of the screen height, however many drinks there are
+    const n = parts.filter(e => e.dataset.id).length, g = parts.length - n;
+    nav.style.setProperty("--jh", Math.max(7, Math.min(13, innerHeight * 0.62 / (n + 0.75 * g))).toFixed(1) + "px");
     spyJump();
   }
   function spyJump() {
@@ -437,11 +440,58 @@
   window.addEventListener("scroll", spySoon, { passive: true });
   window.addEventListener("resize", spySoon);
   function jumpTo(id) {
+    if (performance.now() - scrubEnded < 400) return; // the tap that ended a scrub has already moved the page
     const el = $("#results").querySelector(`[data-id="${id}"]`);
     if (!el) return;
     el.scrollIntoView({ behavior: reduceMotion.matches ? "auto" : "smooth", block: "center" });
     el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
   }
+
+  /* On a touch screen the dots are a scrubber, like the A–Z strip in a phone's contacts: press and slide along
+     them and a bubble names the drink under your finger (with its group) while the page follows; let go and it
+     stays there. A tap jumps straight to that drink. The touch area is much wider than the dots. */
+  let scrub = null, scrubEnded = 0;
+  const jumpNav = $("#jump");
+  function scrubAt(y) {
+    const links = [...jumpNav.querySelectorAll("a[data-jump]")];
+    if (!links.length) return;
+    let best = links[0], gap = Infinity;
+    for (const a of links) { const r = a.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - y); if (d < gap) { gap = d; best = a; } }
+    if (scrub.cur === best) return;
+    scrub.cur?.classList.remove("cur");
+    best.classList.add("cur");
+    scrub.cur = best;
+    let li = best.closest("li").previousElementSibling;
+    while (li && !li.classList.contains("grp")) li = li.previousElementSibling;
+    const id = best.dataset.jump, bubble = jumpNav.querySelector(".jump-bubble"), r = best.getBoundingClientRect();
+    bubble.innerHTML = `${li ? `<small>${li.querySelector(".lbl").innerHTML}</small>` : ""}<b>${NUM[id]}</b> ${esc(BY_ID[id].name)}`;
+    bubble.style.top = (r.top + r.height / 2 - jumpNav.getBoundingClientRect().top) + "px";
+    bubble.hidden = false;
+    $("#results").querySelector(`[data-id="${id}"]`)?.scrollIntoView({ block: "center" });
+  }
+  jumpNav.addEventListener("pointerdown", e => {
+    if (e.pointerType === "mouse") return; // a mouse uses the hover list and a click
+    e.preventDefault();
+    try { jumpNav.setPointerCapture(e.pointerId); } catch { /* capture not available */ }
+    scrub = { cur: null };
+    jumpNav.classList.add("scrubbing");
+    scrubAt(e.clientY);
+  });
+  jumpNav.addEventListener("pointermove", e => { if (scrub) { e.preventDefault(); scrubAt(e.clientY); } });
+  const endScrub = () => {
+    if (!scrub) return;
+    const id = scrub.cur?.dataset.jump;
+    scrub.cur?.classList.remove("cur");
+    scrub = null;
+    scrubEnded = performance.now();
+    jumpNav.classList.remove("scrubbing");
+    const el = id && $("#results").querySelector(`[data-id="${id}"]`);
+    if (el) { el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash"); }
+    setTimeout(() => { const b = jumpNav.querySelector(".jump-bubble"); if (b && !scrub) b.hidden = true; }, 500);
+    spyJump();
+  };
+  jumpNav.addEventListener("pointerup", endScrub);
+  jumpNav.addEventListener("pointercancel", endScrub);
 
   // The strip above the menu while today's menu is on: what's on, when it was updated, and show all / only today's.
   function renderToday() {
