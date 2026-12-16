@@ -296,7 +296,7 @@
     const mark = b ? `<span class="d-mark ${r.badge}" title="${b.label}"><svg viewBox="0 0 24 24" aria-hidden="true">${b.svg}</svg></span>` : "";
     return `<a class="row${td && td.lv === 0 ? " not-today" : td && td.lv === 1 ? " low-today" : ""}" href="#/${r.id}" data-id="${r.id}"${note ? ` title="${esc(note)}"` : ""}>
       <span class="num">${NUM[r.id]}</span>
-      <span class="r-name"><b>${esc(r.name)}</b><small>${esc(r.zh)}</small></span>
+      <span class="r-name"><b>${esc(r.name)}</b>&ensp;<small>${esc(r.zh)}</small></span>
       <span class="r-info"><span class="r-base">${listBase(r)}</span><span class="r-feat">${topTaste(r)}</span><span class="r-style">${(t => t ? `<span class="chip static">${tagLabel(t)}</span>` : "")(r.tags.find(t => CARD_TAGS.has(t)))}</span></span>
       <span class="r-glass">${glassIcons(r.glass)}</span>
       <span class="r-mark">${mark}</span>
