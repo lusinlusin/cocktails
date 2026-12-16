@@ -4,7 +4,7 @@
  * INGREDIENTS — one entry per thing you can own.
  *   id      unique key used by recipes
  *   en / zh display names
- *   cat     picker group: spirit | liqueur | bitters | syrup | fresh | mixer | pantry | garnish
+ *   cat     picker group: spirit | liqueur | beer | bitters | syrup | fresh | mixer | pantry | garnish
  *   parent  "is a kind of": owning `bourbon` satisfies a recipe asking for `whiskey`
  *   pick    optional name shown in the My Bar picker
  *   pickZh  shorter Chinese name for the My Bar picker (the full `zh` still shows in recipes)
@@ -52,6 +52,10 @@ window.BAR = {
     { id: "sambuca", en: "Sambuca", zh: "森布卡茴香酒", pickZh: "茴香酒", cat: "liqueur", akaZh: ["森布卡"] },
     { id: "melon_liqueur", en: "Melon liqueur", zh: "蜜瓜利口酒", pickZh: "蜜瓜酒", cat: "liqueur" },
 
+    // Beer (a "Beer" base in the filter)
+    { id: "stella", en: "Stella Artois", zh: "时代啤酒", cat: "beer", family: "Beer", aka: ["beer"], akaZh: ["啤酒"] },
+    { id: "japanese_beer", en: "Japanese beer", zh: "日本啤酒", cat: "beer", family: "Beer", aka: ["beer"], akaZh: ["啤酒"] },
+
     // Bitters
     { id: "angostura", en: "Angostura bitters", zh: "安高天娜苦精", pickZh: "安高天娜", cat: "bitters" },
     { id: "orange_bitters", en: "Orange bitters", zh: "橙味苦精", cat: "bitters" },
@@ -79,10 +83,6 @@ window.BAR = {
     { id: "tonic", en: "Tonic water", zh: "汤力水", cat: "mixer", aka: ["tonic"] },
     { id: "club_soda", en: "Club soda", zh: "苏打水", cat: "mixer" },
     { id: "lemon_lime_soda", en: "Sprite / 7UP", zh: "雪碧 / 七喜", cat: "mixer", aka: ["Sprite", "7UP"], akaZh: ["雪碧", "七喜"] },
-
-    // Beer (a "Beer" base in the filter)
-    { id: "stella", en: "Stella Artois", zh: "时代啤酒", cat: "beer", family: "Beer", aka: ["beer"], akaZh: ["啤酒"] },
-    { id: "japanese_beer", en: "Japanese beer", zh: "日本啤酒", cat: "beer", family: "Beer", aka: ["beer"], akaZh: ["啤酒"] },
 
     // Pantry
     { id: "sugar", en: "Sugar", zh: "白糖", cat: "pantry" },

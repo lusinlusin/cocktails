@@ -5,8 +5,8 @@
   const ING = Object.fromEntries(ingredients.map(i => [i.id, i]));
   const NUM = Object.fromEntries(recipes.map((r, i) => [r.id, String(i + 1).padStart(2, "0")]));
   const CATS = [
-    ["spirit", "Spirits"], ["liqueur", "Liqueurs & amari"], ["bitters", "Bitters"],
-    ["syrup", "Syrups"], ["fresh", "Fresh & juice"], ["mixer", "Mixers"], ["beer", "Beer"],
+    ["spirit", "Spirits"], ["liqueur", "Liqueurs & amari"], ["beer", "Beer"], ["bitters", "Bitters"],
+    ["syrup", "Syrups"], ["fresh", "Fresh & juice"], ["mixer", "Mixers"],
     ["pantry", "Pantry"], ["garnish", "Garnish"]
   ];
   const FLAVORS = [["sweet", "Sweet", "甜"], ["sour", "Sour", "酸"], ["bitter", "Bitter", "苦"], ["strong", "Strong", "烈"], ["refreshing", "Refreshing", "清爽"]];
