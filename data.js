@@ -331,16 +331,12 @@ window.BAR = {
         "Top with Sprite or 7UP.",
         "Garnish with a mint sprig and a lemon wheel."
       ],
-      batch: "Melon liqueur : vodka : lemon juice = 3 : 3 : 1. Top each glass with Sprite or 7UP when serving.",
-      tips: ["A stronger glass: 60 ml melon liqueur, 50 ml vodka, 20 ml lemon juice, then the same steps."],
-      tipsZh: ["想要更浓：蜜瓜利口酒 60 ml、伏特加 50 ml、柠檬汁 20 ml，其余做法一样。"],
       stepsZh: [
         "杯中装入冰块，约占杯子容量的 1/3–1/2。",
         "把蜜瓜利口酒、伏特加和柠檬汁加冰摇匀，滤入杯中。",
         "加满雪碧或七喜。",
         "用一枝薄荷和一片柠檬装饰。"
       ],
-      batchZh: "蜜瓜利口酒 : 伏特加 : 柠檬汁 = 3 : 3 : 1。饮用前每杯加满雪碧或七喜。",
       tags: ["Fruity", "Highball", "Batchable", "Fizzy"],
       flavor: { sweet: 4, sour: 1, bitter: 0, strong: 1, refreshing: 5 }
     },
