@@ -178,9 +178,9 @@ small { font-size: .78em; color: var(--muted); }
 .d-zh { margin: 0 0 18px; color: var(--muted); }
 /* one-sentence intro under the name, light grey and slanted: English in the title's italic serif,
    Chinese in the body font, light weight */
-.d-blurb { margin: -6px 0 20px; max-width: 34em; color: #9a9389; font: italic 400 18px/1.45 var(--serif); }
+.d-blurb { margin: -10px 0 12px; max-width: 40em; color: #9a9389; font: italic 400 15px/1.35 var(--serif); }
 .d-blurb .nw { white-space: nowrap; }
-.d-blurb [lang="zh"] { font: italic 300 11.7px/1.7 var(--sans); letter-spacing: .02em; } /* same size as the Chinese in the ingredient list (small = .78 × 15px) */
+.d-blurb [lang="zh"] { font: italic 300 11.7px/1.45 var(--sans); letter-spacing: .02em; } /* same size as the Chinese in the ingredient list (small = .78 × 15px) */
 .d-meta { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0 0 6px; padding: 12px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .d-meta dt { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .d-meta dd { margin: 0; font-size: 14px; }
