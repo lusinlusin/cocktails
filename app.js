@@ -1130,7 +1130,7 @@
      Kept in this browser; a #party?d=…&n=…&s=… link opens someone else's list at the shopping step.
      Reached from a link at the foot of the stock page; nothing on the menu points here. */
   const PARTY_KEY = "cocktail.party";
-  const PARTY_DEFAULT = () => ({ picks: [], guests: 10, per: {}, have: {}, step: 1 });
+  const PARTY_DEFAULT = () => ({ picks: [], guests: 8, per: {}, have: {}, step: 1 });
   const party = (() => {
     try {
       const p = JSON.parse(localStorage.getItem(PARTY_KEY) || "null");
@@ -1143,7 +1143,7 @@
   const SHOPS = [["liquor", "Liquor store", "酒类店", ["spirit", "liqueur", "bitters", "beer"]], ["grocery", "Grocery", "超市", ["fresh", "mixer", "syrup", "pantry"]], ["garnish", "Garnish", "装饰", ["garnish"]]];
   const TOP_ML = 100;      // a "top with" is counted as about 100 ml a drink
   const ICE_KG = 0.5;      // ice: about half a kilo a person
-  const JUICE_PER_FRUIT = { lime: [30, "个青柠"], lemon: [45, "个柠檬"] };
+  const JUICE_PER_FRUIT = { lime: [30, "lime"], lemon: [45, "lemon"] };
 
   // Everything the picked drinks need, one row per ingredient (either/or lines stay one row), amounts added up.
   function partyItems() {
@@ -1151,11 +1151,12 @@
     for (const id of party.picks) {
       const r = BY_ID[id], n = servingsOf(id);
       for (const l of r.ingredients) {
-        const ids = opts(l), key = (l.garnish ? "g:" : "") + ids.slice().sort().join("|");
+        // a garnish is kept apart by what it is ("lime slice" and "lime wheel" are two rows); "(optional)" doesn't count
+        const ids = opts(l), key = l.garnish ? "g:" + (l.label || ING[ids[0]].en).toLowerCase().replace(/\s*\(optional\)/, "") : ids.slice().sort().join("|");
         let it = map.get(key);
         if (!it) {
           const i0 = ING[ids[0]];
-          it = { key, line: l, ids, garnish: !!l.garnish, cat: l.garnish ? "garnish" : i0.cat, ml: 0, dash: 0, count: 0, bottle: 0, can: 0, top: 0, uses: [],
+          it = { key, line: l, ids, garnish: !!l.garnish, cat: l.garnish ? "garnish" : i0.cat, ml: 0, dash: 0, count: 0, counts: {}, bottle: 0, can: 0, top: 0, uses: [],
             en: l.garnish ? (l.label || i0.en) : (l.any ? (l.label || ids.map(x => ING[x].en).join(" / ")).replace(/ or /g, " / ") : i0.en),
             zh: l.garnish ? (l.labelZh || i0.zh) : (l.any ? (l.labelZh || ids.map(x => ING[x].zh).join(" / ")) : i0.zh) };
           map.set(key, it);
@@ -1164,7 +1165,7 @@
         if (l.unit === "oz") it.ml += amt * 30 * n;
         else if (l.unit === "ml") it.ml += amt * n;
         else if (l.unit === "dash") it.dash += amt * n;
-        else if (l.unit === "whole") it.count += amt * n;
+        else if (l.unit === "whole") { const w = wholeNoun(l); it.counts[w] = (it.counts[w] || 0) + amt * n; }
         else if (l.unit === "bottle") it.bottle += amt * n;
         else if (l.unit === "can") it.can += amt * n;
         else if (l.unit === "top") it.top += n;
@@ -1178,21 +1179,35 @@
     return items;
   }
   const fmtL = ml => ml >= 1000 ? `${+(ml / 1000).toFixed(1)} L` : `${Math.round(ml)} ml`;
+  // Amounts are written in English, so anyone can shop from the list.
+  const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
+  // "Mint sprigs" → "mint sprigs", "Egg white" → "egg whites": what a whole-number line counts
+  const wholeNoun = l => { const s = (l.label || ING[opts(l)[0]].en).toLowerCase(); return s.endsWith("s") ? s : s + "s"; };
+  // a garnish is one a drink: say what it is ("8 lemon wheels", "8 picks", "8 cherries"), or just the number when it's an either/or
+  function garnishText(it) {
+    const s = (it.line.label || ING[it.ids[0]].en).toLowerCase().replace(/\s*\(optional\)/, ""), n = it.count;
+    let t = /on a pick/.test(s) ? plural(n, "pick") : /cherry$/.test(s) ? plural(n, "cherry", "cherries")
+      : / or /.test(s) ? `${n}, one per drink` : plural(n, s);
+    const fruit = s.match(/^(lime|lemon|orange) (slice|wheel|wedge)$/);
+    if (fruit) t += ` (≈ ${plural(Math.ceil(n / (fruit[2] === "wedge" ? 6 : 8)), fruit[1])})`;
+    return t;
+  }
   function amountText(it) {
-    if (it.ice) return `约 ${it.kg} kg（每人 ${ICE_KG} kg）`;
+    if (it.ice) return `about ${it.kg} kg (${ICE_KG} kg per person)`;
     const out = [];
     if (it.ml) {
       const juice = JUICE_PER_FRUIT[it.ids[0]];
-      if (it.cat === "spirit" || it.cat === "liqueur") out.push(`${fmtL(it.ml)} · ${Math.ceil(it.ml / 750)} 瓶（750 ml）`);
-      else if (juice && !it.ids[1]) out.push(`${fmtL(it.ml)} ≈ ${Math.ceil(it.ml / juice[0])} ${juice[1]}`);
+      if (it.cat === "spirit" || it.cat === "liqueur") out.push(`${fmtL(it.ml)} · ${plural(Math.ceil(it.ml / 750), "bottle")} (750 ml)`);
+      else if (juice && !it.ids[1]) out.push(`${fmtL(it.ml)} ≈ ${plural(Math.ceil(it.ml / juice[0]), juice[1])}`);
       else out.push(fmtL(it.ml));
     }
-    if (it.top) out.push(`${it.ml ? "另外" : ""}加满 ${it.top} 杯，约 ${fmtL(it.top * TOP_ML)}`);
-    if (it.dash) out.push(`约 ${Math.round(it.dash)} 抖 · 1 瓶够用`);
-    if (it.bottle) out.push(`${it.bottle} 瓶`);
-    if (it.can) out.push(`${it.can} 罐`);
-    if (it.count) out.push(it.garnish ? `${it.count} 份` : `${it.count} ${{ "枝": "枝", "叶": "片" }[(it.line.labelZh || "").slice(-1)] || "个"}`);
-    if (it.ids.includes("simple_syrup")) out.push("可用白糖自制（糖和水 1 : 1）");
+    if (it.top) out.push(`${it.ml ? "plus " : ""}to top ${plural(it.top, "drink")}, about ${fmtL(it.top * TOP_ML)}`);
+    if (it.dash) out.push(`about ${Math.round(it.dash)} dashes · 1 bottle is plenty`);
+    if (it.bottle) out.push(plural(it.bottle, "bottle"));
+    if (it.can) out.push(plural(it.can, "can"));
+    for (const [w, v] of Object.entries(it.counts || {})) out.push(w === "egg whites" ? `${v} egg whites (${plural(v, "egg")})` : `${v} ${w}`);
+    if (it.count) out.push(garnishText(it));
+    if (it.ids.includes("simple_syrup")) out.push("or make it: sugar + water, 1 : 1");
     return out.join(" · ");
   }
   // Already have it? What you tick here wins; otherwise My Bar decides.
@@ -1209,7 +1224,7 @@
       const p = new URLSearchParams(location.hash.slice(q + 1));
       const d = (p.get("d") || "").split(",").filter(id => BY_ID[id]);
       if (d.length) {
-        Object.assign(party, PARTY_DEFAULT(), { picks: d, guests: Math.min(200, Math.max(1, +p.get("n") || 10)), step: 4 });
+        Object.assign(party, PARTY_DEFAULT(), { picks: d, guests: Math.min(200, Math.max(1, +p.get("n") || 8)), step: 4 });
         (p.get("s") || "").split(",").forEach(x => { const [id, v] = x.split(":"); if (BY_ID[id] && +v > 0) party.per[id] = Math.min(500, +v); });
         // what the sender already has, so the shopping list is the same one they saw (not worked out from this browser's bar)
         if (p.has("h")) { const h = new Set((p.get("h") || "").split(",")); partyItems().forEach(it => { party.have[it.key] = h.has(it.key); }); }
@@ -1240,15 +1255,17 @@
         <div class="p-guests"><span>People<small>人数</small></span>
           <div class="stepper"><button data-pguests="-1" aria-label="Fewer">−</button><span>${party.guests} ${party.guests === 1 ? "person" : "people"}</span><button data-pguests="1" aria-label="More">+</button></div></div>
         <ul class="p-serv">${party.picks.map(id => `<li><span class="p-nm"><b>${esc(BY_ID[id].name)}</b>&ensp;<small>${esc(BY_ID[id].zh)}</small></span>
-          <div class="stepper"><button data-pserv="${id}" data-d="-1" aria-label="Fewer">−</button><span>${servingsOf(id)} 份</span><button data-pserv="${id}" data-d="1" aria-label="More">+</button></div></li>`).join("")}</ul>`;
+          <div class="stepper"><button data-pserv="${id}" data-d="-1" aria-label="Fewer">−</button><span>${plural(servingsOf(id), "drink")}</span><button data-pserv="${id}" data-d="1" aria-label="More">+</button></div></li>`).join("")}</ul>`;
       foot = `<button class="link" data-pstep="1">← Drinks 选酒</button><button class="pick-btn" data-pstep="3">Next<small>下一步</small></button>`;
     } else if (step === 3) {
       const items = partyItems();
       body = `<h2 class="d-title">What do you have?</h2>
         <p class="d-zh">Everything these drinks need, added up. Tick what you already have; the rest goes on the shopping list.<br>这几杯酒要用的材料，已经合计好了。勾掉已经有的，剩下的就是购物清单。</p>
         ${SHOPS.map(([shop, en, zh, cats]) => {
-          const rows = items.filter(it => cats.includes(it.cat));
-          return rows.length ? `<div class="stock-group"><h3>${en}<small>${zh}</small></h3><ul class="p-items">${rows.map(it => `<li>
+          const rows = items.filter(it => cats.includes(it.cat)), had = rows.filter(partyHave).length;
+          return rows.length ? `<div class="stock-group"><div class="p-gh"><h3>${en}<small>${zh}</small></h3><span class="p-all">
+            <button class="link" data-phaveall="${shop}" data-v="1"${had === rows.length ? " disabled" : ""}>All 全选</button>
+            <button class="link" data-phaveall="${shop}" data-v="0"${had ? "" : " disabled"}>Clear 全部取消</button></span></div><ul class="p-items">${rows.map(it => `<li>
             <button class="p-row${partyHave(it) ? " on" : ""}" data-phave="${esc(it.key)}" aria-pressed="${partyHave(it)}"><span class="p-box" aria-hidden="true"></span>
             <span class="p-nm"><b>${esc(it.en)}</b>&ensp;<small>${esc(it.zh)}</small><span class="p-amt">${esc(amountText(it))}</span>${it.uses.length ? `<span class="p-uses">${esc(it.uses.join(", "))}</span>` : ""}</span></button></li>`).join("")}</ul></div>` : "";
         }).join("")}`;
@@ -1366,6 +1383,11 @@
     else if (d.pstep) { party.step = +d.pstep; saveParty(); renderParty(); $("#overlay").scrollTop = 0; }
     else if (d.pguests) { party.guests = Math.min(200, Math.max(1, party.guests + +d.pguests)); saveParty(); renderParty(); }
     else if (d.pserv) { party.per[d.pserv] = Math.min(500, Math.max(1, servingsOf(d.pserv) + +d.d)); saveParty(); renderParty(); }
+    else if (d.phaveall) {
+      const cats = SHOPS.find(x => x[0] === d.phaveall)[3];
+      partyItems().filter(it => cats.includes(it.cat)).forEach(it => { party.have[it.key] = d.v === "1"; });
+      saveParty(); renderParty();
+    }
     else if (d.phave) {
       const it = partyItems().find(x => x.key === d.phave);
       if (it) { party.have[it.key] = !partyHave(it); saveParty(); renderParty(); }

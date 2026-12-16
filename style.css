@@ -430,6 +430,10 @@ small { font-size: .78em; color: var(--muted); }
 .p-bonus p { margin: 0; font: 600 16px/1.5 var(--serif); }
 .p-bonus a { color: inherit; }
 .p-foot { gap: 8px 18px; }
+.p-gh { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.p-all { display: flex; gap: 14px; flex: none; }
+.p-all .link { font-size: 10.5px; }
+.p-all .link:disabled { opacity: .35; cursor: default; }
 .p-foot .pick-btn:disabled { opacity: .4; cursor: default; }
 
 /* quick-jump index at the right edge (only with a mouse, on a wide enough screen) */
