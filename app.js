@@ -833,6 +833,15 @@
     if (e.key !== "Escape" || $("#overlay").hidden) return;
     if (location.hash === "#pick" && mapZoom) { mapZoom = null; drawMap(); } else closeDetail();
   });
+  // Hidden way to the stock page: five quick taps on the footer line. There is no visible link.
+  // The listener sits on the footer itself so iOS Safari delivers taps on plain text.
+  let footTaps = 0, footLast = 0;
+  $("#foot").addEventListener("click", () => {
+    const now = Date.now();
+    footTaps = now - footLast < 700 ? footTaps + 1 : 1;
+    footLast = now;
+    if (footTaps >= 5) { footTaps = 0; location.hash = "#stock"; }
+  });
   window.addEventListener("hashchange", route);
   window.addEventListener("popstate", route);
 

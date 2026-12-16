@@ -23,7 +23,7 @@ Each visitor's picker selection is saved in their own browser (`localStorage`), 
 ## Today's menu (bar stock)
 Off by default: with `today.json` at `{"on": false}` the site is the plain menu. It only changes when the owner publishes a stock.
 
-1. **Stock page** `…/cocktails/#stock` (a small "Bar stock" link in the footer; send it to whoever keeps the bar). Each ingredient is Have, Low or Out; "All in" / "All out" set everything at once. Edits are kept on that device until a newer stock is published. **Send to owner** opens the phone's share sheet (or copies the link) with a `#review?have=…&low=…` link. Nothing is sent to a server.
+1. **Stock page** `…/cocktails/#stock` (no visible link: tap the footer line "Drink responsibly · 1 oz ≈ 30 ml" five times quickly; send the address to whoever keeps the bar). Each ingredient is Have, Low or Out; "All in" / "All out" set everything at once. Edits are kept on that device until a newer stock is published. **Send to owner** opens the phone's share sheet (or copies the link) with a `#review?have=…&low=…` link. Nothing is sent to a server.
 2. **Review page** `#review?…` shows what changed since the published stock (ingredients now out, running low or back in; drinks now on or off) and every drink's status with this stock. **Edit** goes back to the stock page with it.
 3. **Publish on GitHub** opens a new issue in `lusinlusin/cocktails` with the stock filled in. When the repo owner submits it, `.github/workflows/today-stock.yml` runs `.github/scripts/publish-stock.js`, which writes `today.json`, pushes it and closes the issue; the site updates a minute or two later. Issues from anyone else are ignored, and an issue the script can't read gets a comment saying why.
 
