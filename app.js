@@ -217,11 +217,14 @@
   function card(r, miss) {
     const barOn = state.have.size > 0;
     // Cards keep the ingredient line short: four or more base spirits fold into "5 spirits" (hover lists them),
-    // and an either/or line uses its label when that is shorter ("Bitters" for orange / Angostura).
+    // and an either/or line uses its label, with "or" written as "/", when that is shorter ("Bitters" for orange / Angostura).
     const lines = required(r);
     const spirits = lines.filter(l => opts(l).every(id => ING[id].cat === "spirit"));
     const fold = spirits.length >= 4;
-    const cardName = l => l.any && l.label && l.label.length < shortName(l).length ? l.label : shortName(l);
+    const cardName = l => {
+      const lab = l.any && l.label ? l.label.replace(/ or /g, " / ") : "";
+      return lab && lab.length < shortName(l).length ? lab : shortName(l);
+    };
     const items = [];
     for (const l of lines) {
       if (fold && spirits.includes(l)) {
@@ -233,7 +236,7 @@
       const bad = barOn && !lineOk(l);
       items.push(`<span class="${bad ? "miss" : ""}">${esc(cardName(l))}</span>`);
     }
-    const ings = items.join('<span class="dot">·</span>');
+    const ings = items.join('<span class="dot">·</span><wbr>'); // lines break only after a dot, never inside a name
     const need = !barOn || !miss.length ? "" : miss.length === 1
       ? `<p class="need">Need ${esc(shortName(miss[0]))}</p>`
       : `<p class="need far">Missing ${miss.length}</p>`;

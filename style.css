@@ -99,6 +99,7 @@ small { font-size: .78em; color: var(--muted); }
 .card .zh { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
 .ings { margin: 0 0 12px; font-size: 13px; color: #4a4640; }
 .ings .dot { margin: 0 5px; color: var(--faint); }
+.ings > span:not(.dot) { white-space: nowrap; } /* each ingredient moves to the next line whole */
 .ings .miss { color: var(--no); text-decoration: underline dotted; text-underline-offset: 3px; }
 .need { margin: -4px 0 12px; font-size: 12px; color: var(--no); }
 .need.far { color: var(--muted); }
