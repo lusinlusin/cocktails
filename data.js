@@ -552,20 +552,21 @@ window.BAR = {
       flavor: { sweet: 3, sour: 2, bitter: 0, strong: 2, refreshing: 4 }
     },
     {
-      id: "gin-and-tonic",
-      name: "Gin and Tonic", zh: "金汤力",
+      // any one spirit and any one soda: on the menu whenever the bar has one of each
+      id: "spirit-and-soda",
+      name: "Spirit + Soda", zh: "烈酒 + 汽水", base: "Any spirit",
       method: "Pour", glass: "Highball", ice: "Fill the glass",
       ingredients: [
-        { id: "gin", amt: 50, unit: "ml" },
-        { id: "tonic", unit: "top" },
+        { any: ["gin", "vodka", "white_rum", "whiskey", "tequila"], amt: 50, unit: "ml", label: "Any spirit", labelZh: "任选一种烈酒", choices: true },
+        { any: ["tonic", "club_soda", "cola", "ginger_beer", "lemon_lime_soda"], unit: "top", label: "Any soda", labelZh: "任选一种汽水", choices: true },
         { id: "lime_wedge", label: "Lime slice", labelZh: "青柠片", garnish: true }
       ],
-      steps: ["Pour the gin into a highball glass filled with ice.", "Top with tonic and stir gently.", "Garnish with a lime slice."],
-      stepsZh: ["把金酒倒入装满冰的高球杯。", "加满汤力水，轻轻搅拌。", "用一片青柠装饰。"],
-      tips: ["Gin to tonic is to taste; 1 : 2 to 1 : 3 is common."],
-      tipsZh: ["金酒和汤力水的比例按口味来，常见是 1 : 2 到 1 : 3。"],
-      tags: ["Herbal", "Fizzy", "Highball", "Easy to make"],
-      flavor: { sweet: 1, sour: 1, bitter: 3, strong: 2, refreshing: 5 }
+      steps: ["Pour the spirit into a highball glass filled with ice.", "Top with the soda and stir gently.", "Garnish with a lime slice."],
+      stepsZh: ["把烈酒倒入装满冰的高球杯。", "加满汽水，轻轻搅拌。", "用一片青柠装饰。"],
+      tips: ["Classic pairs: gin & tonic, vodka & soda, rum & cola, whiskey & ginger beer, tequila & Sprite.", "Spirit to soda is to taste; 1 : 2 to 1 : 3 is common."],
+      tipsZh: ["经典搭配：金酒 + 汤力水、伏特加 + 苏打水、朗姆酒 + 可乐、威士忌 + 姜汁啤酒、龙舌兰 + 雪碧。", "烈酒和汽水的比例按口味来，常见是 1 : 2 到 1 : 3。"],
+      tags: ["Fizzy", "Highball", "Easy to make"],
+      flavor: { sweet: 2, sour: 1, bitter: 1, strong: 2, refreshing: 5 }
     },
     {
       id: "mojito",

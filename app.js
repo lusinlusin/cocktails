@@ -323,8 +323,14 @@
       if (miss.length !== 1) continue;
       for (const id of opts(miss[0])) { if (!m.has(id)) m.set(id, []); m.get(id).push(r); }
     }
-    return [...m.entries()].sort((a, b) => b[1].length - a[1].length || ING[a[0]].en.localeCompare(ING[b[0]].en)).slice(0, 5);
+    // ingredients that open exactly the same drinks are alternatives (any one will do): one row for them
+    const g = new Map();
+    for (const [id, rs] of m) { const k = rs.map(r => r.id).join(","); if (!g.has(k)) g.set(k, [[], rs]); g.get(k)[0].push(id); }
+    const en = id => ING[id].en;
+    return [...g.values()].map(([ids, rs]) => [ids.sort((a, b) => en(a).localeCompare(en(b))), rs])
+      .sort((a, b) => b[1].length - a[1].length || en(a[0][0]).localeCompare(en(b[0][0]))).slice(0, 5);
   }
+  const orList = (xs, sep, or) => xs.length < 2 ? xs[0] : xs.slice(0, -1).join(sep) + or + xs[xs.length - 1];
 
   /* ---------- sort ----------
      Menu: the numbered order. Base: grouped by each drink's first base spirit, in the filter's order
@@ -337,8 +343,8 @@
   const ORDER = Object.fromEntries(recipes.map((r, i) => [r.id, i]));
   const BADGE_RANK = { bolt: 0, snow: 1 };
   // A drink with four or more base spirits (the Long Islands) is "Mixed" rather than filed under its first one.
-  const baseOf = r => required(r).filter(l => opts(l).every(id => ING[id].cat === "spirit")).length >= 4 ? "Mixed" : (families(r)[0] || "Other");
-  const BASE_ORDER = [...FAMILIES, "Mixed", "Other"];
+  const baseOf = r => r.base || (required(r).filter(l => opts(l).every(id => ING[id].cat === "spirit")).length >= 4 ? "Mixed" : (families(r)[0] || "Other"));
+  const BASE_ORDER = [...FAMILIES, "Mixed", "Any spirit", "Other"];
   const groupKey = r => state.sort === "base" ? baseOf(r) : state.sort === "signature" ? (r.badge || "other") : "";
   const rank = r => state.sort === "base" ? BASE_ORDER.indexOf(baseOf(r)) : state.sort === "signature" ? (BADGE_RANK[r.badge] ?? 9) : 0;
   const bySort = (a, b) => rank(a) - rank(b) || ORDER[a.id] - ORDER[b.id];
@@ -369,8 +375,8 @@
       const rest = withMiss.filter(([, m]) => m.length > 1).sort((a, b) => a[1].length - b[1].length || bySort(a[0], b[0]));
       const buys = nextBuys(list);
       if (buys.length) {
-        lead.push(`<div class="buys"><h2>Best bottle to add next</h2><ol>${buys.map(([id, rs]) =>
-          `<li><b>${esc(ING[id].en)}</b> <span class="zhs">${esc(ING[id].zh)}</span><span class="unlock">+${rs.length} · ${rs.map(r => esc(r.name)).join(", ")}</span></li>`
+        lead.push(`<div class="buys"><h2>Best bottle to add next</h2><ol>${buys.map(([ids, rs]) =>
+          `<li><b>${esc(orList(ids.map(id => ING[id].en), ", ", " or "))}</b> <span class="zhs">${esc(orList(ids.map(id => ING[id].zh), "、", "或"))}</span><span class="unlock">+${rs.length} · ${rs.map(r => esc(r.name)).join(", ")}</span></li>`
         ).join("")}</ol></div>`);
       }
       const sec = (title, items, cls) => items.length ? `<h2 class="sec ${cls}">${title} <span>${items.length}</span></h2>${block(items)}` : "";
@@ -592,7 +598,11 @@
       const note = l.noteZh || l.note;
       // With today's menu on, an ingredient that's out today is shown in red (garnishes too).
       const out = st && Math.max(...opts(l).map(id => level(id, st))) === 0;
-      return `<li${out ? ' class="st-out" title="Out today · 今天没有"' : ""}><span class="amt">${fmtAmt(l, state.servings)}</span><span class="nm">${esc(en)}&ensp;<small>${esc(zh)}${note ? " · " + esc(note) : ""}</small></span>${mark(l)}</li>`;
+      const choices = l.choices ? `<span class="choices">${opts(l).map(id => {
+        const dim = (st && level(id, st) === 0) || (barOn && !owns(id));
+        return `<span${dim ? ' class="dim"' : ""}>${esc(ING[id].en)} <small>${esc(ING[id].zh)}</small></span>`;
+      }).join("")}</span>` : "";
+      return `<li${out ? ' class="st-out" title="Out today · 今天没有"' : ""}><span class="amt">${fmtAmt(l, state.servings)}</span><span class="nm">${esc(en)}&ensp;<small>${esc(zh)}${note ? " · " + esc(note) : ""}</small>${choices}</span>${mark(l)}</li>`;
     };
     const req = required(r), gar = r.ingredients.filter(l => l.garnish);
     // Method in one language at a time; a line with no Chinese falls back to English.
@@ -603,7 +613,7 @@
     $("#detail").innerHTML = `
       <button class="close" id="closeDetail" aria-label="Close">✕</button>
       ${returnToMap ? `<p class="back-row"><button class="link" id="backToMap">← Taste map</button></p>` : ""}
-      <p class="eyebrow">No. ${NUM[r.id]} · ${esc(families(r).join(" / "))}${detailMark(r)}</p>
+      <p class="eyebrow">No. ${NUM[r.id]} · ${esc(r.base || families(r).join(" / "))}${detailMark(r)}</p>
       <h2 class="d-title">${esc(r.name)}</h2>
       <p class="d-zh">${esc(r.zh)}</p>
       ${detailBlurb(r)}
