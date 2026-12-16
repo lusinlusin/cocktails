@@ -522,7 +522,8 @@
   const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const alt = words => [...new Set(words.map(w => w.toLowerCase()))].sort((a, b) => b.length - a.length).map(reEsc).join("|");
   function stepMarker(r) {
-    const names = r.ingredients.flatMap(l => opts(l).flatMap(id => [ING[id].en, ...(ING[id].aka || [])]));
+    // a "choose any one" line is also marked by its own word: "Any spirit" → "spirit"
+    const names = r.ingredients.flatMap(l => [...opts(l).flatMap(id => [ING[id].en, ...(ING[id].aka || [])]), ...(/^any (.+)$/i.exec(l.label || "")?.slice(1) || [])]);
     const re = new RegExp(`(?<![\\w-])(?:(${alt(names)})|(${alt(ACTIONS)}))(?![\\w-])`, "gi");
     return s => {
       let out = "", last = 0;
@@ -538,7 +539,8 @@
   // 装满 is skipped where it only describes ("装满冰的调酒杯"), as "filled" is in English.
   const ZH_ACTIONS = "装满(?!冰的)|干摇|摇匀|搅拌|滤入|捣碎|倒入|加入|加满|补上|装入|装饰|上桌|倒掉|喝掉|捣压|打到|放入|倒|搅";
   function stepMarkerZh(r) {
-    const names = r.ingredients.flatMap(l => opts(l).flatMap(id => [ING[id].zh, ING[id].pickZh, ...(ING[id].akaZh || [])].filter(Boolean)));
+    const names = r.ingredients.flatMap(l => [...opts(l).flatMap(id => [ING[id].zh, ING[id].pickZh, ...(ING[id].akaZh || [])].filter(Boolean)),
+      ...(/^任选一种(.+)$/.exec(l.labelZh || "")?.slice(1) || [])]); // "任选一种烈酒" → "烈酒"
     const re = new RegExp(`(${alt(names)})|(${ZH_ACTIONS})`, "gi"); // alt() lowercases, so "Amarena 樱桃" needs i
     return s => {
       let out = "", last = 0;
