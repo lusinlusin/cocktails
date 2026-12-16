@@ -481,11 +481,13 @@
     }
   }
 
-  /* Lightning (badge "bolt"), under 2 s: a pink flash and a big jagged bolt strikes down the whole card
-     (a new random shape each time, sometimes with a side branch), flickers once and fades; then a small bolt
-     pops up in the middle of the screen and fades. Two soft flashes at most, so nothing strobes. */
+  /* Lightning (badge "bolt"), under 3 s. First a big jagged bolt strikes down the whole card with a soft pink
+     flash, flickers once and fades. Then a second, realistic strike in the middle of the screen: a finely forked
+     channel (midpoint displacement, like real lightning) with a white-hot core and a pink glow, a few thinner
+     branches, flickering like return strokes before it fades. Both shapes are new each time. Two soft flashes
+     of the card at most, so nothing strobes. */
   function startBolt() {
-    const el = newFx("boltfx", 2);
+    const el = newFx("boltfx", 2.8);
     if (!el) return;
     const w = el.clientWidth, h = el.clientHeight, rnd = (a, b) => a + Math.random() * (b - a);
     const jag = (x, y, endY, stepY, swing) => {      // a zigzag from (x, y) down to endY
@@ -505,9 +507,36 @@
       const side = jag(bx, by, by + h * rnd(0.18, 0.3), h / 16, w * 0.08).map(([x, y], n) => [x + n * w * 0.035 * (bx < w / 2 ? -1 : 1), y]);
       paths += `<path class="core branch" d="${d(side)}" pathLength="1"/>`;
     }
+    // The second strike: a channel split again and again at random midpoints, so it has fine, natural jags.
+    const crack = (x1, y1, x2, y2, disp, out) => {
+      if (disp < 3) { out.push([x2, y2]); return out; }
+      const mx = (x1 + x2) / 2 + rnd(-1, 1) * disp, my = (y1 + y2) / 2 + rnd(-0.2, 0.2) * disp;
+      crack(x1, y1, mx, my, disp / 2, out);
+      return crack(mx, my, x2, y2, disp / 2, out);
+    };
+    const top2 = h * rnd(0.12, 0.2), bot2 = Math.min(h * rnd(0.78, 0.88), top2 + h * 0.75);
+    const x0 = w * rnd(0.38, 0.62), len = bot2 - top2;
+    const trunk = crack(x0, top2, x0 + rnd(-0.12, 0.12) * w, bot2, len * 0.18, [[x0, top2]]);
+    const twigs = [];
+    const nTwigs = 2 + Math.floor(Math.random() * 3);
+    for (let t = 0; t < nTwigs; t++) {            // branches leave the trunk going down and outward, and fade out
+      const [bx, by] = trunk[Math.floor(trunk.length * rnd(0.12, 0.65))];
+      const side = Math.random() < 0.5 ? -1 : 1, blen = len * rnd(0.16, 0.34);
+      const tw = crack(bx, by, bx + side * blen * rnd(0.45, 0.9), by + blen, blen * 0.22, [[bx, by]]);
+      twigs.push(`<path class="twig" d="${d(tw)}" style="opacity:${rnd(0.45, 0.8).toFixed(2)}"/>`);
+      if (Math.random() < 0.5) {                   // now and then a smaller fork off the branch
+        const [cx, cy] = tw[Math.floor(tw.length * rnd(0.3, 0.6))], clen = blen * rnd(0.3, 0.5);
+        twigs.push(`<path class="twig thin" d="${d(crack(cx, cy, cx + side * clen * rnd(0.3, 0.8), cy + clen, clen * 0.25, [[cx, cy]]))}"/>`);
+      }
+    }
+    const strike = `<g class="halo" filter="url(#bolt-blur)"><path d="${d(trunk)}"/>${twigs.join("")}</g>
+      <g class="channel"><path class="trunk" d="${d(trunk)}"/>${twigs.join("")}</g>
+      <path class="hot" d="${d(trunk)}"/>`;
     el.innerHTML = `<div class="flash"></div>
       <svg class="big" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${paths}</svg>
-      <span class="mini"><svg viewBox="0 0 24 24">${BADGES.bolt.svg}</svg></span>`;
+      <svg class="strike" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
+        <defs><filter id="bolt-blur" x="-20%" y="-10%" width="140%" height="120%"><feGaussianBlur stdDeviation="5"/></filter></defs>
+        ${strike}</svg>`;
   }
   const FX = { snow: startSnow, bolt: startBolt };
 

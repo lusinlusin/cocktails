@@ -111,6 +111,9 @@ small { font-size: .78em; color: var(--muted); }
 .badge.snow, .d-mark.snow { color: var(--snow); }
 .badge.bolt, .d-mark.bolt { color: var(--bolt); }
 .card .badge.bolt svg, .eyebrow .d-mark.bolt svg { fill: currentColor; stroke: none; }
+/* the bolt is a narrow shape, so it gets a bigger box to look the same size as the snowflake */
+.card .badge.bolt { width: 18px; height: 18px; right: 7px; bottom: 7px; }
+.eyebrow .d-mark.bolt svg { width: 16px; height: 16px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 /* falling snow over a Snow recipe (see startSnow in app.js) */
 /* effect layer over an opened recipe (newFx in app.js) */
@@ -122,20 +125,26 @@ small { font-size: .78em; color: var(--muted); }
 .snowfall svg { display: block; width: 100%; height: 100%; fill: none; stroke: var(--snow); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 @keyframes snow-fall { from { transform: translate3d(0, 0, 0); opacity: 0; } 8% { opacity: 1; } 80% { opacity: 1; } to { transform: translate3d(0, var(--fall, 100vh), 0); opacity: 0; } }
 @keyframes snow-sway { 0%, 100% { transform: translateX(-9px) rotate(-25deg); } 50% { transform: translateX(9px) rotate(25deg); } }
-/* lightning (startBolt in app.js): everything is over by 2 s */
-.boltfx .flash { position: absolute; inset: 0; background: var(--bolt); opacity: 0; animation: bolt-flash .7s ease-out both; }
-@keyframes bolt-flash { 0% { opacity: 0; } 6% { opacity: .16; } 35% { opacity: 0; } 45% { opacity: .08; } 70%, 100% { opacity: 0; } }
-.boltfx .big { position: absolute; inset: 0; overflow: visible; animation: bolt-flicker .8s linear both; }
+/* lightning (startBolt in app.js): everything is over by 2.8 s */
+.boltfx .flash { position: absolute; inset: 0; background: var(--bolt); opacity: 0; animation: bolt-flash 2.4s ease-out both; }
+@keyframes bolt-flash { 0% { opacity: 0; } 2% { opacity: .16; } 14% { opacity: 0; } 38% { opacity: 0; } 39.5% { opacity: .1; } 48% { opacity: 0; } 100% { opacity: 0; } }
+.boltfx svg { position: absolute; inset: 0; overflow: visible; }
+.boltfx .big { animation: bolt-flicker .8s linear both; }
 .boltfx .big path { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: bolt-draw .16s ease-out both; }
 .boltfx .big .glow { stroke: var(--bolt); stroke-width: 12; opacity: .22; }
 .boltfx .big .core { stroke: var(--bolt); stroke-width: 2.6; }
 .boltfx .big .branch { stroke-width: 1.6; animation-delay: .08s; }
 @keyframes bolt-draw { to { stroke-dashoffset: 0; } }
 @keyframes bolt-flicker { 0%, 30% { opacity: 1; } 38% { opacity: .2; } 46% { opacity: 1; } 100% { opacity: 0; } }
-.boltfx .mini { position: absolute; left: 50%; top: min(50%, 45vh); width: 56px; height: 56px; margin: -28px 0 0 -28px; color: var(--bolt); opacity: 0;
-  filter: drop-shadow(0 0 8px rgba(224, 105, 154, .45)); animation: bolt-pop 1.15s ease-out .7s both; }
-.boltfx .mini svg { display: block; width: 100%; height: 100%; fill: currentColor; }
-@keyframes bolt-pop { 0% { opacity: 0; transform: scale(.4); } 22% { opacity: 1; transform: scale(1.12); } 36% { transform: scale(1); } 70% { opacity: 1; } 100% { opacity: 0; transform: scale(.96); } }
+/* the second, realistic strike: pink halo, pink channel, white-hot core; flickers like return strokes */
+.boltfx .strike { opacity: 0; animation: strike-flicker 1.5s linear .9s both; }
+.boltfx .strike path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.boltfx .strike .halo path { stroke: var(--bolt); stroke-width: 9; opacity: .55; }
+.boltfx .strike .channel path { stroke: var(--bolt); stroke-width: 1.4; }
+.boltfx .strike .channel .trunk { stroke-width: 3.2; }
+.boltfx .strike .twig.thin { stroke-width: .9; }
+.boltfx .strike .hot { stroke: #fff; stroke-width: 1.3; }
+@keyframes strike-flicker { 0% { opacity: 0; } 2% { opacity: 1; } 7% { opacity: .15; } 11% { opacity: 1; } 15% { opacity: .35; } 19% { opacity: 1; } 45% { opacity: .85; } 100% { opacity: 0; } }
 .card .badge svg { display: block; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 .card-tags .chip { padding: 0 7px; font-size: 11px; line-height: 1.6; }
 .card-tags .chip small { margin-left: 3px; font-size: 10px; }
