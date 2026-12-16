@@ -1023,7 +1023,7 @@
       <div class="stock-foot">
         <p class="stock-sum" id="stockSum">${stockSummary(st)}</p>
         <button class="pick-btn" id="sendStock">Send to owner<small>发给店主</small></button>
-        <p class="stock-more"><a class="link" href="${reviewHash(st)}" id="reviewSelf">Publish myself 自己发布</a>${
+        <p class="stock-more"><a class="link" href="${reviewHash(st)}" id="reviewSelf">Publish myself 自己发布</a><a class="link" href="#party">Party 派对清单</a>${
           pub?.on ? `<a class="link" href="#review?off=1">Turn off today's menu 关闭今日供应</a>` : ""}</p>
       </div>`;
     $("#overlay").hidden = false;
@@ -1119,6 +1119,179 @@
     document.body.classList.add("noscroll");
   }
 
+  /* ---------- party planner (hidden page #party) ----------
+     Four steps: pick the drinks → how many people / servings → the combined ingredients, ticking what you
+     already have → the shopping list (copy or share it, and see what else the same shopping lets you make).
+     Kept in this browser; a #party?d=…&n=…&s=… link opens someone else's list at the shopping step.
+     Reached from a link at the foot of the stock page; nothing on the menu points here. */
+  const PARTY_KEY = "cocktail.party";
+  const PARTY_DEFAULT = () => ({ picks: [], guests: 10, per: {}, have: {}, step: 1 });
+  const party = (() => {
+    try {
+      const p = JSON.parse(localStorage.getItem(PARTY_KEY) || "null");
+      if (p && Array.isArray(p.picks)) return Object.assign(PARTY_DEFAULT(), p, { picks: p.picks.filter(id => BY_ID[id]) });
+    } catch { /* nothing saved */ }
+    return PARTY_DEFAULT();
+  })();
+  const saveParty = () => { try { localStorage.setItem(PARTY_KEY, JSON.stringify(party)); } catch { /* storage blocked */ } };
+  const servingsOf = id => party.per[id] ?? party.guests;
+  const SHOPS = [["liquor", "Liquor store", "酒类店", ["spirit", "liqueur", "bitters", "beer"]], ["grocery", "Grocery", "超市", ["fresh", "mixer", "syrup", "pantry"]], ["garnish", "Garnish", "装饰", ["garnish"]]];
+  const TOP_ML = 100;      // a "top with" is counted as about 100 ml a drink
+  const ICE_KG = 0.5;      // ice: about half a kilo a person
+  const JUICE_PER_FRUIT = { lime: [30, "个青柠"], lemon: [45, "个柠檬"] };
+
+  // Everything the picked drinks need, one row per ingredient (either/or lines stay one row), amounts added up.
+  function partyItems() {
+    const map = new Map();
+    for (const id of party.picks) {
+      const r = BY_ID[id], n = servingsOf(id);
+      for (const l of r.ingredients) {
+        const ids = opts(l), key = (l.garnish ? "g:" : "") + ids.slice().sort().join("|");
+        let it = map.get(key);
+        if (!it) {
+          const i0 = ING[ids[0]];
+          it = { key, line: l, ids, garnish: !!l.garnish, cat: l.garnish ? "garnish" : i0.cat, ml: 0, dash: 0, count: 0, bottle: 0, can: 0, top: 0, uses: [],
+            en: l.garnish ? (l.label || i0.en) : (l.any ? (l.label || ids.map(x => ING[x].en).join(" / ")).replace(/ or /g, " / ") : i0.en),
+            zh: l.garnish ? (l.labelZh || i0.zh) : (l.any ? (l.labelZh || ids.map(x => ING[x].zh).join(" / ")) : i0.zh) };
+          map.set(key, it);
+        }
+        const amt = Array.isArray(l.amt) ? l.amt[l.amt.length - 1] : l.amt;
+        if (l.unit === "oz") it.ml += amt * 30 * n;
+        else if (l.unit === "ml") it.ml += amt * n;
+        else if (l.unit === "dash") it.dash += amt * n;
+        else if (l.unit === "whole") it.count += amt * n;
+        else if (l.unit === "bottle") it.bottle += amt * n;
+        else if (l.unit === "can") it.can += amt * n;
+        else if (l.unit === "top") it.top += n;
+        else it.count += n; // a garnish: one a drink
+        if (!it.uses.includes(r.name)) it.uses.push(r.name);
+      }
+    }
+    const items = [...map.values()];
+    const people = party.guests;
+    items.push({ key: "ice", ice: true, cat: "pantry", en: "Ice", zh: "冰块", kg: Math.ceil(people * ICE_KG), uses: [], ids: [] });
+    return items;
+  }
+  const fmtL = ml => ml >= 1000 ? `${+(ml / 1000).toFixed(1)} L` : `${Math.round(ml)} ml`;
+  function amountText(it) {
+    if (it.ice) return `约 ${it.kg} kg（每人 ${ICE_KG} kg）`;
+    const out = [];
+    if (it.ml) {
+      const juice = JUICE_PER_FRUIT[it.ids[0]];
+      if (it.cat === "spirit" || it.cat === "liqueur") out.push(`${fmtL(it.ml)} · ${Math.ceil(it.ml / 750)} 瓶（750 ml）`);
+      else if (juice && !it.ids[1]) out.push(`${fmtL(it.ml)} ≈ ${Math.ceil(it.ml / juice[0])} ${juice[1]}`);
+      else out.push(fmtL(it.ml));
+    }
+    if (it.top) out.push(`${it.ml ? "另外" : ""}加满 ${it.top} 杯，约 ${fmtL(it.top * TOP_ML)}`);
+    if (it.dash) out.push(`约 ${Math.round(it.dash)} 抖 · 1 瓶够用`);
+    if (it.bottle) out.push(`${it.bottle} 瓶`);
+    if (it.can) out.push(`${it.can} 罐`);
+    if (it.count) out.push(it.garnish ? `${it.count} 份` : `${it.count} ${{ "枝": "枝", "叶": "片" }[(it.line.labelZh || "").slice(-1)] || "个"}`);
+    if (it.ids.includes("simple_syrup")) out.push("可用白糖自制（糖和水 1 : 1）");
+    return out.join(" · ");
+  }
+  // Already have it? What you tick here wins; otherwise My Bar decides.
+  const partyHave = it => it.key in party.have ? party.have[it.key] : (it.ice ? false : it.ids.some(owns));
+
+  function partySteps() {
+    const names = [["Drinks", "选酒"], ["People", "人数"], ["Have", "已有"], ["Shopping", "清单"]];
+    return `<ol class="p-steps">${names.map(([en, zh], i) =>
+      `<li class="${party.step === i + 1 ? "on" : party.step > i + 1 ? "done" : ""}"><button class="link" data-pstep="${i + 1}"${i + 1 > 1 && !party.picks.length ? " disabled" : ""}>${i + 1} ${en}<small>${zh}</small></button></li>`).join("")}</ol>`;
+  }
+  function renderParty() {
+    const q = location.hash.indexOf("?");
+    if (q >= 0) { // someone's shared list: take it, then tidy the address
+      const p = new URLSearchParams(location.hash.slice(q + 1));
+      const d = (p.get("d") || "").split(",").filter(id => BY_ID[id]);
+      if (d.length) {
+        Object.assign(party, PARTY_DEFAULT(), { picks: d, guests: Math.min(200, Math.max(1, +p.get("n") || 10)), step: 4 });
+        (p.get("s") || "").split(",").forEach(x => { const [id, v] = x.split(":"); if (BY_ID[id] && +v > 0) party.per[id] = Math.min(500, +v); });
+        saveParty();
+      }
+      history.replaceState(null, "", location.pathname + location.search + "#party");
+    }
+    if (!party.picks.length) party.step = 1;
+    const step = party.step;
+    const head = `<button class="close" id="closeDetail" aria-label="Close">✕</button>
+      <p class="eyebrow">Party · 派对清单</p>${partySteps()}`;
+    let body = "", foot = "";
+    if (step === 1) {
+      body = `<h2 class="d-title">Which drinks?</h2>
+        <p class="d-zh">Tick the drinks you'll make for sure.<br>勾选这次一定要做的酒。</p>
+        <input type="search" id="partySearch" class="p-search" placeholder="Search drinks, ingredients…" autocomplete="off">
+        <ul class="p-pick">${recipes.map(r => `<li data-ptext="${esc([r.name, r.zh, ...r.ingredients.flatMap(l => opts(l).map(x => ING[x].en + " " + ING[x].zh))].join(" ").toLowerCase())}">
+          <button class="p-row${party.picks.includes(r.id) ? " on" : ""}" data-ppick="${r.id}" aria-pressed="${party.picks.includes(r.id)}">
+            <span class="p-box" aria-hidden="true"></span><span class="num">${NUM[r.id]}</span>
+            <span class="p-nm"><b>${esc(r.name)}</b>&ensp;<small>${esc(r.zh)}</small></span><span class="p-base">${listBase(r)}</span></button></li>`).join("")}</ul>`;
+      foot = `<p class="stock-sum" id="partySum">${party.picks.length} selected<small>已选 ${party.picks.length} 杯</small></p>
+        <button class="pick-btn" data-pstep="2"${party.picks.length ? "" : " disabled"} id="partyNext">Next<small>下一步</small></button>`;
+    } else if (step === 2) {
+      body = `<h2 class="d-title">How many people?</h2>
+        <p class="d-zh">Each drink is made for everyone unless you change it.<br>每杯默认按人数做，也可以单独改。</p>
+        <div class="p-guests"><span>People<small>人数</small></span>
+          <div class="stepper"><button data-pguests="-1" aria-label="Fewer">−</button><span>${party.guests} ${party.guests === 1 ? "person" : "people"}</span><button data-pguests="1" aria-label="More">+</button></div></div>
+        <ul class="p-serv">${party.picks.map(id => `<li><span class="p-nm"><b>${esc(BY_ID[id].name)}</b>&ensp;<small>${esc(BY_ID[id].zh)}</small></span>
+          <div class="stepper"><button data-pserv="${id}" data-d="-1" aria-label="Fewer">−</button><span>${servingsOf(id)} 份</span><button data-pserv="${id}" data-d="1" aria-label="More">+</button></div></li>`).join("")}</ul>`;
+      foot = `<button class="link" data-pstep="1">← Drinks 选酒</button><button class="pick-btn" data-pstep="3">Next<small>下一步</small></button>`;
+    } else if (step === 3) {
+      const items = partyItems();
+      body = `<h2 class="d-title">What do you have?</h2>
+        <p class="d-zh">Everything these drinks need, added up. Tick what you already have; the rest goes on the shopping list.<br>这几杯酒要用的材料，已经合计好了。勾掉已经有的，剩下的就是购物清单。</p>
+        ${SHOPS.map(([shop, en, zh, cats]) => {
+          const rows = items.filter(it => cats.includes(it.cat));
+          return rows.length ? `<div class="stock-group"><h3>${en}<small>${zh}</small></h3><ul class="p-items">${rows.map(it => `<li>
+            <button class="p-row${partyHave(it) ? " on" : ""}" data-phave="${esc(it.key)}" aria-pressed="${partyHave(it)}"><span class="p-box" aria-hidden="true"></span>
+            <span class="p-nm"><b>${esc(it.en)}</b>&ensp;<small>${esc(it.zh)}</small><span class="p-amt">${esc(amountText(it))}</span>${it.uses.length ? `<span class="p-uses">${esc(it.uses.join(", "))}</span>` : ""}</span></button></li>`).join("")}</ul></div>` : "";
+        }).join("")}`;
+      const toBuy = items.filter(it => !partyHave(it)).length;
+      foot = `<p class="stock-sum">${toBuy} to buy<small>还要买 ${toBuy} 样</small></p><button class="link" data-pstep="2">← People 人数</button><button class="pick-btn" data-pstep="4">Shopping list<small>购物清单</small></button>`;
+    } else {
+      const items = partyItems(), buy = items.filter(it => !partyHave(it));
+      body = `<h2 class="d-title">Shopping list</h2>
+        <p class="d-zh">${party.picks.map(id => `${esc(BY_ID[id].name)} ×${servingsOf(id)}`).join(" · ")} · ${party.guests} people 人</p>
+        ${buy.length ? SHOPS.map(([shop, en, zh, cats]) => {
+          const rows = buy.filter(it => cats.includes(it.cat));
+          return rows.length ? `<div class="stock-group"><h3>${en}<small>${zh}</small></h3><ul class="p-shop">${rows.map(it =>
+            `<li><span class="p-nm"><b>${esc(it.en)}</b>&ensp;<small>${esc(it.zh)}</small></span><span class="p-amt">${esc(amountText(it))}</span></li>`).join("")}</ul></div>` : "";
+        }).join("") : `<p class="empty">Nothing to buy: you have everything.<br>什么都不用买，材料都齐了。</p>`}
+        ${partyBonus()}`;
+      foot = `<button class="link" data-pstep="3">← Have 已有</button><button class="link" id="partyReset">Start over 重新开始</button>
+        <button class="link" id="partyLink">Share link 分享链接</button><button class="pick-btn" id="partyCopy">Copy list<small>复制清单</small></button>`;
+    }
+    $("#detail").className = "detail wide party";
+    $("#detail").innerHTML = head + body + `<div class="stock-foot p-foot">${foot}</div>`;
+    $("#overlay").hidden = false;
+    document.body.classList.add("noscroll");
+  }
+  // Once you have everything on the list, which other drinks could you make too?
+  function partyBonus() {
+    const items = partyItems(), set = new Set(state.have);
+    items.forEach(it => { if (it.ice) return; if (!it.ids.some(owns)) set.add(it.ids[0]); });
+    const ownsIn = req => set.has(req) || [...set].some(h => ancestors(h).includes(req)) || !!ING[req]?.from?.some(ownsIn);
+    const extra = recipes.filter(r => !party.picks.includes(r.id) && required(r).every(l => opts(l).some(ownsIn)));
+    return extra.length ? `<div class="p-bonus"><h3>With the same shopping you can also make<small>买齐之后还能顺便做</small></h3>
+      <p>${extra.map(r => `<a href="#/${r.id}">${esc(r.name)}</a>`).join(" · ")}</p></div>` : "";
+  }
+  function partyText() {
+    const buy = partyItems().filter(it => !partyHave(it));
+    const lines = [`Party shopping list 派对购物清单 · ${party.guests} people 人`, party.picks.map(id => `${BY_ID[id].name} ×${servingsOf(id)}`).join(", "), ""];
+    for (const [, en, zh, cats] of SHOPS) {
+      const rows = buy.filter(it => cats.includes(it.cat));
+      if (!rows.length) continue;
+      lines.push(`${en} ${zh}`, ...rows.map(it => `- ${it.en} ${it.zh}: ${amountText(it)}`), "");
+    }
+    if (!buy.length) lines.push("Nothing to buy 什么都不用买");
+    return lines.join("\n").trim();
+  }
+  const partyLink = () => location.origin + location.pathname + "#party?d=" + party.picks.join(",") + "&n=" + party.guests +
+    (Object.keys(party.per).length ? "&s=" + Object.entries(party.per).filter(([id]) => party.picks.includes(id)).map(([id, v]) => `${id}:${v}`).join(",") : "");
+  function shareOrCopy(btn, payload, doneLabel) {
+    if (navigator.share) { navigator.share(payload).catch(() => {}); return; }
+    const text = payload.url || payload.text, old = btn.innerHTML;
+    const done = () => { btn.innerHTML = doneLabel; setTimeout(() => btn.innerHTML = old, 1600); };
+    navigator.clipboard?.writeText(text).then(done, () => prompt("Copy:", text)) ?? prompt("Copy:", text);
+  }
+
   function closeDetail() {
     stopFx(); fxFor = null;
     if (returnToMap) { returnToMap = false; history.back(); return; }
@@ -1135,6 +1308,7 @@
     if (location.hash === "#pick") { returnToMap = false; return renderPick(); }
     if (location.hash === "#stock") { returnToMap = false; return todayReady.then(renderStock); }
     if (location.hash.startsWith("#review")) { returnToMap = false; return todayReady.then(renderReview); }
+    if (location.hash.startsWith("#party")) { returnToMap = false; return todayReady.then(renderParty); }
     const id = currentId();
     if (id) { state.servings = 1; renderDetail(id); }
     else { returnToMap = false; mapZoom = null; $("#overlay").hidden = true; document.body.classList.remove("noscroll"); }
@@ -1169,6 +1343,26 @@
     if (!t) { if (e.target === $("#overlay")) closeDetail(); return; }
     const d = t.dataset;
     if (d.jump) { e.preventDefault(); jumpTo(d.jump); }
+    else if (d.ppick) {
+      const id = d.ppick, i = party.picks.indexOf(id);
+      i < 0 ? party.picks.push(id) : party.picks.splice(i, 1);
+      party.picks.sort((a, b) => ORDER[a] - ORDER[b]);
+      saveParty();
+      t.classList.toggle("on", i < 0); t.setAttribute("aria-pressed", i < 0);
+      $("#partySum").innerHTML = `${party.picks.length} selected<small>已选 ${party.picks.length} 杯</small>`;
+      $("#partyNext").disabled = !party.picks.length;
+      document.querySelectorAll(".p-steps [data-pstep]").forEach(b => { if (+b.dataset.pstep > 1) b.disabled = !party.picks.length; });
+    }
+    else if (d.pstep) { party.step = +d.pstep; saveParty(); renderParty(); $("#overlay").scrollTop = 0; }
+    else if (d.pguests) { party.guests = Math.min(200, Math.max(1, party.guests + +d.pguests)); saveParty(); renderParty(); }
+    else if (d.pserv) { party.per[d.pserv] = Math.min(500, Math.max(1, servingsOf(d.pserv) + +d.d)); saveParty(); renderParty(); }
+    else if (d.phave) {
+      const it = partyItems().find(x => x.key === d.phave);
+      if (it) { party.have[it.key] = !partyHave(it); saveParty(); renderParty(); }
+    }
+    else if (t.id === "partyReset") { Object.assign(party, PARTY_DEFAULT()); saveParty(); renderParty(); $("#overlay").scrollTop = 0; }
+    else if (t.id === "partyCopy") shareOrCopy(t, { title: "Party shopping list", text: partyText() }, "Copied<small>已复制</small>");
+    else if (t.id === "partyLink") shareOrCopy(t, { title: "Party shopping list", url: partyLink() }, "Link copied 已复制");
     else if (t.id === "barBtn") { state.barOpen = !state.barOpen; try { localStorage.setItem(BAR_KEY, state.barOpen ? "1" : "0"); } catch { /* storage blocked */ } applyBar(); spySoon(); }
     else if (d.ing) { state.have.has(d.ing) ? state.have.delete(d.ing) : state.have.add(d.ing); barChanged(); }
     else if (d.stock) setStock(d.stock, +d.lv);
@@ -1211,6 +1405,12 @@
     else if (d.more) { state.openRows.has(d.more) ? state.openRows.delete(d.more) : state.openRows.add(d.more); renderFilters(); }
   });
   $("#search").addEventListener("input", e => { state.q = e.target.value.trim(); renderResults(); });
+  // the party page's own search: hide the drinks that don't match, without redrawing (keeps the ticks and focus)
+  document.addEventListener("input", e => {
+    if (e.target.id !== "partySearch") return;
+    const q = e.target.value.trim().toLowerCase();
+    document.querySelectorAll(".p-pick li").forEach(li => { li.hidden = !!q && !li.dataset.ptext.includes(q); });
+  });
   let resizeTimer;
   window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (location.hash === "#pick") drawMap(); }, 120); });
   document.fonts?.ready.then(() => { if (location.hash === "#pick") drawMap(); });
