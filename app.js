@@ -390,7 +390,24 @@
     $("main.layout").classList.toggle("bar-closed", !state.barOpen);
     $("#barBtn").classList.toggle("on", state.barOpen);
     $("#barBtn").setAttribute("aria-expanded", state.barOpen);
+    sizeCards();
   }
+  // Cards keep the width they have with My Bar open; folding the bar away just makes room for another column.
+  // The width is worked out for the open layout (cards at least 250px, 16px apart) and set as --card-w.
+  const BAR_SPACE = 300 + 36; // the bar column and the gap after it (style.css .layout)
+  function sizeCards() {
+    const layout = $("main.layout");
+    if (innerWidth <= 820) { layout.style.removeProperty("--card-w"); return; }
+    // measured on the page container, which is the same width whether the bar is open or not
+    const cs = getComputedStyle(layout), closedW = layout.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const openW = closedW - BAR_SPACE;
+    const n = Math.max(1, Math.floor((openW + 16) / (250 + 16)));
+    // as wide as n columns allow with the bar open, but no wider than lets n + 1 fit with it folded
+    const w = Math.min((openW - (n - 1) * 16) / n, (closedW - n * 16) / (n + 1));
+    layout.style.setProperty("--card-w", Math.floor(w * 100) / 100 + "px");
+  }
+  let sizeTimer = 0;
+  window.addEventListener("resize", () => { clearTimeout(sizeTimer); sizeTimer = setTimeout(sizeCards, 80); });
 
   /* ---------- quick-jump index (computers with a mouse) ----------
      A column of small dots at the right edge, one per drink in the order shown (filters and sort included),

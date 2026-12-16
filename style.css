@@ -141,6 +141,8 @@ small { font-size: .78em; color: var(--muted); }
 /* cards */
 /* Each card spans three shared rows (text, wheel, tags) via subgrid, so wheels and tags line up across a row */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 0 16px; }
+/* on a computer the card width is fixed (app.js sizeCards), so folding My Bar adds a column instead of widening cards */
+@media (min-width: 821px) { .grid { grid-template-columns: repeat(auto-fill, var(--card-w, minmax(250px, 1fr))); } }
 .card { display: grid; grid-row: span 3; grid-template-rows: subgrid; margin-bottom: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px 16px; transition: border-color .15s, transform .15s; }
 .card:hover { border-color: var(--ink); transform: translateY(-1px); }
 .card-top { display: flex; justify-content: space-between; gap: 12px; text-align: right; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
