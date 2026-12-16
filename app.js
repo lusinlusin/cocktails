@@ -218,6 +218,11 @@
     const b = BADGES[r.badge];
     return b ? ` · <span class="d-mark ${r.badge}" title="${b.label}"><svg viewBox="0 0 24 24" aria-hidden="true">${b.svg}</svg>${b.text ? esc(b.text) : `<span class="sr">${b.label}</span>`}</span>` : "";
   };
+  // just the icon, for a list row (home list view, party picker)
+  const markIcon = r => {
+    const b = BADGES[r.badge];
+    return b ? `<span class="d-mark ${r.badge}" title="${b.label}"><svg viewBox="0 0 24 24" aria-hidden="true">${b.svg}</svg><span class="sr">${b.label}</span></span>` : "";
+  };
   function ingsHTML(r) {
     const barOn = state.have.size > 0;
     // Cards keep the ingredient line short: four or more base spirits fold into "5 spirits" (hover lists them),
@@ -295,7 +300,7 @@
     // (a drink that's out today is also faded).
     const note = [td && td.lv === 0 ? "Not today · 今天没有" : td && td.lv === 1 ? "Limited today · 今日少量" : "",
       miss.length === 1 ? `Need ${shortName(miss[0])}` : miss.length > 1 ? `Missing ${miss.length}` : ""].filter(Boolean).join(" · ");
-    const mark = b ? `<span class="d-mark ${r.badge}" title="${b.label}"><svg viewBox="0 0 24 24" aria-hidden="true">${b.svg}</svg></span>` : "";
+    const mark = markIcon(r);
     return `<a class="row${td && td.lv === 0 ? " not-today" : td && td.lv === 1 ? " low-today" : ""}" href="#/${r.id}" data-id="${r.id}"${note ? ` title="${esc(note)}"` : ""}>
       <span class="num">${NUM[r.id]}</span>
       <span class="r-name"><b>${esc(r.name)}</b>&ensp;<small>${esc(r.zh)}</small></span>
@@ -1224,7 +1229,7 @@
         <ul class="p-pick">${recipes.map(r => `<li data-ptext="${esc([r.name, r.zh, ...r.ingredients.flatMap(l => opts(l).map(x => ING[x].en + " " + ING[x].zh))].join(" ").toLowerCase())}">
           <button class="p-row${party.picks.includes(r.id) ? " on" : ""}" data-ppick="${r.id}" aria-pressed="${party.picks.includes(r.id)}">
             <span class="p-box" aria-hidden="true"></span><span class="num">${NUM[r.id]}</span>
-            <span class="p-nm"><b>${esc(r.name)}</b>&ensp;<small>${esc(r.zh)}</small></span><span class="p-base">${listBase(r)}</span></button></li>`).join("")}</ul>`;
+            <span class="p-nm"><b>${esc(r.name)}</b>&ensp;<small>${esc(r.zh)}</small></span><span class="p-base">${listBase(r)}</span><span class="p-mark">${markIcon(r)}</span></button></li>`).join("")}</ul>`;
       foot = `<p class="stock-sum" id="partySum">${party.picks.length} selected<small>已选 ${party.picks.length} 杯</small></p>
         <button class="pick-btn" data-pstep="2"${party.picks.length ? "" : " disabled"} id="partyNext">Next<small>下一步</small></button>`;
     } else if (step === 2) {

@@ -408,6 +408,10 @@ small { font-size: .78em; color: var(--muted); }
 .p-nm small { display: inline-block; font-size: 12px; }
 .p-pick .p-nm b { font: 600 17px/1.2 var(--serif); }
 .p-base { flex: none; font-size: 12px; font-weight: 600; color: var(--muted); }
+.p-mark { flex: none; width: 16px; align-self: center; display: flex; justify-content: center; }
+.p-mark .d-mark { display: flex; }
+.p-mark svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
+.p-mark .bolt svg { width: 16px; height: 16px; fill: currentColor; stroke: none; }
 .p-amt { display: block; margin-top: 2px; font-size: 13px; color: var(--ink); }
 .p-uses { display: block; font-size: 11.5px; color: var(--muted); }
 .p-items .p-row.on .p-nm { color: var(--muted); }
