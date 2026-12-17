@@ -6,12 +6,12 @@
   const NUM = Object.fromEntries(recipes.map((r, i) => [r.id, String(i + 1).padStart(2, "0")]));
   const BY_ID = Object.fromEntries(recipes.map(r => [r.id, r]));
   const CATS = [
-    ["spirit", "Spirits"], ["liqueur", "Liqueurs & amari"], ["beer", "Beer"], ["bitters", "Bitters"],
+    ["spirit", "Spirits"], ["liqueur", "Liqueurs & amari"], ["beer", "Beer"], ["wine", "Wine & vermouth"], ["bitters", "Bitters"],
     ["syrup", "Syrups"], ["fresh", "Fresh & juice"], ["mixer", "Mixers"],
     ["pantry", "Pantry"], ["garnish", "Garnish"]
   ];
   const FLAVORS = [["sweet", "Sweet", "甜"], ["sour", "Sour", "酸"], ["bitter", "Bitter", "苦"], ["strong", "Strong", "烈"], ["refreshing", "Refreshing", "清爽"]];
-  const FAMILIES = ["Vodka", "Gin", "Whiskey", "Tequila", "Mezcal", "Rum", "Beer"];
+  const FAMILIES = ["Vodka", "Gin", "Whiskey", "Tequila", "Mezcal", "Rum", "Beer", "Sparkling wine"];
 
   /* My Bar lives in this browser's localStorage. A ?have= link shows someone else's bar
      without touching yours; it only becomes yours once you change a selection. */
@@ -117,6 +117,8 @@
     }
     const out = vals.map(v => String(+(v * mult).toFixed(2)));
     if (l.unit === "dash") return out.join("–") + (out.length === 1 && out[0] === "1" ? " dash" : " dashes");
+    if (l.unit === "barspoon") return out.join("–") + (out.length === 1 && out[0] === "1" ? " bar spoon" : " bar spoons");
+    if (l.unit === "tsp") return out.join("–") + " tsp";
     if (l.unit === "bottle" || l.unit === "can") return out.join("–") + " " + l.unit + (out.length === 1 && out[0] === "1" ? "" : "s");
     return out.join("–");
   }
@@ -619,7 +621,7 @@
     $("#detail").innerHTML = `
       <button class="close" id="closeDetail" aria-label="Close">✕</button>
       ${returnToMap ? `<p class="back-row"><button class="link" id="backToMap">← Taste map</button></p>` : ""}
-      <p class="eyebrow">No. ${NUM[r.id]} · ${esc(r.base || families(r).join(" / "))}${detailMark(r)}</p>
+      <p class="eyebrow">No. ${NUM[r.id]}${(b => b ? " · " + esc(b) : "")(r.base || families(r).join(" / "))}${detailMark(r)}</p>
       <h2 class="d-title">${esc(r.name)}</h2>
       <p class="d-zh">${esc(r.zh)}</p>
       ${detailBlurb(r)}
@@ -1173,8 +1175,9 @@
   })();
   const saveParty = () => { try { localStorage.setItem(PARTY_KEY, JSON.stringify(party)); } catch { /* storage blocked */ } };
   const servingsOf = id => party.per[id] ?? party.guests;
-  const SHOPS = [["liquor", "Liquor store", "酒类店", ["spirit", "liqueur", "bitters", "beer"]], ["grocery", "Grocery", "超市", ["fresh", "mixer", "syrup", "pantry"]], ["garnish", "Garnish", "装饰", ["garnish"]]];
+  const SHOPS = [["liquor", "Liquor store", "酒类店", ["spirit", "liqueur", "wine", "bitters", "beer"]], ["grocery", "Grocery", "超市", ["fresh", "mixer", "syrup", "pantry"]], ["garnish", "Garnish", "装饰", ["garnish"]]];
   const TOP_ML = 100;      // a "top with" is counted as about 100 ml a drink
+  const SPOON_ML = 5;      // a bar spoon or a teaspoon: about 5 ml
   const ICE_KG = 0.5;      // ice: about half a kilo a person
   const JUICE_PER_FRUIT = { lime: [30, "lime"], lemon: [45, "lemon"] };
 
@@ -1189,7 +1192,7 @@
         let it = map.get(key);
         if (!it) {
           const i0 = ING[ids[0]];
-          it = { key, line: l, ids, garnish: !!l.garnish, cat: l.garnish ? "garnish" : i0.cat, ml: 0, dash: 0, count: 0, counts: {}, bottle: 0, can: 0, top: 0, uses: [],
+          it = { key, line: l, ids, garnish: !!l.garnish, cat: l.garnish ? "garnish" : i0.cat, ml: 0, dash: 0, count: 0, some: 0, counts: {}, bottle: 0, can: 0, top: 0, uses: [],
             en: l.garnish ? (l.label || i0.en) : (l.any ? (l.label || ids.map(x => ING[x].en).join(" / ")).replace(/ or /g, " / ") : i0.en),
             zh: l.garnish ? (l.labelZh || i0.zh) : (l.any ? (l.labelZh || ids.map(x => ING[x].zh).join(" / ")) : i0.zh) };
           map.set(key, it);
@@ -1198,11 +1201,13 @@
         if (l.unit === "oz") it.ml += amt * 30 * n;
         else if (l.unit === "ml") it.ml += amt * n;
         else if (l.unit === "dash") it.dash += amt * n;
+        else if (l.unit === "barspoon" || l.unit === "tsp") it.ml += amt * SPOON_ML * n;
         else if (l.unit === "whole") { const w = wholeNoun(l); it.counts[w] = (it.counts[w] || 0) + amt * n; }
         else if (l.unit === "bottle") it.bottle += amt * n;
         else if (l.unit === "can") it.can += amt * n;
         else if (l.unit === "top") it.top += n;
-        else it.count += n; // a garnish: one a drink
+        else if (l.garnish) it.count += n; // a garnish: one a drink
+        else it.some += n;                 // no amount given ("Mint leaves"): a few a drink
         if (!it.uses.includes(r.name)) it.uses.push(r.name);
       }
     }
@@ -1213,7 +1218,7 @@
   }
   const fmtL = ml => ml >= 1000 ? `${+(ml / 1000).toFixed(1)} L` : `${Math.round(ml)} ml`;
   // Amounts are written in English, so anyone can shop from the list.
-  const plural = (n, one, many = one + "s") => `${n} ${n === 1 ? one : many}`;
+  const plural = (n, one, many = /s$/.test(one) ? one : one + "s") => `${n} ${n === 1 ? one : many}`;
   // "Mint sprigs" → "mint sprigs", "Egg white" → "egg whites": what a whole-number line counts
   const wholeNoun = l => { const s = (l.label || ING[opts(l)[0]].en).toLowerCase(); return s.endsWith("s") ? s : s + "s"; };
   // a garnish is one a drink: say what it is ("8 lemon wheels", "8 picks", "8 cherries"), or just the number when it's an either/or
@@ -1230,7 +1235,7 @@
     const out = [];
     if (it.ml) {
       const juice = JUICE_PER_FRUIT[it.ids[0]];
-      if (it.cat === "spirit" || it.cat === "liqueur") out.push(`${fmtL(it.ml)} · ${plural(Math.ceil(it.ml / 750), "bottle")} (750 ml)`);
+      if (it.cat === "spirit" || it.cat === "liqueur" || it.cat === "wine") out.push(`${fmtL(it.ml)} · ${plural(Math.ceil(it.ml / 750), "bottle")} (750 ml)`);
       else if (juice && !it.ids[1]) out.push(`${fmtL(it.ml)} ≈ ${plural(Math.ceil(it.ml / juice[0]), juice[1])}`);
       else out.push(fmtL(it.ml));
     }
@@ -1240,7 +1245,9 @@
     if (it.can) out.push(plural(it.can, "can"));
     for (const [w, v] of Object.entries(it.counts || {})) out.push(w === "egg whites" ? `${v} egg whites (${plural(v, "egg")})` : `${v} ${w}`);
     if (it.count) out.push(garnishText(it));
+    if (it.some) out.push(`a few for ${plural(it.some, "drink")}`);
     if (it.ids.includes("simple_syrup")) out.push("or make it: sugar + water, 1 : 1");
+    if (it.ids.includes("cherry_syrup")) out.push("or use the syrup from a jar of Amarena cherries");
     return out.join(" · ");
   }
   // Already have it? What you tick here wins; otherwise My Bar decides.
