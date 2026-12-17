@@ -64,6 +64,7 @@ window.BAR = {
     { id: "melon_liqueur", en: "Melon liqueur", zh: "蜜瓜利口酒", pickZh: "蜜瓜酒", cat: "liqueur" },
     { id: "blue_curacao", en: "Blue curaçao", zh: "蓝橙力娇酒", pickZh: "蓝橙酒", cat: "liqueur" },
     { id: "banana_liqueur", en: "Banana liqueur", zh: "香蕉利口酒", pickZh: "香蕉酒", cat: "liqueur" },
+    { id: "advocaat", en: "Advocaat", zh: "蛋黄利口酒", pickZh: "蛋黄酒", cat: "liqueur" },
     { id: "raspberry_liqueur", en: "Raspberry liqueur", zh: "覆盆子利口酒", pickZh: "覆盆子酒", cat: "liqueur", aka: ["Chambord"], akaZh: ["香博"] },
     { id: "jagermeister", en: "Jägermeister", zh: "野格", cat: "liqueur" },
 
@@ -1042,6 +1043,45 @@ window.BAR = {
       ],
       tags: ["Tropical", "Spirit-forward", "Rocks"],
       flavor: { sweet: 3, sour: 0, bitter: 1, strong: 4, refreshing: 0 }
+    },
+    {
+      id: "negroni",
+      name: "Negroni", zh: "内格罗尼",
+      method: "Stir", glass: "Rocks", ice: "1 large cube",
+      ingredients: [
+        { id: "gin", amt: 1, unit: "oz" },
+        { id: "campari", amt: 1, unit: "oz" },
+        { id: "sweet_vermouth", amt: 1, unit: "oz" }
+      ],
+      steps: ["Stir the gin, Campari and sweet vermouth in a rocks glass with 1 large ice cube."],
+      stepsZh: ["把金酒、金巴利和甜味美思倒入放了 1 块大冰块的古典杯，搅拌。"],
+      tags: ["Bittersweet", "Spirit-forward", "Equal parts", "Rocks", "Easy to make"],
+      flavor: { sweet: 2, sour: 0, bitter: 4, strong: 4, refreshing: 0 }
+    },
+    {
+      id: "fluffy-duck",
+      name: "Fluffy Duck", zh: "绒毛鸭",
+      method: "Shake & top", glass: "Highball", ice: "Fill the glass",
+      ingredients: [
+        { id: "gin", amt: 1, unit: "oz" },
+        { id: "advocaat", amt: 1, unit: "oz" },
+        { id: "triple_sec", amt: 0.67, unit: "oz" },
+        { id: "orange_juice", amt: 0.67, unit: "oz" },
+        { id: "club_soda", amt: 1, unit: "oz", label: "Soda water", labelZh: "苏打水" },
+        { id: "orange_slice", label: "Orange slice", labelZh: "橙片", garnish: true }
+      ],
+      steps: [
+        "Shake the gin, advocaat, triple sec and orange juice with ice.",
+        "Strain into a highball glass filled with ice and top with soda water.",
+        "Garnish with an orange slice."
+      ],
+      stepsZh: [
+        "把金酒、蛋黄利口酒、橙皮利口酒和橙汁加冰摇匀。",
+        "滤入装满冰的高球杯，加满苏打水。",
+        "用一片橙子装饰。"
+      ],
+      tags: ["Fruity", "Citrusy", "Fizzy", "Highball"],
+      flavor: { sweet: 4, sour: 1, bitter: 0, strong: 2, refreshing: 3 }
     }
   ]
 };
