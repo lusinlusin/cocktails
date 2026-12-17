@@ -18,6 +18,7 @@
   const KEY = "cocktail.have";
   const LANG_KEY = "cocktail.methodLang"; // "en" or "zh": which language the Method section shows
   const BAR_LANG_KEY = "cocktail.barLang";  // "en" or "zh": My Bar's ingredient names, one language at a time
+  const MAP_LANG_KEY = "cocktail.mapLang";  // "en" or "zh": the drinks' names on the taste map
   const DRAFT_KEY = "cocktail.stockDraft";
   const SORT_KEY = "cocktail.sort";         // how the menu is ordered: menu | base | signature
   const VIEW_KEY = "cocktail.view";         // grid (cards) or list  // the stock page's unsent edits, on this device
@@ -27,7 +28,7 @@
   const known = ids => ids.filter(id => ING[id]);
   const sharedParam = new URLSearchParams(location.search).get("have");
 
-  const state = { have: new Set(), shared: sharedParam != null, q: "", base: null, tags: new Set(), openRows: new Set(), today: null, published: null, todayOnly: localStorage.getItem(TODAY_ONLY_KEY) !== "0", draft: null, lang: localStorage.getItem(LANG_KEY) === "zh" ? "zh" : "en", barLang: localStorage.getItem(BAR_LANG_KEY) === "zh" ? "zh" : "en", flavor: {}, unit: "oz", servings: 1 };
+  const state = { have: new Set(), shared: sharedParam != null, q: "", base: null, tags: new Set(), openRows: new Set(), today: null, published: null, todayOnly: localStorage.getItem(TODAY_ONLY_KEY) !== "0", draft: null, lang: localStorage.getItem(LANG_KEY) === "zh" ? "zh" : "en", barLang: localStorage.getItem(BAR_LANG_KEY) === "zh" ? "zh" : "en", mapLang: localStorage.getItem(MAP_LANG_KEY) === "zh" ? "zh" : "en", flavor: {}, unit: "oz", servings: 1 };
   known(state.shared ? sharedParam.split(",") : loadBar()).forEach(id => state.have.add(id));
 
   const $ = s => document.querySelector(s);
@@ -865,7 +866,9 @@
     const pv = !zq && mapView;
     const Ho = Math.round(small ? W * 1.1 : Math.min(500, Math.max(340, W * 0.6))); // the whole map
     const H = zq && small ? Math.round(W * 1.45) : Ho;                              // a zoomed quadrant gets more height on a phone
-    const FS = small ? 11 : 12, QS = small ? 14 : 16, LS = small ? 10 : 11; // LS: the drinks' names
+    // LS: the drinks' names, in English or Chinese (the EN / 中文 switch); Chinese a size up, as small Chinese is hard to read
+    const mapZh = state.mapLang === "zh", nameOf = r => mapZh ? r.zh : r.name;
+    const FS = small ? 11 : 12, QS = small ? 14 : 16, LS = (small ? 10 : 11) + (mapZh ? 1 : 0);
     const sans = getComputedStyle(document.body).fontFamily;
     const serif = getComputedStyle(document.documentElement).getPropertyValue("--serif");
     const P = { l: 10, r: 10, t: 26, b: 26 }; // room for the pole names above and below
@@ -962,7 +965,7 @@
     const rank = p => ({ ok: 0, one: 1, far: 2 })[status(p)] || 0;
     const zoomed = !!(zq || pv);
     shown.filter(p => p.on || zoomed).sort((a, b) => b.on - a.on || rank(a) - rank(b) || b.reach - a.reach).forEach(p => {
-      const w = textWidth(p.r.name, `${LS}px ${sans}`), h = LS * 1.2, base = LS * 0.35;
+      const w = textWidth(nameOf(p.r), `${LS}px ${sans}`), h = LS * 1.2, base = LS * 0.35;
       const spots = [
         [p.x + 9, p.y + base, "start", [p.x + 8, p.y - h / 2, p.x + 10 + w, p.y + h / 2]],
         [p.x - 9, p.y + base, "end", [p.x - 10 - w, p.y - h / 2, p.x - 8, p.y + h / 2]],
@@ -992,7 +995,7 @@
         <circle class="hitarea" cx="${n1(p.x)}" cy="${n1(p.y)}" r="14"/>
         <circle class="halo" cx="${n1(p.x)}" cy="${n1(p.y)}" r="${mapMarks && BADGES[p.r.badge] ? 11 : 9}"/>
         ${shape(p)}
-        ${p.label ? `<text class="pt-label" font-size="${LS}" x="${n1(p.label[0])}" y="${n1(p.label[1])}" text-anchor="${p.label[2]}">${esc(p.r.name)}</text>` : ""}
+        ${p.label ? `<text class="pt-label" font-size="${LS}" x="${n1(p.label[0])}" y="${n1(p.label[1])}" text-anchor="${p.label[2]}"${mapZh ? ' lang="zh"' : ""}>${esc(nameOf(p.r))}</text>` : ""}
       </a>`).join("");
     const label = zq ? `Taste map, ${zq[3]} quadrant` : "Taste map: bitter to sweet across, easy-drinking to strong up";
     box.classList.toggle("zoomed", !!pv);
@@ -1003,8 +1006,9 @@
     const touch = matchMedia("(hover: none)").matches;
     const bar = (zq || pv ? `<button class="link" id="mapAll">← All 全部</button>` : "")
       + (barOn ? `<span class="map-legend"><span class="k ok">Ready to make</span><span class="k one">One away</span><span class="k far">Further</span></span>` : "")
+      + `<span class="map-tools"><span class="seg sm map-lang" role="group" aria-label="Drink names in"><button data-maplang="en" class="${mapZh ? "" : "on"}" aria-pressed="${!mapZh}">EN</button><button data-maplang="zh" lang="zh" class="${mapZh ? "on" : ""}" aria-pressed="${mapZh}">中文</button></span>`
       + (zq || touch ? "" : `<span class="map-zoom" role="group" aria-label="Zoom"><button data-mzoom="out" aria-label="Zoom out" title="Zoom out"${pv ? "" : " disabled"}>−</button><button data-mzoom="in" aria-label="Zoom in" title="Zoom in"${pv && pv.k >= MAP_MAX - 0.01 ? " disabled" : ""}>+</button></span>`)
-      + `<button class="map-marks${mapMarks ? " on" : ""}" id="mapMarks" aria-pressed="${mapMarks}" title="Snowflake & lightning">${icon("snow")}${icon("bolt")}<span class="sr">Show snowflake and lightning marks</span></button>`;
+      + `<button class="map-marks${mapMarks ? " on" : ""}" id="mapMarks" aria-pressed="${mapMarks}" title="Snowflake & lightning">${icon("snow")}${icon("bolt")}<span class="sr">Show snowflake and lightning marks</span></button></span>`;
     $("#mapBar").innerHTML = bar;
     $("#mapBar").hidden = !bar;
     const unnamed = shown.filter(p => p.on && !p.label).length;
@@ -1591,6 +1595,7 @@
     }
     else if (d.zoom) { e.preventDefault(); mapZoom = d.zoom; mapView = null; drawMap(); }
     else if (d.mzoom) mapZoomBy(d.mzoom === "in" ? 1.6 : 1 / 1.6);
+    else if (d.maplang) { state.mapLang = d.maplang; try { localStorage.setItem(MAP_LANG_KEY, d.maplang); } catch { /* storage blocked */ } drawMap(); }
     else if (t.id === "mapAll") { mapZoom = null; mapView = null; drawMap(); }
     else if (t.id === "mapMarks") { mapMarks = !mapMarks; try { localStorage.setItem(MARKS_KEY, mapMarks ? "1" : "0"); } catch { /* storage blocked */ } drawMap(); }
     else if (t.id === "pickBtn") location.hash = "pick";
