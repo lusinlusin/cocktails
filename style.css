@@ -50,7 +50,7 @@ small { font-size: .78em; color: var(--muted); }
    in one language at a time (the EN / 中文 switch next to Clear and Copy link) */
 #picker .chips { gap: 5px; }
 #picker .chip { padding: 3px 9px; font-size: 12px; }
-#picker .chip[lang="zh"] { font-size: 10px; } /* Chinese names: 10px */
+#picker .chip[lang="zh"] { font-size: 11px; } /* Chinese names: 11px */
 .bar-actions { align-items: center; }
 .bar-lang { margin-left: auto; }
 
