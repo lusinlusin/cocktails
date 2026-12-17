@@ -866,9 +866,9 @@
     const pv = !zq && mapView;
     const Ho = Math.round(small ? W * 1.1 : Math.min(500, Math.max(340, W * 0.6))); // the whole map
     const H = zq && small ? Math.round(W * 1.45) : Ho;                              // a zoomed quadrant gets more height on a phone
-    // LS: the drinks' names, in English or Chinese (the EN / 中文 switch); Chinese a size up, as small Chinese is hard to read
+    // LS: the drinks' names, in English or Chinese (the EN / 中文 switch), the same size in both
     const mapZh = state.mapLang === "zh", nameOf = r => mapZh ? r.zh : r.name;
-    const FS = small ? 11 : 12, QS = small ? 14 : 16, LS = (small ? 10 : 11) + (mapZh ? 1 : 0);
+    const FS = small ? 11 : 12, QS = small ? 14 : 16, LS = small ? 10 : 11;
     const sans = getComputedStyle(document.body).fontFamily;
     const serif = getComputedStyle(document.documentElement).getPropertyValue("--serif");
     const P = { l: 10, r: 10, t: 26, b: 26 }; // room for the pole names above and below
