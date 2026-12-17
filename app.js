@@ -815,6 +815,12 @@
   // The snowflake/lightning switch above the map: dots become their marks (blue snowflake, pink bolt, grey dot for the rest).
   const MARKS_KEY = "cocktail.mapMarks";
   let mapMarks = localStorage.getItem(MARKS_KEY) === "1";
+  // The Show buttons above the map: all drinks, only today's, or only the signature ones (a snowflake or a bolt).
+  // Hidden drinks are not drawn at all, so they leave their room to the others. Remembered per browser.
+  const MAP_SHOW_KEY = "cocktail.mapShow";
+  let mapShow = ["today", "marked"].includes(localStorage.getItem(MAP_SHOW_KEY)) ? localStorage.getItem(MAP_SHOW_KEY) : "all";
+  const mapShowing = () => mapShow === "today" && !state.today ? "all" : mapShow; // "Today" needs a published stock list
+  const mapKeeps = r => ({ all: true, today: todayOf(r)?.lv !== 0, marked: !!BADGES[r.badge] })[mapShowing()];
   let returnToMap = false; // a drink opened from the map closes back to the map
   // On touch screens the first tap on a dot names it, the second opens it.
   let lastPointer = "mouse", armedDot = null, showMapTip = () => {};
@@ -865,10 +871,7 @@
     const box = $("#map");
     if (!box) return;
     const W = Math.round(box.clientWidth), small = W < 520;
-    const zq = mapZoom && QUADS.find(q => q[0] === mapZoom);
-    const pv = !zq && mapView;
     const Ho = Math.round(small ? W * 1.1 : Math.min(500, Math.max(340, W * 0.6))); // the whole map
-    const H = zq && small ? Math.round(W * 1.45) : Ho;                              // a zoomed quadrant gets more height on a phone
     // LS: the drinks' names, in English or Chinese (the EN / 中文 switch), the same size in both
     const mapZh = state.mapLang === "zh", nameOf = r => mapZh ? r.zh : r.name;
     const FS = small ? 11 : 12, QS = small ? 14 : 16, LS = small ? 10 : 11;
@@ -881,13 +884,15 @@
     const status = p => !barOn ? "" : !p.miss.length ? "ok" : p.miss.length === 1 ? "one" : "far";
 
     // The whole map is always laid out first, so a zoomed quadrant keeps the same arrangement, only bigger.
-    const pts = recipes.map(r => ({
+    const all = recipes.map(r => ({
       r, miss: missing(r), on: matches(r) && todayOf(r)?.lv !== 0,
       vx: AXES.x.at(r.flavor) + (unit(r.id, 1) - 0.5) * 0.7,
       vy: AXES.y.at(r.flavor) + (unit(r.id, 2) - 0.5) * 0.7
     }));
-    // Both halves of an axis share one scale, set by the drink farthest from the middle.
-    const xm = Math.max(...pts.map(p => Math.abs(p.vx))) + 0.8, ym = Math.max(...pts.map(p => Math.abs(p.vy))) + 0.8;
+    // Both halves of an axis share one scale, set by the drink farthest from the middle
+    // (of every drink, so a dot stays where it was when the Show buttons hide its neighbours).
+    const xm = Math.max(...all.map(p => Math.abs(p.vx))) + 0.8, ym = Math.max(...all.map(p => Math.abs(p.vy))) + 0.8;
+    const pts = all.filter(p => mapKeeps(p.r));
     pts.forEach(p => { p.x = cx + p.vx / xm * iw; p.y = cy - p.vy / ym * ih; });
     relax(pts, [P.l + 8, P.t + 8, W - P.r - 8, Ho - P.b - 8]);
     pts.forEach(p => {
@@ -895,6 +900,10 @@
       p.reach = Math.hypot((p.x - cx) / iw, (p.y - cy) / ih); // how far from "balanced"
     });
     const count = q => pts.filter(p => p.q === q).length;
+    if (mapZoom && !count(mapZoom)) mapZoom = null; // a corner left empty by the Show buttons can't stay zoomed
+    const zq = mapZoom && QUADS.find(q => q[0] === mapZoom);
+    const pv = !zq && mapView;
+    const H = zq && small ? Math.round(W * 1.45) : Ho; // a zoomed quadrant gets more height on a phone
 
     let shown = pts;
     if (zq) {
@@ -1004,10 +1013,16 @@
     box.classList.toggle("zoomed", !!pv);
     box.innerHTML = `<svg class="map-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="${label}">${furniture}${dots}</svg><div class="map-tip" hidden></div>`;
 
-    // Above the map: the way back out of a quadrant, and the My Bar key. Below: what to do next.
+    // Above the map: the way back out of a zoom, the Show buttons, and the My Bar key. Below: what to do next.
     const icon = k => `<svg class="${k}" viewBox="0 0 24 24" aria-hidden="true">${BADGES[k].svg}</svg>`;
     const touch = matchMedia("(hover: none)").matches;
-    const bar = (zq || pv ? `<button class="link" id="mapAll">← All 全部</button>` : "")
+    const showing = mapShowing();
+    const showSeg = `<span class="seg sm map-show" role="group" aria-label="Show">`
+      + [["all", "All", "全部"], ...(state.today ? [["today", "Today", "今天能做"]] : []), ["marked", "Signature", "特调"]]
+        .map(([k, en, zh]) => `<button data-mapshow="${k}" class="${showing === k ? "on" : ""}" aria-pressed="${showing === k}">${en}<small lang="zh">${zh}</small></button>`).join("")
+      + `</span>`;
+    const bar = (zq || pv ? `<button class="link" id="mapAll">← Whole map 全图</button>` : "")
+      + showSeg
       + (barOn ? `<span class="map-legend"><span class="k ok">Ready to make</span><span class="k one">One away</span><span class="k far">Further</span></span>` : "")
       + `<span class="map-tools"><span class="seg sm map-lang" role="group" aria-label="Drink names in"><button data-maplang="en" class="${mapZh ? "" : "on"}" aria-pressed="${!mapZh}">EN</button><button data-maplang="zh" lang="zh" class="${mapZh ? "on" : ""}" aria-pressed="${mapZh}">中文</button></span>`
       + (zq || touch ? "" : `<span class="map-zoom" role="group" aria-label="Zoom"><button data-mzoom="out" aria-label="Zoom out" title="Zoom out"${pv ? "" : " disabled"}>−</button><button data-mzoom="in" aria-label="Zoom in" title="Zoom in"${pv && pv.k >= MAP_MAX - 0.01 ? " disabled" : ""}>+</button></span>`)
@@ -1017,7 +1032,7 @@
     const unnamed = shown.filter(p => p.on && !p.label).length;
     $("#mapNote").textContent = [
       zq ? `${shown.length} ${shown.length === 1 ? "drink" : "drinks"} here.`
-        : pv ? (touch ? "Drag to look around; pinch in, or ← All, to go back." : "Drag to look around; ← All goes back.")
+        : pv ? (touch ? "Drag to look around; pinch in, or ← Whole map, to go back." : "Drag to look around; ← Whole map goes back.")
         : unnamed ? `${unnamed} more ${unnamed === 1 ? "name" : "names"} show when you zoom in: ${touch ? "pinch the map, or " : "use + above the map, or "}pick a corner's name.`
         : `${touch ? "Pinch the map or pick" : "Use + or pick"} a corner's name to zoom in.`,
       pts.every(p => p.on) ? "" : pts.some(p => todayOf(p.r)?.lv === 0) ? "Faded dots aren't on today's menu or don't match your filters." : "Faded dots don't match your current filters."
@@ -1598,6 +1613,7 @@
     }
     else if (d.zoom) { e.preventDefault(); mapZoom = d.zoom; mapView = null; drawMap(); }
     else if (d.mzoom) mapZoomBy(d.mzoom === "in" ? 1.6 : 1 / 1.6);
+    else if (d.mapshow) { mapShow = d.mapshow; try { localStorage.setItem(MAP_SHOW_KEY, mapShow); } catch { /* storage blocked */ } drawMap(); }
     else if (d.maplang) { state.mapLang = d.maplang; try { localStorage.setItem(MAP_LANG_KEY, d.maplang); } catch { /* storage blocked */ } drawMap(); }
     else if (t.id === "mapAll") { mapZoom = null; mapView = null; drawMap(); }
     else if (t.id === "mapMarks") { mapMarks = !mapMarks; try { localStorage.setItem(MARKS_KEY, mapMarks ? "1" : "0"); } catch { /* storage blocked */ } drawMap(); }
