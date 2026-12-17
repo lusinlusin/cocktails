@@ -93,8 +93,8 @@
     if (state.base && !families(r).includes(state.base)) return false;
     for (const t of state.tags) if (!r.tags.includes(t)) return false;
     for (const [k, v] of Object.entries(state.flavor)) {
-      if (v === "low" && r.flavor[k] > 2) return false;
-      if (v === "high" && r.flavor[k] < 3) return false;
+      if (v === "low" && Math.round(r.flavor[k]) > 2) return false;
+      if (v === "high" && Math.round(r.flavor[k]) < 3) return false;
     }
     return true;
   }
@@ -109,6 +109,7 @@
     return (w ? w : "") + hit[1] || "0";
   }
   const fmtMl = ml => String(ml >= 100 ? Math.round(ml) : Math.round(ml * 2) / 2);
+  const SPOON_ML = 5;      // a bar spoon or a teaspoon: 5 ml
   function fmtAmt(l, mult) {
     if (l.unit === "top") return "Top";
     if (l.amt == null) return "";
@@ -117,6 +118,8 @@
       const out = vals.map(v => { const oz = (l.unit === "oz" ? v : v / 30) * mult; return state.unit === "oz" ? fracOz(oz) : fmtMl(oz * 30); });
       return out.join("–") + " " + state.unit;
     }
+    if ((l.unit === "barspoon" || l.unit === "tsp") && state.unit === "ml")
+      return vals.map(v => fmtMl(v * SPOON_ML * mult)).join("–") + " ml";
     const out = vals.map(v => String(+(v * mult).toFixed(2)));
     if (l.unit === "dash") return out.join("–") + (out.length === 1 && out[0] === "1" ? " dash" : " dashes");
     if (l.unit === "barspoon") return out.join("–") + (out.length === 1 && out[0] === "1" ? " bar spoon" : " bar spoons");
@@ -188,7 +191,11 @@
     lg: { W: 320, H: 230, R: 80, cy: 124, gap: 10, dot: 4, fs: 13, lh: 16 }
   };
   const n1 = v => +v.toFixed(1);
+  // Taste scores may have decimals (e.g. 3.5). The taste map uses them as they are; everything that shows a score
+  // (the taste wheel, its numbers, the Low/High filters) rounds it to a whole number first.
+  const wholeScores = f => Object.fromEntries(FLAVORS.map(([k]) => [k, Math.round(f[k] || 0)]));
   function wheel(f, size) {
+    f = wholeScores(f);
     const { W, H, R, cy, gap, dot, fs, lh } = WHEEL_SIZE[size], cx = W / 2, lg = size === "lg";
     const ang = i => -Math.PI / 2 + i * 2 * Math.PI / WHEEL.length;
     const at = (i, r) => [n1(cx + r * Math.cos(ang(i))), n1(cy + r * Math.sin(ang(i)))];
@@ -796,11 +803,12 @@
   // Four quadrants: dry ↔ sweet across, light ↔ strong up and down.
   // Dry ↔ sweet is whether the sugar wins against the sourness or the bitterness, whichever is stronger,
   // so a sour (Daiquiri) and a bitter drink (Negroni) are both on the dry side, and the balanced
-  // equal-parts Paper Plane sits by the centre.
+  // equal-parts Paper Plane sits by the centre. Sweetness counts 1.5 times as much: each point of
+  // sweetness above or below 3 moves a drink 1.5 steps, each point of sourness/bitterness 1 step.
   // Rough on purpose: each axis is a score minus its opposite, read as a continuous value, with a small
   // per-drink nudge so drinks with equal scores don't stack. The centre means "balanced".
   const AXES = {
-    x: { lo: ["Dry", "干"], hi: ["Sweet", "甜"], at: f => f.sweet - Math.max(f.sour, f.bitter) },
+    x: { lo: ["Dry", "干"], hi: ["Sweet", "甜"], at: f => 1.5 * (f.sweet - 3) - (Math.max(f.sour, f.bitter) - 3) },
     y: { lo: ["Light", "轻盈"], hi: ["Strong", "烈"], at: f => f.strong - f.refreshing }
   };
   const QUADS = [ // [key, left/right, top/bottom, name, Chinese]
@@ -994,7 +1002,7 @@
       if (spot) { p.label = spot; taken.push({ b: spot[3] }); }
     });
 
-    const scores = f => `sweet ${f.sweet}, bitter ${f.bitter}, strong ${f.strong}, refreshing ${f.refreshing}`;
+    const scores = f => (w => `sweet ${w.sweet}, bitter ${w.bitter}, strong ${w.strong}, refreshing ${w.refreshing}`)(wholeScores(f));
     // with the marks switch on, a snowflake or bolt stands in for the dot (a card-coloured disc behind keeps gridlines off it);
     // the other drinks keep their usual dots
     const shape = p => {
@@ -1323,7 +1331,6 @@
   const servingsOf = id => party.per[id] ?? party.guests;
   const SHOPS = [["liquor", "Liquor store", "酒类店", ["spirit", "liqueur", "wine", "bitters", "beer"]], ["grocery", "Grocery", "超市", ["fresh", "mixer", "syrup", "pantry"]], ["garnish", "Garnish", "装饰", ["garnish"]]];
   const TOP_ML = 100;      // a "top with" is counted as about 100 ml a drink
-  const SPOON_ML = 5;      // a bar spoon or a teaspoon: about 5 ml
   const ICE_KG = 0.5;      // ice: about half a kilo a person
   const JUICE_PER_FRUIT = { lime: [30, "lime"], lemon: [45, "lemon"] };
 

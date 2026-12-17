@@ -20,7 +20,8 @@
  *     amt:  number, or [min, max] for a range
  *     any:  alternatives — any one of them is enough
  *     garnish: true → optional, never blocks "can make"
- *   flavor: 0–5 for sweet / sour / bitter / strong / refreshing
+ *   flavor: 0–5 for sweet / sour / bitter / strong / refreshing; decimals like 3.5 are fine (the taste map uses
+ *           them as they are, the taste wheel rounds them to whole numbers)
  *           (bubbles are a tag, "Fizzy", not a taste)
  *   filled: steps or glass not in the original recipe were suggested
  *   blurb / blurbZh: a one-sentence intro shown under the name in the recipe (either or both)
@@ -261,8 +262,8 @@ window.BAR = {
       flavor: { sweet: 2, sour: 0, bitter: 3, strong: 5, refreshing: 0 }
     },
     {
-      id: "lemongrass-gimlet",
-      name: "Lemongrass Gimlet", zh: "香茅琴蕾", badge: "snow",
+      id: "lemongrass-elderflower-fizz",
+      name: "Lemongrass Elderflower Fizz", zh: "香茅接骨木花菲士", badge: "snow",
       blurb: "A house favourite.",
       method: "Shake & top", glass: "Coupe or rocks",
       ingredients: [
