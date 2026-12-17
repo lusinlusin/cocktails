@@ -283,18 +283,18 @@ window.BAR = {
       name: "Coconut Pandan Old Fashioned", zh: "椰香斑斓古典", badge: "snow",
       method: "Stir", glass: "Rocks", ice: "1 large cube, or 2–3 small",
       ingredients: [
-        { id: "whiskey", amt: 1, unit: "oz", label: "Whiskey" },
+        { id: "japanese_whisky", amt: 1, unit: "oz" },
         { id: "malibu", amt: 1, unit: "oz" },
         { id: "pandan_syrup", amt: 0.5, unit: "oz" },
         { id: "cocoa_bitters", amt: 2, unit: "dash" }
       ],
       steps: [
-        "Add pandan syrup, cocoa bitters, whiskey and Malibu to a mixing glass with ice.",
+        "Add pandan syrup, cocoa bitters, Japanese whisky and Malibu to a mixing glass with ice.",
         "Stir until well chilled.",
         "Strain into a rocks glass over 1 large cube (or 2–3 small ones)."
       ],
       stepsZh: [
-        "把斑斓糖浆、可可苦精、威士忌和马利宝倒入加了冰的调酒杯。",
+        "把斑斓糖浆、可可苦精、日本威士忌和马利宝倒入加了冰的调酒杯。",
         "搅拌到充分冰镇。",
         "滤入古典杯，杯中放 1 块大冰块（或 2–3 块小冰块）。"
       ],
