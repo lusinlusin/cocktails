@@ -604,13 +604,13 @@
       const en = l.label || shortName(l);
       const zh = l.labelZh || opts(l).map(i => ING[i].zh).join(" / ");
       const note = l.noteZh || l.note;
-      // With today's menu on, an ingredient that's out today is shown in red (garnishes too).
+      // With today's menu on, an ingredient that's out today is faded and struck through (garnishes too); the amount stays.
       const out = st && Math.max(...opts(l).map(id => level(id, st))) === 0;
       const choices = l.choices ? `<span class="choices">${opts(l).map(id => {
         const dim = (st && level(id, st) === 0) || (barOn && !owns(id));
         return `<span${dim ? ' class="dim"' : ""}>${esc(ING[id].en)} <small>${esc(ING[id].zh)}</small></span>`;
       }).join("")}</span>` : "";
-      return `<li${out ? ' class="st-out" title="Out today · 今天没有"' : ""}><span class="amt">${fmtAmt(l, state.servings)}</span><span class="nm">${esc(en)}&ensp;<small>${esc(zh)}${note ? " · " + esc(note) : ""}</small>${choices}</span>${mark(l)}</li>`;
+      return `<li${out ? ' class="st-out" title="Out today · 今天没有"' : ""}><span class="amt">${fmtAmt(l, state.servings)}</span><span class="nm"><span class="nm-t">${esc(en)}&ensp;<small>${esc(zh)}${note ? " · " + esc(note) : ""}</small></span>${choices}</span>${mark(l)}</li>`;
     };
     const req = required(r), gar = r.ingredients.filter(l => l.garnish);
     // Method in one language at a time; a line with no Chinese falls back to English.
@@ -800,6 +800,10 @@
     ["lb", -1, -1, "Bitter & easy", "苦而好入口"], ["rb", 1, -1, "Sweet & easy", "甜而好入口"]
   ];
   let mapZoom = null;       // a QUADS key while that quadrant fills the map
+  // Pinched in (or ctrl + scroll / trackpad pinch): the view's top-left corner as a fraction of the whole map, and how many times bigger.
+  let mapView = null;       // { fx, fy, k }
+  const MAP_MAX = 4;
+  let mapDragged = false;   // a pinch or drag just ended: the click that follows opens nothing
   // The snowflake/lightning switch above the map: dots become their marks (blue snowflake, pink bolt, grey dot for the rest).
   const MARKS_KEY = "cocktail.mapMarks";
   let mapMarks = localStorage.getItem(MARKS_KEY) === "1";
@@ -821,6 +825,7 @@
       <p class="map-note" id="mapNote"></p>`;
     $("#overlay").hidden = false;
     document.body.classList.add("noscroll");
+    mapGestures($("#map"));
     drawMap();
   }
 
@@ -853,9 +858,10 @@
     if (!box) return;
     const W = Math.round(box.clientWidth), small = W < 520;
     const zq = mapZoom && QUADS.find(q => q[0] === mapZoom);
+    const pv = !zq && mapView;
     const Ho = Math.round(small ? W * 1.1 : Math.min(500, Math.max(340, W * 0.6))); // the whole map
     const H = zq && small ? Math.round(W * 1.45) : Ho;                              // a zoomed quadrant gets more height on a phone
-    const FS = small ? 11 : 12, QS = small ? 14 : 16;
+    const FS = small ? 11 : 12, QS = small ? 14 : 16, LS = small ? 10 : 11; // LS: the drinks' names
     const sans = getComputedStyle(document.body).fontFamily;
     const serif = getComputedStyle(document.documentElement).getPropertyValue("--serif");
     const P = { l: 10, r: 10, t: 26, b: 26 }; // room for the pole names above and below
@@ -893,6 +899,11 @@
       const y1 = sy > 0 ? cy : Math.min(Ho - P.b, Math.max(cy + minH, Math.max(...ys) + m));
       shown.forEach(p => { p.x = P.l + (p.x - x0) / (x1 - x0) * (W - P.l - P.r); p.y = P.t + (p.y - y0) / (y1 - y0) * (H - P.t - P.b); });
       relax(shown, [P.l + 12, P.t + 12, W - P.r - 12, H - P.b - 12]);
+    } else if (pv) {
+      // Pinched: the whole layout, magnified; only the drinks in view are drawn.
+      const x0 = pv.fx * W, y0 = pv.fy * Ho;
+      pts.forEach(p => { p.x = (p.x - x0) * pv.k; p.y = (p.y - y0) * pv.k; });
+      shown = pts.filter(p => p.x > -10 && p.x < W + 10 && p.y > -10 && p.y < H + 10);
     }
 
     // Everything that a name must not cover: dots, pole names, quadrant names.
@@ -912,7 +923,18 @@
       return `<a class="quad-link" href="#pick" data-zoom="${key}" aria-label="Zoom into ${en}">${hit}${text}</a>`;
     };
     let furniture;
-    if (!zq) {
+    if (pv) {
+      // Pinched: the axes where they now fall, and an axis name only while its end is in view.
+      const tx = x => (x - pv.fx * W) * pv.k, ty = y => (y - pv.fy * Ho) * pv.k;
+      const clip = (a, hi) => Math.min(hi, Math.max(0, a));
+      const ay = ty(cy), ax = tx(cx);
+      const seen = (x, y) => x >= 0 && x <= W && y >= FS && y <= H;
+      const poles = [[AXES.x.lo, tx(P.l), ay - 8, "start"], [AXES.x.hi, tx(W - P.r), ay - 8, "end"],
+        [AXES.y.hi, ax, ty(P.t) - 10, "middle"], [AXES.y.lo, ax, ty(Ho - P.b) + 18, "middle"]];
+      furniture = (ay >= 0 && ay <= H ? `<line class="axis" x1="${n1(clip(tx(P.l), W))}" x2="${n1(clip(tx(W - P.r), W))}" y1="${n1(ay)}" y2="${n1(ay)}"/>` : "")
+        + (ax >= 0 && ax <= W ? `<line class="axis" x1="${n1(ax)}" x2="${n1(ax)}" y1="${n1(clip(ty(P.t), H))}" y2="${n1(clip(ty(Ho - P.b), H))}"/>` : "")
+        + poles.filter(([, x, y]) => seen(x, y)).map(([n, x, y, a]) => pole(n, x, y, a)).join("");
+    } else if (!zq) {
       furniture = QUADS.map(q => quadName(q, count(q[0]) > 0)).join("")
         + `<line class="axis" x1="${P.l}" x2="${W - P.r}" y1="${n1(cy)}" y2="${n1(cy)}"/><line class="axis" x1="${n1(cx)}" x2="${n1(cx)}" y1="${P.t}" y2="${H - P.b}"/>`
         + pole(AXES.x.lo, P.l, cy - 8, "start") + pole(AXES.x.hi, W - P.r, cy - 8, "end")
@@ -930,11 +952,13 @@
     // Name labels: right, left, above, below or a diagonal of the dot, the first that touches nothing.
     // When not every name fits, the ones that matter most go first: drinks you can make (with a bar set),
     // then the most distinctive, farthest from the middle. The rest stay dots until you zoom in.
+    // Zoomed in, the faded drinks get their (faded) names too, after all the others.
     const overlap = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
     const inside = b => b[0] >= 0 && b[2] <= W && b[1] >= 0 && b[3] <= H;
     const rank = p => ({ ok: 0, one: 1, far: 2 })[status(p)] || 0;
-    shown.filter(p => p.on).sort((a, b) => rank(a) - rank(b) || b.reach - a.reach).forEach(p => {
-      const w = textWidth(p.r.name, `${FS}px ${sans}`), h = FS * 1.2, base = FS * 0.35;
+    const zoomed = !!(zq || pv);
+    shown.filter(p => p.on || zoomed).sort((a, b) => b.on - a.on || rank(a) - rank(b) || b.reach - a.reach).forEach(p => {
+      const w = textWidth(p.r.name, `${LS}px ${sans}`), h = LS * 1.2, base = LS * 0.35;
       const spots = [
         [p.x + 9, p.y + base, "start", [p.x + 8, p.y - h / 2, p.x + 10 + w, p.y + h / 2]],
         [p.x - 9, p.y + base, "end", [p.x - 10 - w, p.y - h / 2, p.x - 8, p.y + h / 2]],
@@ -964,21 +988,26 @@
         <circle class="hitarea" cx="${n1(p.x)}" cy="${n1(p.y)}" r="14"/>
         <circle class="halo" cx="${n1(p.x)}" cy="${n1(p.y)}" r="${mapMarks && BADGES[p.r.badge] ? 11 : 9}"/>
         ${shape(p)}
-        ${p.label ? `<text class="pt-label" font-size="${FS}" x="${n1(p.label[0])}" y="${n1(p.label[1])}" text-anchor="${p.label[2]}">${esc(p.r.name)}</text>` : ""}
+        ${p.label ? `<text class="pt-label" font-size="${LS}" x="${n1(p.label[0])}" y="${n1(p.label[1])}" text-anchor="${p.label[2]}">${esc(p.r.name)}</text>` : ""}
       </a>`).join("");
     const label = zq ? `Taste map, ${zq[3]} quadrant` : "Taste map: bitter to sweet across, easy-drinking to strong up";
+    box.classList.toggle("zoomed", !!pv);
     box.innerHTML = `<svg class="map-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="${label}">${furniture}${dots}</svg><div class="map-tip" hidden></div>`;
 
     // Above the map: the way back out of a quadrant, and the My Bar key. Below: what to do next.
     const icon = k => `<svg class="${k}" viewBox="0 0 24 24" aria-hidden="true">${BADGES[k].svg}</svg>`;
-    const bar = (zq ? `<button class="link" id="mapAll">← All 全部</button>` : "")
+    const bar = (zq || pv ? `<button class="link" id="mapAll">← All 全部</button>` : "")
       + (barOn ? `<span class="map-legend"><span class="k ok">Ready to make</span><span class="k one">One away</span><span class="k far">Further</span></span>` : "")
       + `<button class="map-marks${mapMarks ? " on" : ""}" id="mapMarks" aria-pressed="${mapMarks}" title="Snowflake & lightning">${icon("snow")}${icon("bolt")}<span class="sr">Show snowflake and lightning marks</span></button>`;
     $("#mapBar").innerHTML = bar;
     $("#mapBar").hidden = !bar;
     const unnamed = shown.filter(p => p.on && !p.label).length;
+    const touch = matchMedia("(hover: none)").matches;
     $("#mapNote").textContent = [
-      zq ? `${shown.length} ${shown.length === 1 ? "drink" : "drinks"} here.` : unnamed ? `${unnamed} more ${unnamed === 1 ? "name" : "names"} show when you zoom in: pick a corner's name.` : "Pick a corner's name to zoom in.",
+      zq ? `${shown.length} ${shown.length === 1 ? "drink" : "drinks"} here.`
+        : pv ? (touch ? "Drag to look around; pinch in, or ← All, to go back." : "Drag to look around; ← All goes back.")
+        : unnamed ? `${unnamed} more ${unnamed === 1 ? "name" : "names"} show when you zoom in: ${touch ? "pinch the map, or " : ""}pick a corner's name.`
+        : `${touch ? "Pinch the map or pick" : "Pick"} a corner's name to zoom in.`,
       pts.every(p => p.on) ? "" : pts.some(p => todayOf(p.r)?.lv === 0) ? "Faded dots aren't on today's menu or don't match your filters." : "Faded dots don't match your current filters."
     ].filter(Boolean).join(" ");
 
@@ -1014,6 +1043,79 @@
     showMapTip = a => show(a, true);
     armedDot = null;
   }
+
+  // Pinch the map to zoom anywhere (on a computer: trackpad pinch, or ctrl + scroll); once zoomed, drag to look around.
+  // While fingers move, the drawing is only stretched; when they lift, the map is drawn again at the new size,
+  // so the names are placed again and more of them fit. The quadrant zoom (a corner's name) works as before.
+  const mg = { ptrs: new Map(), g: null, live: null, box: null, wheelT: 0 };
+  const WHOLE = { fx: 0, fy: 0, k: 1 };
+  const mgSize = () => { const s = mg.box.querySelector("svg"); return [s.width.baseVal.value, s.height.baseVal.value]; };
+  const mgAt = e => { const r = mg.box.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  const mgMid = p => ({ x: (p[0].x + p[1].x) / 2, y: (p[0].y + p[1].y) / 2 });
+  const mgClamp = v => { const k = Math.min(MAP_MAX, Math.max(1, v.k)), m = 1 - 1 / k; return { k, fx: Math.min(m, Math.max(0, v.fx)), fy: Math.min(m, Math.max(0, v.fy)) }; };
+  // view v0 scaled to k, keeping the spot under `from` (where it was) under `to` (where it is now)
+  const mgZoom = (v0, k, from, to) => { const [W, H] = mgSize(); return { k, fx: v0.fx + from.x / (W * v0.k) - to.x / (W * k), fy: v0.fy + from.y / (H * v0.k) - to.y / (H * k) }; };
+  function mgShow(v) { // stretch the drawing made for mapView so it shows view v
+    const [W, H] = mgSize(), r = mapView || WHOLE, svg = mg.box.querySelector("svg");
+    mg.live = v; mapDragged = true;
+    mg.box.classList.add("pinching");
+    mg.box.querySelector(".map-tip").hidden = true;
+    svg.style.transformOrigin = "0 0";
+    svg.style.transform = `translate(${(r.fx - v.fx) * W * v.k}px, ${(r.fy - v.fy) * H * v.k}px) scale(${v.k / r.k})`;
+  }
+  function mgFinish() {
+    mg.g = null;
+    if (!mg.live || !mg.box?.isConnected) { mg.live = null; return; }
+    mapView = mg.live.k > 1.02 ? mg.live : null; mg.live = null;
+    mg.box.classList.remove("pinching");
+    drawMap();
+  }
+  function mgBegin() {
+    const p = [...mg.ptrs.values()];
+    mg.g = { v: mg.live || mapView || WHOLE, p: p.map(q => ({ ...q })), d: p.length > 1 ? Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) : 0 };
+  }
+  function mapGestures(box) {
+    box.addEventListener("pointerdown", e => {
+      mapDragged = false;
+      if (mapZoom || (e.pointerType === "mouse" && (e.button !== 0 || !mapView))) return; // a mouse only drags once zoomed
+      mg.box = box; mg.ptrs.set(e.pointerId, mgAt(e)); mgBegin();
+    });
+    // iOS: no page zoom or scrolling while two fingers (or one, zoomed in) are on the map
+    box.addEventListener("touchmove", e => { if (!mapZoom && (e.touches.length > 1 || mapView)) e.preventDefault(); }, { passive: false });
+    box.addEventListener("gesturestart", e => {
+      e.preventDefault();
+      if (mapZoom || mg.ptrs.size) return; // on a phone the fingers are already handled
+      mg.box = box; const at = mgAt(e); mg.g = { v: mapView || WHOLE, at }; // Safari on a Mac: trackpad pinch
+    });
+    box.addEventListener("gesturechange", e => { e.preventDefault(); if (mg.g?.at) mgShow(mgClamp(mgZoom(mg.g.v, mg.g.v.k * e.scale, mg.g.at, mg.g.at))); });
+    box.addEventListener("gestureend", e => { e.preventDefault(); if (mg.g?.at) mgFinish(); });
+    box.addEventListener("wheel", e => {
+      if (!e.ctrlKey || mapZoom) return; // trackpad pinch arrives as ctrl + scroll
+      e.preventDefault();
+      mg.box = box; const v0 = mg.live || mapView || WHOLE, at = mgAt(e);
+      mgShow(mgClamp(mgZoom(v0, v0.k * Math.exp(-e.deltaY / 100), at, at)));
+      clearTimeout(mg.wheelT); mg.wheelT = setTimeout(mgFinish, 160);
+    }, { passive: false });
+  }
+  window.addEventListener("pointermove", e => {
+    if (!mg.g || !mg.ptrs.has(e.pointerId)) return;
+    mg.ptrs.set(e.pointerId, mgAt(e));
+    const p = [...mg.ptrs.values()], g = mg.g;
+    if (p.length > 1 && g.d) {
+      mgShow(mgClamp(mgZoom(g.v, g.v.k * Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y) / g.d, mgMid(g.p), mgMid(p))));
+    } else if (p.length === 1 && g.v.k > 1) {
+      if (!mg.live && Math.hypot(p[0].x - g.p[0].x, p[0].y - g.p[0].y) < 6) return; // a little wobble is still a tap
+      mgShow(mgClamp(mgZoom(g.v, g.v.k, g.p[0], p[0])));
+    }
+  });
+  const mgUp = e => { if (!mg.ptrs.delete(e.pointerId)) return; if (mg.ptrs.size) mgBegin(); else mgFinish(); };
+  window.addEventListener("pointerup", mgUp);
+  window.addEventListener("pointercancel", mgUp);
+  // the click that ends a pinch or a drag doesn't open the drink under it
+  document.addEventListener("click", e => {
+    if (mapDragged && e.target.closest?.("#map")) { e.preventDefault(); e.stopImmediatePropagation(); }
+    mapDragged = false;
+  }, true);
 
   /* ---------- stock page (#stock) and review page (#review?…) ---------- */
   // A bartender marks the bar's stock on #stock and sends the owner a #review link with it. The owner
@@ -1362,7 +1464,7 @@
   function closeDetail() {
     stopFx(); fxFor = null;
     if (returnToMap) { returnToMap = false; history.back(); return; }
-    mapZoom = null;
+    mapZoom = null; mapView = null;
     $("#overlay").hidden = true;
     document.body.classList.remove("noscroll");
     if (location.hash) history.pushState(null, "", location.pathname + location.search);
@@ -1378,7 +1480,7 @@
     if (location.hash.startsWith("#party")) { returnToMap = false; return todayReady.then(renderParty); }
     const id = currentId();
     if (id) { state.servings = 1; renderDetail(id); }
-    else { returnToMap = false; mapZoom = null; $("#overlay").hidden = true; document.body.classList.remove("noscroll"); }
+    else { returnToMap = false; mapZoom = null; mapView = null; $("#overlay").hidden = true; document.body.classList.remove("noscroll"); }
   }
 
   /* ---------- my bar: save / share ---------- */
@@ -1464,8 +1566,8 @@
       if (lastPointer === "touch" && e.detail !== 0 && armedDot !== d.map) { armedDot = d.map; showMapTip(t); return; }
       returnToMap = true; location.hash = "/" + d.map;
     }
-    else if (d.zoom) { e.preventDefault(); mapZoom = d.zoom; drawMap(); }
-    else if (t.id === "mapAll") { mapZoom = null; drawMap(); }
+    else if (d.zoom) { e.preventDefault(); mapZoom = d.zoom; mapView = null; drawMap(); }
+    else if (t.id === "mapAll") { mapZoom = null; mapView = null; drawMap(); }
     else if (t.id === "mapMarks") { mapMarks = !mapMarks; try { localStorage.setItem(MARKS_KEY, mapMarks ? "1" : "0"); } catch { /* storage blocked */ } drawMap(); }
     else if (t.id === "pickBtn") location.hash = "pick";
     else if (t.id === "closeDetail" || t.id === "backToMap") closeDetail();
@@ -1494,7 +1596,7 @@
   document.fonts?.ready.then(() => { if (location.hash === "#pick") drawMap(); });
   document.addEventListener("keydown", e => {
     if (e.key !== "Escape" || $("#overlay").hidden) return;
-    if (location.hash === "#pick" && mapZoom) { mapZoom = null; drawMap(); } else closeDetail();
+    if (location.hash === "#pick" && (mapZoom || mapView)) { mapZoom = null; mapView = null; drawMap(); } else closeDetail();
   });
   // Hidden way to the stock page: five quick taps on the footer line. There is no visible link.
   // The listener sits on the footer itself so iOS Safari delivers taps on plain text.

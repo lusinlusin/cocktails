@@ -44,8 +44,12 @@ small { font-size: .78em; color: var(--muted); }
 .shared-note .link { margin-left: 4px; }
 .link { background: none; border: 0; padding: 0; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--faint); }
 .link:hover { color: var(--ink); border-color: var(--ink); }
-.pick-group { margin-bottom: 16px; }
-.pick-group h3 { margin: 0 0 7px; font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.pick-group { margin-bottom: 13px; }
+.pick-group h3 { margin: 0 0 6px; font-size: 10.5px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+/* My Bar lists every ingredient, so its chips run a size smaller than the filter chips */
+#picker .chips { gap: 5px; }
+#picker .chip { padding: 3px 9px; font-size: 12px; }
+#picker .chip small { margin-left: 4px; font-size: 10px; }
 
 /* chips */
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -295,7 +299,10 @@ small { font-size: .78em; color: var(--muted); }
 .map-legend .ok::before { background: var(--ok); }
 .map-legend .one::before { border: 1.5px solid var(--ink); }
 .map-legend .far::before { background: var(--faint); }
-.map { position: relative; }
+.map { position: relative; touch-action: pan-y; } /* one finger scrolls the page; two fingers zoom the map (app.js) */
+.map.zoomed, .map.pinching { overflow: hidden; -webkit-user-select: none; user-select: none; }
+.map.zoomed { touch-action: none; cursor: grab; } /* zoomed in, one finger (or the mouse) moves the map */
+.map.zoomed:active { cursor: grabbing; }
 .map-svg { display: block; overflow: visible; }
 .map-svg .axis { stroke: var(--faint); stroke-width: 1; }
 .map-svg .pole { font-weight: 600; fill: var(--ink); }
@@ -358,7 +365,8 @@ small { font-size: .78em; color: var(--muted); }
 .d-today { margin: -10px 0 16px; font-size: 13px; }
 .d-today.out { color: var(--no); }
 .d-today.low { color: var(--low); }
-.ing-list li.st-out, .ing-list li.st-out .nm small { color: var(--no); } /* out today */
+/* out today: the name fades and is struck through, like an unavailable choice; the amount stays as it is */
+.ing-list li.st-out .nm-t, .ing-list li.st-out .nm-t small { color: var(--faint); text-decoration: line-through; text-decoration-color: var(--faint); }
 
 /* stock page */
 .stock-tools { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 18px; margin: 0 0 20px; }
