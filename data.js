@@ -790,7 +790,7 @@ window.BAR = {
       method: "Shake", glass: "Coupe",
       ingredients: [
         { id: "gin", amt: 2, unit: "oz" },
-        { id: "lemon", amt: 0.75, unit: "oz" },
+        { id: "lime", amt: 0.75, unit: "oz" },
         { id: "simple_syrup", amt: 0.75, unit: "oz" },
         { id: "lime_wedge", label: "Lime wheel", labelZh: "青柠片", garnish: true }
       ],
@@ -829,7 +829,7 @@ window.BAR = {
       method: "Shake", glass: "Coupe",
       ingredients: [
         { id: "tequila", amt: 2, unit: "oz" },
-        { id: "lemon", amt: 1, unit: "oz" },
+        { id: "lime", amt: 1, unit: "oz" },
         { id: "triple_sec", amt: 0.75, unit: "oz", label: "Orange liqueur (triple sec or Cointreau)", labelZh: "橙皮利口酒（如君度）" },
         { id: "simple_syrup", amt: 0.5, unit: "oz" },
         { id: "salt", label: "Salt rim", labelZh: "盐边", garnish: true },
@@ -837,13 +837,13 @@ window.BAR = {
       ],
       steps: [
         "Rim a coupe with salt.",
-        "Shake the tequila, lemon juice, orange liqueur and simple syrup with ice.",
+        "Shake the tequila, lime juice, orange liqueur and simple syrup with ice.",
         "Strain into the coupe.",
         "Garnish with a lime wedge."
       ],
       stepsZh: [
         "先给碟形杯沾一圈盐边。",
-        "把龙舌兰、柠檬汁、橙皮利口酒和简单糖浆加冰摇匀。",
+        "把龙舌兰、青柠汁、橙皮利口酒和简单糖浆加冰摇匀。",
         "滤入碟形杯。",
         "用一块青柠角装饰。"
       ],
