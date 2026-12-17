@@ -805,7 +805,7 @@
   };
   const QUADS = [ // [key, left/right, top/bottom, name, Chinese]
     ["lt", -1, 1, "Bold", "浓烈"], ["rt", 1, 1, "Rich", "醇厚"],
-    ["lb", -1, -1, "Refreshing", "清爽"], ["rb", 1, -1, "Juicy", "果香"]
+    ["lb", -1, -1, "Refreshing", "清爽"], ["rb", 1, -1, "Easy-drinking", "好入口"]
   ];
   let mapZoom = null;       // a QUADS key while that quadrant fills the map
   // Pinched in (or ctrl + scroll / trackpad pinch): the view's top-left corner as a fraction of the whole map, and how many times bigger.
