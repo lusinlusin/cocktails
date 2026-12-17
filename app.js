@@ -793,7 +793,7 @@
   const FX = { snow: startSnow, bolt: startBolt };
 
   /* ---------- taste map ("Help me pick") ---------- */
-  // Four quadrants: dry ↔ sweet across, easy-drinking ↔ strong up and down.
+  // Four quadrants: dry ↔ sweet across, light ↔ strong up and down.
   // Dry ↔ sweet is whether the sugar wins against the sourness or the bitterness, whichever is stronger,
   // so a sour (Daiquiri) and a bitter drink (Negroni) are both on the dry side, and the balanced
   // equal-parts Paper Plane sits by the centre.
@@ -801,11 +801,11 @@
   // per-drink nudge so drinks with equal scores don't stack. The centre means "balanced".
   const AXES = {
     x: { lo: ["Dry", "干"], hi: ["Sweet", "甜"], at: f => f.sweet - Math.max(f.sour, f.bitter) },
-    y: { lo: ["Easy-drinking", "好入口"], hi: ["Strong", "烈"], at: f => f.strong - f.refreshing }
+    y: { lo: ["Light", "轻盈"], hi: ["Strong", "烈"], at: f => f.strong - f.refreshing }
   };
   const QUADS = [ // [key, left/right, top/bottom, name, Chinese]
     ["lt", -1, 1, "Bold", "浓烈"], ["rt", 1, 1, "Rich", "醇厚"],
-    ["lb", -1, -1, "Zesty", "酸爽"], ["rb", 1, -1, "Juicy", "果香"]
+    ["lb", -1, -1, "Refreshing", "清爽"], ["rb", 1, -1, "Juicy", "果香"]
   ];
   let mapZoom = null;       // a QUADS key while that quadrant fills the map
   // Pinched in (or ctrl + scroll / trackpad pinch): the view's top-left corner as a fraction of the whole map, and how many times bigger.
@@ -827,7 +827,7 @@
       <button class="close" id="closeDetail" aria-label="Close">✕</button>
       <p class="eyebrow">Help me pick · 帮我选</p>
       <h2 class="d-title">Taste map</h2>
-      <p class="d-zh">Roughly where each drink sits: dry to sweet across, easy-drinking to strong up and down. Pick one to open its recipe.</p>
+      <p class="d-zh">Roughly where each drink sits: dry to sweet across, light to strong up and down. Pick one to open its recipe.</p>
       <div class="map-bar" id="mapBar"></div>
       <div class="map" id="map"></div>
       <p class="map-note" id="mapNote"></p>`;
@@ -1000,7 +1000,7 @@
         ${shape(p)}
         ${p.label ? `<text class="pt-label" font-size="${LS}" x="${n1(p.label[0])}" y="${n1(p.label[1])}" text-anchor="${p.label[2]}"${mapZh ? ' lang="zh"' : ""}>${esc(nameOf(p.r))}</text>` : ""}
       </a>`).join("");
-    const label = zq ? `Taste map, ${zq[3]} quadrant` : "Taste map: dry to sweet across, easy-drinking to strong up";
+    const label = zq ? `Taste map, ${zq[3]} quadrant` : "Taste map: dry to sweet across, light to strong up";
     box.classList.toggle("zoomed", !!pv);
     box.innerHTML = `<svg class="map-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="group" aria-label="${label}">${furniture}${dots}</svg><div class="map-tip" hidden></div>`;
 
