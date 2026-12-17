@@ -658,7 +658,7 @@ window.BAR = {
       ],
       steps: ["Pour the Red Bull into a pint glass.", "Drop in a shot glass of Jägermeister and drink right away."],
       stepsZh: ["把红牛倒进品脱杯。", "把一小杯野格连杯放入红牛里，马上喝。"],
-      tags: ["Herbal", "Fizzy", "Easy to make"],
+      tags: ["Herbal", "Fizzy", "Easy to make", "University Party Drink"],
       flavor: { sweet: 4, sour: 0, bitter: 2, strong: 2, refreshing: 2 }
     },
     {

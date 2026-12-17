@@ -214,7 +214,7 @@
   // Small marks (a recipe's `badge`): bottom-right of its card, and after the number at the top of the recipe.
   // label: hover text; text: words shown next to the mark in the recipe (none for bolt). Colours: --snow, --bolt in style.css.
   const BADGES = {
-    snow: { label: "Snow’s recipe", text: "Snow’s recipe",
+    snow: { label: "Snow’s recipe",
       svg: [0, 60, 120].map(a => `<g transform="rotate(${a} 12 12)"><path d="M12 2.5v19"/><path d="M9.6 4.6 12 7l2.4-2.4"/><path d="M9.6 19.4 12 17l2.4 2.4"/></g>`).join("") },
     bolt: { label: "Lightning", svg: '<path d="M13.8 2 4.8 13.6h6.3L10 22l9.2-11.8h-6.4z"/>' }  // a solid bolt
   };
