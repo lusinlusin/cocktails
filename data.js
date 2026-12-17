@@ -138,11 +138,12 @@ window.BAR = {
 
   tagGroups: [
     { label: "Style", onCards: true, tags: {   // how it tastes or smells
-      "Fruity": "果味", "Citrusy": "柑橘", "Tropical": "热带", "Herbal": "草本", "Floral": "花香",
-      "Spiced": "香料", "Smoky": "烟熏", "Bittersweet": "苦甜", "Spirit-forward": "酒感重", "Fizzy": "气泡" } },
+      "Fruity": "果味", "Citrusy": "柑橘", "Sour": "酸酒", "Tropical": "热带", "Herbal": "草本", "Floral": "花香",
+      "Spiced": "香料", "Smoky": "烟熏", "Bittersweet": "苦甜", "Spirit-forward": "酒感重", "Creamy": "奶香",
+      "Fizzy": "气泡", "Spritz": "起泡酒" } },
     { label: "Other", folded: true, tags: {    // how it's served, made or used; hidden until "More"
-      "Neat": "不加冰", "Rocks": "加冰", "Highball": "高球", "Easy to make": "易做", "Batchable": "可批量",
-      "Sour": "酸酒", "Equal parts": "等比", "Muddled": "捣压", "Egg white": "蛋白",
+      "Straight Up": "不加冰", "Rocks": "加冰", "Highball": "高球", "Easy to make": "易做", "Batchable": "可批量",
+      "Equal parts": "等比", "Muddled": "捣压", "Egg white": "蛋白",
       "University Party Drink": "大学派对" } }
   ],
 
@@ -159,8 +160,8 @@ window.BAR = {
       ],
       steps: ["Shake with ice, strain into a coupe.", "Serve with fresh lychee or raspberries on a pick."],
       stepsZh: ["加冰摇匀，滤入碟形杯。", "用酒签串上新鲜荔枝或覆盆子装饰后上桌。"],
-      tags: ["Fruity", "Spirit-forward", "Neat"],
-      flavor: { sweet: 3, sour: 2, bitter: 0, strong: 4, refreshing: 3 }
+      tags: ["Fruity", "Straight Up"],
+      flavor: { sweet: 3, sour: 2, bitter: 0, strong: 3, refreshing: 3 }
     },
     {
       id: "yuzu-cosmo",
@@ -174,7 +175,7 @@ window.BAR = {
       ],
       steps: ["Shake with ice, strain into a coupe."],
       stepsZh: ["加冰摇匀，滤入碟形杯。"],
-      tags: ["Citrusy", "Fruity", "Neat", "Equal parts"],
+      tags: ["Citrusy", "Fruity", "Straight Up", "Equal parts"],
       flavor: { sweet: 3, sour: 3, bitter: 1, strong: 3, refreshing: 3 }
     },
     {
@@ -200,12 +201,13 @@ window.BAR = {
         "用力摇匀，滤入冰过的杯子。",
         "用酒签串上覆盆子装饰后上桌。"
       ],
-      tags: ["Fruity", "Sour", "Muddled", "Neat"],
+      tags: ["Fruity", "Sour", "Muddled", "Straight Up"],
       flavor: { sweet: 3, sour: 3, bitter: 0, strong: 3, refreshing: 3 }
     },
     {
       id: "maple-cinnamon-sour",
       name: "Maple Cinnamon Sour", zh: "枫糖肉桂酸酒", badge: "snow",
+      blurb: "I came up with this drink to celebrate an old roommate becoming a citizen!",
       method: "Shake", glass: "Coupe or rocks",
       ingredients: [
         { id: "fireball", amt: 2, unit: "oz" },
@@ -232,8 +234,8 @@ window.BAR = {
       ],
       steps: ["Shake with ice.", "Strain into a coupe."],
       stepsZh: ["加冰摇匀。", "滤入碟形杯。"],
-      tags: ["Sour", "Bittersweet", "Equal parts", "Neat"],
-      flavor: { sweet: 2, sour: 3, bitter: 2, strong: 3, refreshing: 3 }
+      tags: ["Sour", "Bittersweet", "Equal parts", "Straight Up"],
+      flavor: { sweet: 3, sour: 3, bitter: 2, strong: 3, refreshing: 3 }
     },
     {
       id: "black-manhattan",
@@ -255,12 +257,13 @@ window.BAR = {
         "滤入碟形杯。",
         "放一颗 Amarena 樱桃（或酒渍樱桃）装饰。"
       ],
-      tags: ["Spirit-forward", "Bittersweet", "Neat"],
+      tags: ["Spirit-forward", "Bittersweet", "Straight Up"],
       flavor: { sweet: 2, sour: 0, bitter: 3, strong: 5, refreshing: 0 }
     },
     {
       id: "lemongrass-gimlet",
       name: "Lemongrass Gimlet", zh: "香茅琴蕾", badge: "snow",
+      blurb: "A house favourite.",
       method: "Shake & top", glass: "Coupe or rocks",
       ingredients: [
         { id: "gin", amt: 1.5, unit: "oz" },
@@ -279,12 +282,13 @@ window.BAR = {
         "滤入碟形杯，或滤入加了冰的古典杯。",
         "加满汤力水。"
       ],
-      tags: ["Herbal", "Floral", "Neat", "Rocks", "Fizzy"],
+      tags: ["Herbal", "Floral", "Straight Up", "Rocks", "Fizzy"],
       flavor: { sweet: 3, sour: 2, bitter: 1, strong: 2, refreshing: 5 }
     },
     {
       id: "sambuca-summer",
       name: "Sambuca Summer", zh: "森布卡之夏",
+      blurb: "A Sambuca twist on a margarita.",
       method: "Pour", glass: "Highball",
       ingredients: [
         { id: "tequila", amt: 2, unit: "oz" },
@@ -305,6 +309,7 @@ window.BAR = {
     {
       id: "coconut-pandan-old-fashioned",
       name: "Coconut Pandan Old Fashioned", zh: "椰香斑斓古典", badge: "snow",
+      blurb: "Inspired by the Serene Temple at Tre.",
       method: "Stir", glass: "Rocks", ice: "1 large cube, or 2–3 small",
       ingredients: [
         { id: "japanese_whisky", amt: 1, unit: "oz" },
@@ -323,7 +328,7 @@ window.BAR = {
         "滤入古典杯，杯中放 1 块大冰块（或 2–3 块小冰块）。"
       ],
       tags: ["Tropical", "Rocks"],
-      flavor: { sweet: 3, sour: 0, bitter: 1, strong: 4, refreshing: 1 }
+      flavor: { sweet: 3, sour: 0, bitter: 1, strong: 3, refreshing: 1 }
     },
     {
       id: "malibu-pineapple",
@@ -338,7 +343,7 @@ window.BAR = {
       stepsZh: ["杯中装入冰块，约占杯子容量的 1/3–1/2。", "先倒马利宝，再倒菠萝汁，稍微搅一下。"],
       batchZh: "马利宝 : 菠萝汁 = 1 : 2。示例：750 毫升马利宝 + 1.5 升菠萝汁。",
       tags: ["Tropical", "Highball", "Easy to make", "Batchable"],
-      flavor: { sweet: 5, sour: 2, bitter: 0, strong: 0, refreshing: 5 }
+      flavor: { sweet: 5, sour: 3, bitter: 0, strong: 0, refreshing: 5 }
     },
     {
       id: "melon-vodka-spritz",
@@ -387,7 +392,7 @@ window.BAR = {
     {
       id: "star-flower",
       name: "Star Flower", zh: "星花", badge: "snow",
-      blurb: "One of my takes on the Spaghett.",
+      blurb: "My take on the Spaghett.",
       method: "Pour", glass: "Bottle",
       ingredients: [
         { id: "stella", amt: 1, unit: "bottle" },
@@ -402,7 +407,7 @@ window.BAR = {
     {
       id: "tokyo-drift",
       name: "Tokyo Drift", zh: "东京漂移", badge: "snow",
-      blurb: "One of my takes on the Spaghett.",
+      blurb: "Inspired by the NASCAR spritz at The 222.",
       method: "Pour", glass: "Bottle",
       ingredients: [
         { id: "japanese_beer", amt: 1, unit: "bottle", label: "Japanese beer (Sapporo / Asahi)", labelZh: "日本啤酒（札幌 / 朝日）" },
@@ -433,6 +438,7 @@ window.BAR = {
     {
       id: "snows-moscow-mule",
       name: "Snow’s Moscow Mule", zh: "Snow 的莫斯科骡子", badge: "snow",
+      blurb: "A stronger yet sweeter take on a Moscow Mule.",
       method: "Pour", glass: "Mule mug", ice: "Fill the mug",
       ingredients: [
         { id: "vodka", amt: 3, unit: "oz" },
@@ -514,7 +520,7 @@ window.BAR = {
       tips: ["A blue Long Island: blue curaçao instead of triple sec, Sprite or 7UP instead of cola."],
       tipsZh: ["蓝色版长岛冰茶：用蓝橙力娇酒代替橙皮利口酒，用雪碧或七喜代替可乐。"],
       tags: ["Citrusy", "Fizzy", "Highball"],
-      flavor: { sweet: 3, sour: 2, bitter: 0, strong: 5, refreshing: 3 }
+      flavor: { sweet: 3, sour: 2, bitter: 0, strong: 5, refreshing: 4 }
     },
     {
       id: "travel-around-the-world",
@@ -540,7 +546,7 @@ window.BAR = {
         "滤入装满冰的高球杯，加满雪碧或七喜。"
       ],
       tags: ["Fruity", "Fizzy", "Highball"],
-      flavor: { sweet: 4, sour: 1, bitter: 0, strong: 4, refreshing: 3 }
+      flavor: { sweet: 4, sour: 1, bitter: 0, strong: 4, refreshing: 4 }
     },
     {
       id: "pina-colada",
@@ -562,7 +568,7 @@ window.BAR = {
         "倒入大杯，配吸管。",
         "用樱桃或菠萝角装饰。"
       ],
-      tags: ["Tropical", "Fruity"],
+      tags: ["Tropical", "Fruity", "Creamy"],
       flavor: { sweet: 4, sour: 1, bitter: 0, strong: 2, refreshing: 4 }
     },
     {
@@ -620,7 +626,7 @@ window.BAR = {
         "倒入白朗姆酒，加满苏打水，轻轻搅拌。",
         "用薄荷或青柠片装饰。"
       ],
-      tags: ["Herbal", "Citrusy", "Fizzy", "Muddled", "Highball"],
+      tags: ["Herbal", "Citrusy", "Fizzy", "Muddled", "Highball", "Batchable"],
       flavor: { sweet: 3, sour: 3, bitter: 0, strong: 2, refreshing: 5 }
     },
     {
@@ -674,7 +680,7 @@ window.BAR = {
       ],
       steps: ["Fill a mule mug with ice.", "Add the vodka and lime juice, top with ginger beer and stir.", "Garnish with a lime slice."],
       stepsZh: ["骡子杯装满冰。", "加入伏特加和青柠汁，加满姜汁啤酒，搅拌。", "用一片青柠装饰。"],
-      tags: ["Spiced", "Citrusy", "Fizzy", "Easy to make"],
+      tags: ["Spiced", "Citrusy", "Fizzy", "Easy to make", "Batchable"],
       flavor: { sweet: 2, sour: 2, bitter: 1, strong: 2, refreshing: 5 }
     },
     {
@@ -719,7 +725,7 @@ window.BAR = {
         "滤入冰过的碟形杯。",
         "放一颗 Amarena 樱桃装饰。"
       ],
-      tags: ["Spirit-forward", "Bittersweet", "Neat"],
+      tags: ["Spirit-forward", "Bittersweet", "Straight Up"],
       flavor: { sweet: 3, sour: 0, bitter: 2, strong: 5, refreshing: 0 }
     },
     {
@@ -742,8 +748,8 @@ window.BAR = {
         "滤入冰过的碟形杯。",
         "用一片橙皮装饰。"
       ],
-      tags: ["Bittersweet", "Spirit-forward", "Neat"],
-      flavor: { sweet: 2, sour: 0, bitter: 4, strong: 4, refreshing: 0 }
+      tags: ["Bittersweet", "Spirit-forward", "Straight Up"],
+      flavor: { sweet: 1, sour: 0, bitter: 4, strong: 4, refreshing: 0 }
     },
     {
       id: "mai-tai",
@@ -784,7 +790,7 @@ window.BAR = {
       ],
       steps: ["Shake with ice.", "Strain into a coupe.", "Garnish with a lime wheel."],
       stepsZh: ["加冰摇匀。", "滤入碟形杯。", "用一片青柠装饰。"],
-      tags: ["Citrusy", "Sour", "Neat"],
+      tags: ["Citrusy", "Sour", "Straight Up"],
       flavor: { sweet: 2, sour: 4, bitter: 0, strong: 3, refreshing: 4 }
     },
     {
@@ -799,7 +805,7 @@ window.BAR = {
       ],
       steps: ["Shake with ice.", "Strain into a coupe.", "Garnish with a lime wheel."],
       stepsZh: ["加冰摇匀。", "滤入碟形杯。", "用一片青柠装饰。"],
-      tags: ["Citrusy", "Sour", "Neat"],
+      tags: ["Citrusy", "Sour", "Straight Up"],
       flavor: { sweet: 2, sour: 3, bitter: 0, strong: 3, refreshing: 4 }
     },
     {
@@ -823,7 +829,7 @@ window.BAR = {
         "滤入装满冰的高球杯，加满苏打水或汤力水。",
         "用一片柠檬或一颗马拉斯奇诺樱桃装饰。"
       ],
-      tags: ["Citrusy", "Fizzy", "Highball", "Easy to make"],
+      tags: ["Citrusy", "Fizzy", "Highball"],
       flavor: { sweet: 2, sour: 3, bitter: 0, strong: 2, refreshing: 5 }
     },
     {
@@ -850,8 +856,8 @@ window.BAR = {
         "滤入碟形杯。",
         "用一块青柠角装饰。"
       ],
-      tags: ["Citrusy", "Sour", "Neat"],
-      flavor: { sweet: 2, sour: 4, bitter: 0, strong: 3, refreshing: 4 }
+      tags: ["Citrusy", "Sour", "Straight Up"],
+      flavor: { sweet: 3, sour: 4, bitter: 0, strong: 3, refreshing: 4 }
     },
     {
       id: "mimosa",
@@ -864,7 +870,7 @@ window.BAR = {
       ],
       steps: ["Pour the orange juice into a flute.", "Top with sparkling wine.", "Garnish with an orange wheel."],
       stepsZh: ["把橙汁倒入香槟杯。", "加满起泡酒。", "用一片橙子装饰。"],
-      tags: ["Fruity", "Citrusy", "Fizzy", "Easy to make"],
+      tags: ["Fruity", "Citrusy", "Spritz", "Easy to make"],
       flavor: { sweet: 3, sour: 2, bitter: 0, strong: 1, refreshing: 5 }
     },
     {
@@ -888,7 +894,7 @@ window.BAR = {
         "用一块青柠角装饰。"
       ],
       tags: ["Fruity", "Fizzy", "Highball", "Easy to make", "University Party Drink"],
-      flavor: { sweet: 5, sour: 1, bitter: 0, strong: 2, refreshing: 4 }
+      flavor: { sweet: 5, sour: 1, bitter: 0, strong: 1, refreshing: 4 }
     },
     {
       id: "white-freezie",
@@ -911,7 +917,7 @@ window.BAR = {
         "用一块青柠角装饰。"
       ],
       tags: ["Fruity", "Fizzy", "Highball", "Easy to make", "University Party Drink"],
-      flavor: { sweet: 5, sour: 1, bitter: 0, strong: 2, refreshing: 4 }
+      flavor: { sweet: 5, sour: 1, bitter: 0, strong: 1, refreshing: 4 }
     },
     {
       id: "aperol-spritz",
@@ -935,13 +941,13 @@ window.BAR = {
       ],
       tips: ["Swap the Aperol for Campari, Amaro Nonino, Amaro Montenegro and so on to make other spritzes."],
       tipsZh: ["把阿佩罗换成金巴利、诺尼诺苦酒、蒙特内罗苦酒等，就能做出别的 Spritz。"],
-      tags: ["Bittersweet", "Fizzy", "Easy to make"],
-      flavor: { sweet: 3, sour: 1, bitter: 3, strong: 1, refreshing: 5 }
+      tags: ["Bittersweet", "Spritz", "Easy to make"],
+      flavor: { sweet: 3, sour: 1, bitter: 2, strong: 1, refreshing: 5 }
     },
     {
       id: "hugo-spritz",
       name: "Hugo Spritz", zh: "雨果气泡酒",
-      method: "Pour", glass: "Wine", ice: "Fill the glass",
+      method: "Muddle & pour", glass: "Wine", ice: "Fill the glass",
       ingredients: [
         { id: "st_germain", amt: [1, 1.5], unit: "oz" },
         { id: "sparkling_wine", amt: 4, unit: "oz" },
@@ -950,18 +956,18 @@ window.BAR = {
         { id: "mint", label: "Mint leaves", labelZh: "薄荷叶", garnish: true }
       ],
       steps: [
-        "Put the mint leaves and ice in a wine glass.",
+        "Gently muddle the mint leaves in a wine glass, then fill it with ice.",
         "Pour in the St-Germain, then the sparkling wine.",
         "Top with soda water and stir gently.",
         "Garnish with mint leaves."
       ],
       stepsZh: [
-        "把薄荷叶和冰块放入葡萄酒杯。",
+        "在葡萄酒杯里轻轻捣压薄荷叶，再加满冰块。",
         "倒入圣哲曼，再倒入起泡酒。",
         "加满苏打水，轻轻搅拌。",
         "用薄荷叶装饰。"
       ],
-      tags: ["Floral", "Herbal", "Fizzy", "Easy to make"],
+      tags: ["Floral", "Herbal", "Spritz", "Easy to make"],
       flavor: { sweet: 3, sour: 1, bitter: 0, strong: 1, refreshing: 5 }
     },
     {
@@ -975,7 +981,7 @@ window.BAR = {
       ],
       steps: ["Pour the raspberry liqueur into a flute.", "Top with sparkling wine.", "Garnish with fresh raspberries."],
       stepsZh: ["把覆盆子利口酒倒入香槟杯。", "加满起泡酒。", "用新鲜覆盆子装饰。"],
-      tags: ["Fruity", "Fizzy", "Easy to make"],
+      tags: ["Fruity", "Spritz", "Easy to make"],
       flavor: { sweet: 3, sour: 1, bitter: 0, strong: 1, refreshing: 4 }
     },
     {
@@ -999,8 +1005,8 @@ window.BAR = {
         "滤入香槟杯，加满起泡酒，轻轻搅拌。",
         "用一条柠檬皮卷装饰。"
       ],
-      tags: ["Citrusy", "Fizzy", "Neat"],
-      flavor: { sweet: 2, sour: 3, bitter: 0, strong: 3, refreshing: 5 }
+      tags: ["Citrusy", "Spritz", "Straight Up"],
+      flavor: { sweet: 2, sour: 4, bitter: 0, strong: 3, refreshing: 5 }
     },
     {
       id: "oaxaca-old-fashioned",
@@ -1027,6 +1033,7 @@ window.BAR = {
     {
       id: "banana-old-fashioned",
       name: "Banana Old Fashioned", zh: "香蕉古典",
+      blurb: "~ Banana banana banana terracotta… ~",
       method: "Stir", glass: "Rocks", ice: "1 large cube",
       ingredients: [
         { any: ["bourbon", "canadian_whisky"], amt: 2, unit: "oz", label: "Whisky", labelZh: "威士忌", choices: true },
@@ -1058,12 +1065,12 @@ window.BAR = {
       steps: ["Stir the gin, Campari and sweet vermouth in a rocks glass with 1 large ice cube."],
       stepsZh: ["把金酒、金巴利和甜味美思倒入放了 1 块大冰块的古典杯，搅拌。"],
       tags: ["Bittersweet", "Spirit-forward", "Equal parts", "Rocks", "Easy to make"],
-      flavor: { sweet: 2, sour: 0, bitter: 4, strong: 4, refreshing: 0 }
+      flavor: { sweet: 1, sour: 0, bitter: 5, strong: 4, refreshing: 0 }
     },
     {
       id: "fluffy-duck",
       name: "Fluffy Duck", zh: "绒毛鸭",
-      method: "Shake & top", glass: "Highball", ice: "Fill the glass",
+      method: "Shake & top", glass: "Rocks or highball", ice: "Fill the glass",
       ingredients: [
         { id: "gin", amt: 1, unit: "oz" },
         { id: "advocaat", amt: 1, unit: "oz" },
@@ -1074,15 +1081,15 @@ window.BAR = {
       ],
       steps: [
         "Shake the gin, advocaat, triple sec and orange juice with ice.",
-        "Strain into a highball glass filled with ice and top with soda water.",
+        "Strain into a glass filled with ice and top with soda water.",
         "Garnish with an orange slice."
       ],
       stepsZh: [
         "把金酒、蛋黄利口酒、橙皮利口酒和橙汁加冰摇匀。",
-        "滤入装满冰的高球杯，加满苏打水。",
+        "滤入装满冰的杯子，加满苏打水。",
         "用一片橙子装饰。"
       ],
-      tags: ["Fruity", "Citrusy", "Fizzy", "Highball"],
+      tags: ["Fruity", "Citrusy", "Fizzy", "Highball", "Creamy"],
       flavor: { sweet: 4, sour: 1, bitter: 0, strong: 2, refreshing: 3 }
     },
     {
@@ -1109,11 +1116,12 @@ window.BAR = {
         "用 3–4 滴苦精、一片橙皮或一颗樱桃装饰。"
       ],
       tags: ["Sour", "Citrusy", "Egg white", "Rocks"],
-      flavor: { sweet: 2, sour: 3, bitter: 1, strong: 3, refreshing: 2 }
+      flavor: { sweet: 3, sour: 3, bitter: 1, strong: 3, refreshing: 2 }
     },
     {
       id: "soju-fizz",
       name: "Soju Fizz", zh: "烧酒菲士",
+      blurb: "Ask which flavours we have today!",
       method: "Pour", glass: "Highball", ice: "Fill the glass",
       ingredients: [
         { id: "soju", amt: [2, 4], unit: "oz", label: "Soju (any flavour)", labelZh: "烧酒（任何口味）" },
