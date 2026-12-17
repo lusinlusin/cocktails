@@ -9,7 +9,7 @@
  *   pick    optional name shown in the My Bar picker
  *   pickZh  Chinese name for the My Bar picker and the stock page, when it differs from `zh` (shorter, or "其他…")
  *           — it must still make sense on its own: My Bar can show Chinese only
- *   family  base-spirit family for the filter (Vodka, Gin, Whiskey, Tequila, Mezcal, Rum, Beer, Sparkling wine)
+ *   family  base-spirit family for the filter (Vodka, Gin, Whiskey, Tequila, Mezcal, Rum, Soju, Beer, Sparkling wine)
  *   from    can be made from: owning `sugar` satisfies `simple_syrup`
  *   aka     other ways the steps name it ("tonic"), so the method can highlight it
  *   akaZh   the same for the Chinese steps ("圣哲曼")
@@ -52,6 +52,7 @@ window.BAR = {
     { id: "jamaican_rum", en: "Jamaican rum", zh: "牙买加朗姆酒", pickZh: "牙买加朗姆", cat: "spirit", family: "Rum" },
     { id: "dark_rum", en: "Dark rum", zh: "黑朗姆酒", pickZh: "黑朗姆", cat: "spirit", family: "Rum" },
     { id: "malibu", en: "Malibu coconut rum", zh: "马利宝椰子朗姆酒", pickZh: "马利宝", cat: "spirit", family: "Rum", aka: ["Malibu"], akaZh: ["马利宝"] },
+    { id: "soju", en: "Soju", zh: "烧酒", cat: "spirit", family: "Soju" },
     { id: "cognac", en: "Cognac", zh: "干邑白兰地", pickZh: "干邑", cat: "spirit", akaZh: ["干邑"] },
 
     // Liqueurs & amari
@@ -1083,6 +1084,54 @@ window.BAR = {
       ],
       tags: ["Fruity", "Citrusy", "Fizzy", "Highball"],
       flavor: { sweet: 4, sour: 1, bitter: 0, strong: 2, refreshing: 3 }
+    },
+    {
+      id: "whisky-sour",
+      name: "Whisky Sour", zh: "威士忌酸",
+      method: "Shake", glass: "Rocks", ice: "Fill the glass",
+      ingredients: [
+        { any: ["bourbon", "canadian_whisky", "rye"], amt: 2, unit: "oz", label: "Whisky", labelZh: "威士忌", choices: true },
+        { id: "lemon", amt: 0.75, unit: "oz" },
+        { id: "simple_syrup", amt: 0.75, unit: "oz" },
+        { id: "egg", amt: 1, unit: "whole", label: "Egg white" },
+        { any: ["angostura", "orange_peel", "cherry"], label: "3–4 drops of bitters, orange peel or cherry", labelZh: "3–4 滴苦精、橙皮或樱桃", garnish: true }
+      ],
+      steps: [
+        "Dry-shake the whisky, lemon juice, simple syrup and egg white without ice.",
+        "Add ice and shake again.",
+        "Strain into a rocks glass filled with ice.",
+        "Garnish with 3–4 drops of bitters, an orange peel or a cherry."
+      ],
+      stepsZh: [
+        "把威士忌、柠檬汁、简单糖浆和蛋清不加冰干摇。",
+        "加冰再摇匀。",
+        "滤入装满冰的古典杯。",
+        "用 3–4 滴苦精、一片橙皮或一颗樱桃装饰。"
+      ],
+      tags: ["Sour", "Citrusy", "Egg white", "Rocks"],
+      flavor: { sweet: 2, sour: 3, bitter: 1, strong: 3, refreshing: 2 }
+    },
+    {
+      id: "soju-fizz",
+      name: "Soju Fizz", zh: "烧酒菲士",
+      method: "Pour", glass: "Highball", ice: "Fill the glass",
+      ingredients: [
+        { id: "soju", amt: [2, 4], unit: "oz", label: "Soju (any flavour)", labelZh: "烧酒（任何口味）" },
+        { any: ["tonic", "lemon_lime_soda"], unit: "top", label: "Tonic or Sprite / 7UP", labelZh: "汤力水或雪碧 / 七喜" },
+        { id: "lime_wedge", label: "Lime wedge", labelZh: "青柠角", garnish: true }
+      ],
+      steps: [
+        "Pour the soju into a highball glass filled with ice.",
+        "Top with tonic or Sprite / 7UP.",
+        "Garnish with a lime wedge."
+      ],
+      stepsZh: [
+        "把烧酒倒入装满冰的高球杯。",
+        "加满汤力水或雪碧 / 七喜。",
+        "用一块青柠角装饰。"
+      ],
+      tags: ["Fizzy", "Highball", "Easy to make"],
+      flavor: { sweet: 3, sour: 1, bitter: 1, strong: 1, refreshing: 5 }
     }
   ]
 };

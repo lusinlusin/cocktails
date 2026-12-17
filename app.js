@@ -11,7 +11,7 @@
     ["pantry", "Pantry"], ["garnish", "Garnish"]
   ];
   const FLAVORS = [["sweet", "Sweet", "甜"], ["sour", "Sour", "酸"], ["bitter", "Bitter", "苦"], ["strong", "Strong", "烈"], ["refreshing", "Refreshing", "清爽"]];
-  const FAMILIES = ["Vodka", "Gin", "Whiskey", "Tequila", "Mezcal", "Rum", "Beer", "Sparkling wine"];
+  const FAMILIES = ["Vodka", "Gin", "Whiskey", "Tequila", "Mezcal", "Rum", "Soju", "Beer", "Sparkling wine"];
 
   /* My Bar lives in this browser's localStorage. A ?have= link shows someone else's bar
      without touching yours; it only becomes yours once you change a selection. */
