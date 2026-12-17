@@ -283,7 +283,7 @@ window.BAR = {
     },
     {
       id: "sambuca-summer",
-      name: "Sambuca Summer", zh: "森布卡之夏", badge: "snow",
+      name: "Sambuca Summer", zh: "森布卡之夏",
       method: "Pour", glass: "Highball",
       ingredients: [
         { id: "tequila", amt: 2, unit: "oz" },
