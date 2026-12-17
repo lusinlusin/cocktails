@@ -335,6 +335,13 @@ small { font-size: .78em; color: var(--muted); }
 .map-note { margin: 10px 0 0; font-size: 12.5px; color: var(--muted); }
 .map-bar[hidden] { display: none; }
 /* the snowflake & lightning switch: grey when off, in their own colours when on */
+/* − / + zoom, on computers (phones pinch) */
+.map-zoom { margin-left: auto; display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.map-zoom button { background: none; border: 0; width: 30px; padding: 3px 0; font-size: 15px; line-height: 1.2; color: var(--muted); cursor: pointer; }
+.map-zoom button + button { border-left: 1px solid var(--line); }
+.map-zoom button:hover:not(:disabled) { color: var(--ink); background: var(--tint); }
+.map-zoom button:disabled { color: var(--faint); opacity: .5; cursor: default; }
+.map-zoom + .map-marks { margin-left: 0; }
 .map-marks { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; background: none; color: var(--faint); cursor: pointer; }
 .map-marks:hover { border-color: var(--faint); }
 .map-marks svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }

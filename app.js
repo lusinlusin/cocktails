@@ -996,18 +996,19 @@
 
     // Above the map: the way back out of a quadrant, and the My Bar key. Below: what to do next.
     const icon = k => `<svg class="${k}" viewBox="0 0 24 24" aria-hidden="true">${BADGES[k].svg}</svg>`;
+    const touch = matchMedia("(hover: none)").matches;
     const bar = (zq || pv ? `<button class="link" id="mapAll">← All 全部</button>` : "")
       + (barOn ? `<span class="map-legend"><span class="k ok">Ready to make</span><span class="k one">One away</span><span class="k far">Further</span></span>` : "")
+      + (zq || touch ? "" : `<span class="map-zoom" role="group" aria-label="Zoom"><button data-mzoom="out" aria-label="Zoom out" title="Zoom out"${pv ? "" : " disabled"}>−</button><button data-mzoom="in" aria-label="Zoom in" title="Zoom in"${pv && pv.k >= MAP_MAX - 0.01 ? " disabled" : ""}>+</button></span>`)
       + `<button class="map-marks${mapMarks ? " on" : ""}" id="mapMarks" aria-pressed="${mapMarks}" title="Snowflake & lightning">${icon("snow")}${icon("bolt")}<span class="sr">Show snowflake and lightning marks</span></button>`;
     $("#mapBar").innerHTML = bar;
     $("#mapBar").hidden = !bar;
     const unnamed = shown.filter(p => p.on && !p.label).length;
-    const touch = matchMedia("(hover: none)").matches;
     $("#mapNote").textContent = [
       zq ? `${shown.length} ${shown.length === 1 ? "drink" : "drinks"} here.`
         : pv ? (touch ? "Drag to look around; pinch in, or ← All, to go back." : "Drag to look around; ← All goes back.")
-        : unnamed ? `${unnamed} more ${unnamed === 1 ? "name" : "names"} show when you zoom in: ${touch ? "pinch the map, or " : ""}pick a corner's name.`
-        : `${touch ? "Pinch the map or pick" : "Pick"} a corner's name to zoom in.`,
+        : unnamed ? `${unnamed} more ${unnamed === 1 ? "name" : "names"} show when you zoom in: ${touch ? "pinch the map, or " : "use + above the map, or "}pick a corner's name.`
+        : `${touch ? "Pinch the map or pick" : "Use + or pick"} a corner's name to zoom in.`,
       pts.every(p => p.on) ? "" : pts.some(p => todayOf(p.r)?.lv === 0) ? "Faded dots aren't on today's menu or don't match your filters." : "Faded dots don't match your current filters."
     ].filter(Boolean).join(" ");
 
@@ -1044,10 +1045,15 @@
     armedDot = null;
   }
 
-  // Pinch the map to zoom anywhere (on a computer: trackpad pinch, or ctrl + scroll); once zoomed, drag to look around.
+  // Pinch the map to zoom anywhere (on a computer: trackpad pinch, − / + above the map, or ⌘ / Ctrl + scroll); once zoomed, drag to look around.
   // While fingers move, the drawing is only stretched; when they lift, the map is drawn again at the new size,
   // so the names are placed again and more of them fit. The quadrant zoom (a corner's name) works as before.
   const mg = { ptrs: new Map(), g: null, live: null, box: null, wheelT: 0 };
+  // is Ctrl or ⌘ physically held? (a trackpad pinch also reports ctrlKey, without the key)
+  let mgKeyHeld = false;
+  window.addEventListener("keydown", e => { if (e.key === "Control" || e.key === "Meta") mgKeyHeld = true; });
+  window.addEventListener("keyup", e => { if (e.key === "Control" || e.key === "Meta") mgKeyHeld = false; });
+  window.addEventListener("blur", () => { mgKeyHeld = false; });
   const WHOLE = { fx: 0, fy: 0, k: 1 };
   const mgSize = () => { const s = mg.box.querySelector("svg"); return [s.width.baseVal.value, s.height.baseVal.value]; };
   const mgAt = e => { const r = mg.box.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
@@ -1090,10 +1096,16 @@
     box.addEventListener("gesturechange", e => { e.preventDefault(); if (mg.g?.at) mgShow(mgClamp(mgZoom(mg.g.v, mg.g.v.k * e.scale, mg.g.at, mg.g.at))); });
     box.addEventListener("gestureend", e => { e.preventDefault(); if (mg.g?.at) mgFinish(); });
     box.addEventListener("wheel", e => {
-      if (!e.ctrlKey || mapZoom) return; // trackpad pinch arrives as ctrl + scroll
+      // a trackpad pinch arrives as ctrl + scroll; a mouse wheel zooms with Ctrl or, on a Mac, ⌘
+      if (!(e.ctrlKey || e.metaKey) || mapZoom) return;
       e.preventDefault();
+      // Wheels report in pixels, lines or pages, and a Mac mouse notch (about 4) is far smaller than a Windows one (100):
+      // with a key held, each notch zooms a clear step; a trackpad pinch (no key held) follows the fingers smoothly.
+      const px = e.deltaY * (e.deltaMode === 1 ? 20 : e.deltaMode === 2 ? 400 : 1);
+      const keyed = e.metaKey || mgKeyHeld;
+      const d = Math.sign(px) * Math.min(40, Math.max(keyed ? 15 : 0, Math.abs(px)));
       mg.box = box; const v0 = mg.live || mapView || WHOLE, at = mgAt(e);
-      mgShow(mgClamp(mgZoom(v0, v0.k * Math.exp(-e.deltaY / 100), at, at)));
+      mgShow(mgClamp(mgZoom(v0, v0.k * Math.exp(-d / 60), at, at)));
       clearTimeout(mg.wheelT); mg.wheelT = setTimeout(mgFinish, 160);
     }, { passive: false });
   }
@@ -1108,6 +1120,12 @@
       mgShow(mgClamp(mgZoom(g.v, g.v.k, g.p[0], p[0])));
     }
   });
+  // the − / + buttons: zoom around the middle of what's in view
+  function mapZoomBy(f) {
+    mg.box = $("#map"); if (!mg.box) return;
+    const [W, H] = mgSize(), c = { x: W / 2, y: H / 2 }, v0 = mapView || WHOLE, v = mgClamp(mgZoom(v0, v0.k * f, c, c));
+    mapView = v.k > 1.02 ? v : null; drawMap();
+  }
   const mgUp = e => { if (!mg.ptrs.delete(e.pointerId)) return; if (mg.ptrs.size) mgBegin(); else mgFinish(); };
   window.addEventListener("pointerup", mgUp);
   window.addEventListener("pointercancel", mgUp);
@@ -1567,6 +1585,7 @@
       returnToMap = true; location.hash = "/" + d.map;
     }
     else if (d.zoom) { e.preventDefault(); mapZoom = d.zoom; mapView = null; drawMap(); }
+    else if (d.mzoom) mapZoomBy(d.mzoom === "in" ? 1.6 : 1 / 1.6);
     else if (t.id === "mapAll") { mapZoom = null; mapView = null; drawMap(); }
     else if (t.id === "mapMarks") { mapMarks = !mapMarks; try { localStorage.setItem(MARKS_KEY, mapMarks ? "1" : "0"); } catch { /* storage blocked */ } drawMap(); }
     else if (t.id === "pickBtn") location.hash = "pick";
