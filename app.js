@@ -17,6 +17,7 @@
      without touching yours; it only becomes yours once you change a selection. */
   const KEY = "cocktail.have";
   const LANG_KEY = "cocktail.methodLang"; // "en" or "zh": which language the Method section shows
+  const BAR_LANG_KEY = "cocktail.barLang";  // "en" or "zh": My Bar's ingredient names, one language at a time
   const DRAFT_KEY = "cocktail.stockDraft";
   const SORT_KEY = "cocktail.sort";         // how the menu is ordered: menu | base | signature
   const VIEW_KEY = "cocktail.view";         // grid (cards) or list  // the stock page's unsent edits, on this device
@@ -26,7 +27,7 @@
   const known = ids => ids.filter(id => ING[id]);
   const sharedParam = new URLSearchParams(location.search).get("have");
 
-  const state = { have: new Set(), shared: sharedParam != null, q: "", base: null, tags: new Set(), openRows: new Set(), today: null, published: null, todayOnly: localStorage.getItem(TODAY_ONLY_KEY) !== "0", draft: null, lang: localStorage.getItem(LANG_KEY) === "zh" ? "zh" : "en", flavor: {}, unit: "oz", servings: 1 };
+  const state = { have: new Set(), shared: sharedParam != null, q: "", base: null, tags: new Set(), openRows: new Set(), today: null, published: null, todayOnly: localStorage.getItem(TODAY_ONLY_KEY) !== "0", draft: null, lang: localStorage.getItem(LANG_KEY) === "zh" ? "zh" : "en", barLang: localStorage.getItem(BAR_LANG_KEY) === "zh" ? "zh" : "en", flavor: {}, unit: "oz", servings: 1 };
   known(state.shared ? sharedParam.split(",") : loadBar()).forEach(id => state.have.add(id));
 
   const $ = s => document.querySelector(s);
@@ -125,13 +126,16 @@
 
   /* ---------- picker ---------- */
   function renderPicker() {
+    const zh = state.barLang === "zh";
     $("#picker").innerHTML = CATS.map(([cat, label]) => {
       const items = ingredients.filter(i => i.cat === cat);
       if (!items.length) return "";
       return `<div class="pick-group"><h3>${label}</h3><div class="chips">${items.map(i =>
-        `<button class="chip ing ${state.have.has(i.id) ? "on" : ""}" data-ing="${i.id}">${esc(i.pick || i.en)}<small>${esc(i.pickZh || i.zh)}</small></button>`
+        // one language at a time (the EN / 中文 switch); the other shows on hover
+        `<button class="chip ing ${state.have.has(i.id) ? "on" : ""}" data-ing="${i.id}"${zh ? ' lang="zh"' : ""} title="${esc(zh ? i.pick || i.en : i.pickZh || i.zh)}">${esc(zh ? i.pickZh || i.zh : i.pick || i.en)}</button>`
       ).join("")}</div></div>`;
     }).join("");
+    document.querySelectorAll("[data-barlang]").forEach(b => { const on = b.dataset.barlang === state.barLang; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
     const n = state.have.size;
     $("#barCount").textContent = n ? `${n} selected` : "";
     $("#barBtnCount").textContent = n ? ` · ${n}` : "";
@@ -1557,6 +1561,7 @@
     else if (t.id === "partyLink") shareOrCopy(t, { title: "Party shopping list", url: partyLink() }, "Link copied 已复制");
     else if (t.id === "barBtn") { state.barOpen = !state.barOpen; try { localStorage.setItem(BAR_KEY, state.barOpen ? "1" : "0"); } catch { /* storage blocked */ } applyBar(); spySoon(); }
     else if (d.ing) { state.have.has(d.ing) ? state.have.delete(d.ing) : state.have.add(d.ing); barChanged(); }
+    else if (d.barlang) { state.barLang = d.barlang; try { localStorage.setItem(BAR_LANG_KEY, d.barlang); } catch { /* storage blocked */ } renderPicker(); }
     else if (d.stock) setStock(d.stock, +d.lv);
     else if (d.all) { state.draft = new Map(+d.all ? ingredients.map(i => [i.id, +d.all]) : []); saveDraft(); renderStock(); }
     else if (t.id === "stockReset") { state.draft = publishedMap(); try { localStorage.removeItem(DRAFT_KEY); } catch { /* storage blocked */ } renderStock(); }

@@ -7,7 +7,8 @@
  *   cat     picker group: spirit | liqueur | beer | wine | bitters | syrup | fresh | mixer | pantry | garnish
  *   parent  "is a kind of": owning `bourbon` satisfies a recipe asking for `whiskey`
  *   pick    optional name shown in the My Bar picker
- *   pickZh  shorter Chinese name for the My Bar picker (the full `zh` still shows in recipes)
+ *   pickZh  Chinese name for the My Bar picker and the stock page, when it differs from `zh` (shorter, or "其他…")
+ *           — it must still make sense on its own: My Bar can show Chinese only
  *   family  base-spirit family for the filter (Vodka, Gin, Whiskey, Tequila, Mezcal, Rum, Beer, Sparkling wine)
  *   from    can be made from: owning `sugar` satisfies `simple_syrup`
  *   aka     other ways the steps name it ("tonic"), so the method can highlight it
@@ -38,13 +39,13 @@ window.BAR = {
     // Spirits
     { id: "vodka", en: "Vodka", zh: "伏特加", cat: "spirit", family: "Vodka" },
     { id: "gin", en: "Gin", zh: "金酒", cat: "spirit", family: "Gin" },
-    { id: "whiskey", en: "Whiskey", zh: "威士忌", pick: "Other whiskey", cat: "spirit", family: "Whiskey" },
-    { id: "bourbon", en: "Bourbon", zh: "波本威士忌", pickZh: "波本", cat: "spirit", parent: "whiskey", family: "Whiskey" },
-    { id: "rye", en: "Rye whiskey", zh: "黑麦威士忌", pickZh: "黑麦", cat: "spirit", parent: "whiskey", family: "Whiskey" },
+    { id: "whiskey", en: "Whiskey", zh: "威士忌", pick: "Other whiskey", pickZh: "其他威士忌", cat: "spirit", family: "Whiskey" },
+    { id: "bourbon", en: "Bourbon", zh: "波本威士忌", cat: "spirit", parent: "whiskey", family: "Whiskey" },
+    { id: "rye", en: "Rye whiskey", zh: "黑麦威士忌", cat: "spirit", parent: "whiskey", family: "Whiskey" },
     { id: "fireball", en: "Fireball", zh: "火球肉桂威士忌", pickZh: "火球威士忌", cat: "spirit", family: "Whiskey" },
     { id: "japanese_whisky", en: "Japanese whisky", zh: "日本威士忌", cat: "spirit", parent: "whiskey", family: "Whiskey" },
-    { id: "canadian_whisky", en: "Canadian whisky", zh: "加拿大威士忌", pickZh: "加拿大", cat: "spirit", parent: "whiskey", family: "Whiskey", aka: ["whisky"], akaZh: ["威士忌"] },
-    { id: "tequila", en: "Silver tequila", zh: "银标龙舌兰", pickZh: "龙舌兰", cat: "spirit", family: "Tequila", aka: ["tequila"], akaZh: ["龙舌兰"] },
+    { id: "canadian_whisky", en: "Canadian whisky", zh: "加拿大威士忌", cat: "spirit", parent: "whiskey", family: "Whiskey", aka: ["whisky"], akaZh: ["威士忌"] },
+    { id: "tequila", en: "Silver tequila", zh: "银标龙舌兰", cat: "spirit", family: "Tequila", aka: ["tequila"], akaZh: ["龙舌兰"] },
     { id: "reposado_tequila", en: "Reposado tequila", zh: "微陈龙舌兰", cat: "spirit", family: "Tequila" },
     { id: "mezcal", en: "Mezcal", zh: "梅斯卡尔", cat: "spirit", family: "Mezcal" },
     { id: "white_rum", en: "White rum", zh: "白朗姆酒", pickZh: "白朗姆", cat: "spirit", family: "Rum" },
@@ -58,8 +59,8 @@ window.BAR = {
     { id: "st_germain", en: "St-Germain", zh: "圣哲曼接骨木花利口酒", pickZh: "接骨木花利口酒", cat: "liqueur", akaZh: ["圣哲曼"] },
     { id: "aperol", en: "Aperol", zh: "阿佩罗", cat: "liqueur" },
     { id: "campari", en: "Campari", zh: "金巴利", cat: "liqueur" },
-    { id: "amaro", en: "Amaro", zh: "意式苦酒", pick: "Other amaro", cat: "liqueur" },
-    { id: "amaro_nonino", en: "Amaro Nonino", zh: "诺尼诺苦酒", pickZh: "诺尼诺", cat: "liqueur", parent: "amaro" },
+    { id: "amaro", en: "Amaro", zh: "意式苦酒", pick: "Other amaro", pickZh: "其他意式苦酒", cat: "liqueur" },
+    { id: "amaro_nonino", en: "Amaro Nonino", zh: "诺尼诺苦酒", cat: "liqueur", parent: "amaro" },
     { id: "sambuca", en: "Sambuca", zh: "森布卡茴香酒", pickZh: "茴香酒", cat: "liqueur", akaZh: ["森布卡"] },
     { id: "melon_liqueur", en: "Melon liqueur", zh: "蜜瓜利口酒", pickZh: "蜜瓜酒", cat: "liqueur" },
     { id: "blue_curacao", en: "Blue curaçao", zh: "蓝橙力娇酒", pickZh: "蓝橙酒", cat: "liqueur" },
@@ -77,7 +78,7 @@ window.BAR = {
     { id: "sparkling_wine", en: "Sparkling wine", zh: "起泡酒", cat: "wine", family: "Sparkling wine" },
 
     // Bitters
-    { id: "angostura", en: "Angostura bitters", zh: "安高天娜苦精", pickZh: "安高天娜", cat: "bitters", aka: ["bitters"], akaZh: ["苦精"] },
+    { id: "angostura", en: "Angostura bitters", zh: "安高天娜苦精", cat: "bitters", aka: ["bitters"], akaZh: ["苦精"] },
     { id: "orange_bitters", en: "Orange bitters", zh: "橙味苦精", cat: "bitters" },
     { id: "cocoa_bitters", en: "Cocoa bitters", zh: "可可苦精", cat: "bitters" },
 
