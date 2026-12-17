@@ -1,6 +1,6 @@
 {
   "on": true,
-  "updated": "2026-12-17T03:47:07Z",
+  "updated": "2026-12-17T18:20:32Z",
   "have": [
     "advocaat",
     "agave",
@@ -53,6 +53,7 @@
     "salt",
     "sambuca",
     "simple_syrup",
+    "soju",
     "sparkling_wine",
     "st_germain",
     "stella",
