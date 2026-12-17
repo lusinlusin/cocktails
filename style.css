@@ -266,7 +266,7 @@ small { font-size: .78em; color: var(--muted); }
 .ing-list .nm { flex: 1; }
 /* Chinese sits on the same line, after the English; a long pair wraps as one phrase */
 .ing-list .nm small { display: inline-block; }
-/* the options under a "choose any one" line (Spirit + Soda) */
+/* the options under a "choose any one" line (Highball) */
 .ing-list .choices { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 3px; font-size: 12.5px; color: var(--ink); }
 .ing-list .choices small { color: var(--muted); }
 .ing-list .choices .dim { color: var(--faint); text-decoration: line-through; text-decoration-color: var(--faint); }

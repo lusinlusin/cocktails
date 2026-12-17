@@ -95,6 +95,7 @@ window.BAR = {
     { id: "club_soda", en: "Club soda", zh: "苏打水", cat: "mixer", aka: ["soda water"] },
     { id: "cola", en: "Cola", zh: "可乐", cat: "mixer" },
     { id: "ginger_beer", en: "Ginger beer", zh: "姜汁啤酒", cat: "mixer" },
+    { id: "ginger_ale", en: "Ginger ale", zh: "干姜水", cat: "mixer" },
     { id: "red_bull", en: "Red Bull", zh: "红牛", cat: "mixer" },
     { id: "lemon_lime_soda", en: "Sprite / 7UP", zh: "雪碧 / 七喜", cat: "mixer", aka: ["Sprite", "7UP"], akaZh: ["雪碧", "七喜"] },
 
@@ -557,12 +558,12 @@ window.BAR = {
     },
     {
       // any one spirit and any one soda: on the menu whenever the bar has one of each
-      id: "spirit-and-soda",
-      name: "Spirit + Soda", zh: "烈酒 + 汽水", base: "Any spirit",
+      id: "highball",
+      name: "Highball", zh: "高球", base: "Any spirit",
       method: "Pour", glass: "Highball", ice: "Fill the glass",
       ingredients: [
-        { any: ["gin", "vodka", "white_rum", "whiskey", "tequila"], amt: 50, unit: "ml", label: "Any spirit", labelZh: "任选一种烈酒", choices: true },
-        { any: ["tonic", "club_soda", "cola", "ginger_beer", "lemon_lime_soda"], unit: "top", label: "Any soda", labelZh: "任选一种汽水", choices: true },
+        { any: ["gin", "vodka", "white_rum", "whiskey", "tequila"], amt: [1.5, 2], unit: "oz", label: "Any spirit", labelZh: "任选一种烈酒", choices: true },
+        { any: ["tonic", "club_soda", "cola", "ginger_beer", "ginger_ale", "lemon_lime_soda"], unit: "top", label: "Any soda", labelZh: "任选一种汽水", choices: true },
         { id: "lime_wedge", label: "Lime slice", labelZh: "青柠片", garnish: true }
       ],
       steps: ["Pour the spirit into a highball glass filled with ice.", "Top with the soda and stir gently.", "Garnish with a lime slice."],
