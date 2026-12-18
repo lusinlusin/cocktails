@@ -46,6 +46,7 @@ window.BAR = {
     { id: "fireball", en: "Fireball", zh: "火球肉桂威士忌", pickZh: "火球威士忌", cat: "spirit", family: "Whiskey" },
     { id: "japanese_whisky", en: "Japanese whisky", zh: "日本威士忌", cat: "spirit", parent: "whiskey", family: "Whiskey" },
     { id: "canadian_whisky", en: "Canadian whisky", zh: "加拿大威士忌", cat: "spirit", parent: "whiskey", family: "Whiskey", aka: ["whisky"], akaZh: ["威士忌"] },
+    { id: "irish_whiskey", en: "Irish whiskey", zh: "爱尔兰威士忌", cat: "spirit", parent: "whiskey", family: "Whiskey" },
     { id: "tequila", en: "Silver tequila", zh: "银标龙舌兰", cat: "spirit", family: "Tequila", aka: ["tequila"], akaZh: ["龙舌兰"] },
     { id: "reposado_tequila", en: "Reposado tequila", zh: "微陈龙舌兰", cat: "spirit", family: "Tequila" },
     { id: "mezcal", en: "Mezcal", zh: "梅斯卡尔", cat: "spirit", family: "Mezcal" },
@@ -120,6 +121,8 @@ window.BAR = {
 
     // Pantry
     { id: "sugar", en: "Sugar", zh: "白糖", cat: "pantry" },
+    { id: "honey", en: "Honey", zh: "蜂蜜", cat: "pantry" },
+    { id: "lemon_ginger_tea", en: "Lemon ginger tea", zh: "柠檬姜茶", cat: "pantry", aka: ["tea bags"], akaZh: ["茶包"] },
     { id: "cream_of_coconut", en: "Cream of coconut", zh: "椰浆", cat: "pantry" },
     { id: "coconut_milk", en: "Coconut milk", zh: "椰奶", cat: "pantry" },
     { id: "salt", en: "Salt", zh: "盐", cat: "pantry" },
@@ -134,14 +137,15 @@ window.BAR = {
     { id: "pineapple_wedge", en: "Pineapple wedge", zh: "菠萝角", cat: "garnish" },
     { id: "orange_peel", en: "Orange peel", zh: "橙皮", cat: "garnish", aka: ["orange twist"] },
     { id: "lemon_peel", en: "Lemon peel", zh: "柠檬皮", cat: "garnish", aka: ["lemon twist"], akaZh: ["柠檬皮卷"] },
-    { id: "banana_chips", en: "Banana chips", zh: "香蕉片", cat: "garnish" }
+    { id: "banana_chips", en: "Banana chips", zh: "香蕉片", cat: "garnish" },
+    { id: "cinnamon_stick", en: "Cinnamon stick", zh: "肉桂棒", cat: "garnish" }
   ],
 
   tagGroups: [
     { label: "Style", onCards: true, tags: {   // how it tastes or smells
       "Fruity": "果味", "Citrusy": "柑橘", "Sour": "酸酒", "Tropical": "热带", "Herbal": "草本", "Floral": "花香",
       "Spiced": "香料", "Smoky": "烟熏", "Bittersweet": "苦甜", "Spirit-forward": "酒感重", "Creamy": "奶香",
-      "Fizzy": "气泡", "Spritz": "起泡酒" } },
+      "Fizzy": "气泡", "Spritz": "起泡酒", "Hot": "热饮" } },
     { label: "Other", folded: true, tags: {    // how it's served, made or used; hidden until "More"
       "Straight Up": "不加冰", "Rocks": "加冰", "Highball": "高球", "Easy to make": "易做", "Batchable": "可批量",
       "Equal parts": "等比", "Muddled": "捣压", "Egg white": "蛋白",
@@ -1141,6 +1145,54 @@ window.BAR = {
       ],
       tags: ["Fizzy", "Highball", "Easy to make"],
       flavor: { sweet: 3, sour: 1, bitter: 1, strong: 1, refreshing: 5 }
+    },
+    {
+      id: "lemon-ginger-hot-toddy",
+      name: "Lemon Ginger Hot Toddy", zh: "柠檬姜热托迪", badge: "snow",
+      method: "Pour", glass: "Mug",
+      ingredients: [
+        { id: "irish_whiskey", amt: 1.5, unit: "oz" },
+        { id: "honey", amt: [2, 3], unit: "tsp" },
+        { id: "lemon", amt: [2, 3], unit: "tsp" },
+        { id: "lemon_ginger_tea", amt: 250, unit: "ml", label: "Hot lemon ginger tea (1–2 tea bags)", labelZh: "热柠檬姜茶（1–2 个茶包）" },
+        { any: ["cinnamon_stick", "lemon_wheel"], label: "Cinnamon stick or lemon wheel", labelZh: "肉桂棒或柠檬片", garnish: true }
+      ],
+      steps: [
+        "Brew a hot lemon ginger tea with 1–2 tea bags.",
+        "Add the Irish whiskey, honey and lemon juice, and stir.",
+        "Garnish with a cinnamon stick or a lemon wheel."
+      ],
+      stepsZh: [
+        "用 1–2 个茶包泡一杯热的柠檬姜茶。",
+        "加入爱尔兰威士忌、蜂蜜和柠檬汁，搅匀。",
+        "用肉桂棒或柠檬片装饰。"
+      ],
+      tips: ["Other teas work too. For a classic hot toddy, use hot water instead of tea."],
+      tipsZh: ["换成别的茶也可以；想喝经典的热托迪，就用热水代替茶。"],
+      tags: ["Hot", "Spiced", "Citrusy", "Easy to make"],
+      flavor: { sweet: 3, sour: 2, bitter: 0, strong: 2, refreshing: 1 }
+    },
+    {
+      id: "yuzu-old-fashioned",
+      name: "Yuzu Old Fashioned", zh: "柚子古典", badge: "snow",
+      method: "Stir", glass: "Rocks", ice: "1 large cube",
+      ingredients: [
+        { id: "japanese_whisky", amt: 2, unit: "oz" },
+        { id: "yuzu_syrup", amt: 2, unit: "barspoon" },
+        { id: "orange_bitters", amt: [2, 3], unit: "dash" },
+        { id: "angostura", amt: [1, 2], unit: "dash" },
+        { id: "orange_peel", label: "Orange peel", labelZh: "橙皮", garnish: true }
+      ],
+      steps: [
+        "Stir the Japanese whisky, yuzu syrup, orange bitters and Angostura bitters in a rocks glass with 1 large ice cube.",
+        "Garnish with an orange peel."
+      ],
+      stepsZh: [
+        "把日本威士忌、柚子糖浆、橙味苦精和安高天娜苦精倒入放了 1 块大冰块的古典杯，搅拌。",
+        "用一片橙皮装饰。"
+      ],
+      tags: ["Citrusy", "Spirit-forward", "Rocks"],
+      flavor: { sweet: 3, sour: 1, bitter: 1, strong: 4, refreshing: 1 }
     }
   ]
 };

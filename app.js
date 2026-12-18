@@ -582,7 +582,8 @@
     bottle: '<path d="M14 3.5h4v7l2.5 3.5v12.5h-9V14l2.5-3.5z"/><path d="M11.5 18.5h9"/>',
     hurricane: '<path d="M11 3.5h10c.4 3.6-2 5.4-2 8.4 0 2.6 2.4 4 1.7 6.9-.5 2-2.4 3.1-4.7 3.1s-4.2-1.1-4.7-3.1c-.7-2.9 1.7-4.3 1.7-6.9 0-3-2.4-4.8-2-8.4z"/><path d="M16 21.9v4.6"/><path d="M12 26.5h8"/>',
     pint: '<path d="M9 4h14l-1.6 22.5H10.6z"/><path d="M9.5 9.5h13"/>',
-    "mule mug": '<path d="M7 9.5h14v15a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"/><path d="M21 13h2.5a2 2 0 0 1 2 2v4.5a2 2 0 0 1-2 2H21"/>'
+    "mule mug": '<path d="M7 9.5h14v15a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"/><path d="M21 13h2.5a2 2 0 0 1 2 2v4.5a2 2 0 0 1-2 2H21"/>',
+    mug: '<path d="M7 11h14v13.5a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"/><path d="M21 14h2.5a2 2 0 0 1 2 2v3.5a2 2 0 0 1-2 2H21"/><path d="M11.5 3.5c-1.2 1.4 1.2 2.6 0 4"/><path d="M16.5 3.5c-1.2 1.4 1.2 2.6 0 4"/>'
   };
   function glassIcons(glass) {
     const kinds = glass.toLowerCase().split(/\s+or\s+/);
