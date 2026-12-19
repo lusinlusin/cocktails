@@ -808,11 +808,13 @@
   // sweetness above or below 3 moves a drink 3 steps, each point of sourness/bitterness 1 step.
   // (At 3, a sweet-2 drink with no sourness, like the Old Fashioned, stays drier than a sweet-3 sour,
   // like the Whisky Sour, by more than the per-drink nudge can undo.)
+  // Light ↔ strong works the same way: strength counts 3 times as much as refreshing, so a hot drink
+  // (not refreshing) doesn't read as strong, and a very refreshing Long Island still reads as strong.
   // Rough on purpose: each axis is a score minus its opposite, read as a continuous value, with a small
   // per-drink nudge so drinks with equal scores don't stack. The centre means "balanced".
   const AXES = {
     x: { lo: ["Dry", "干"], hi: ["Sweet", "甜"], at: f => 3 * (f.sweet - 3) - (Math.max(f.sour, f.bitter) - 3) },
-    y: { lo: ["Light", "轻盈"], hi: ["Strong", "烈"], at: f => f.strong - f.refreshing }
+    y: { lo: ["Light", "轻盈"], hi: ["Strong", "烈"], at: f => 3 * (f.strong - 3) - (f.refreshing - 3) }
   };
   const QUADS = [ // [key, left/right, top/bottom, name, Chinese]
     ["lt", -1, 1, "Bold", "浓烈"], ["rt", 1, 1, "Rich", "醇厚"],

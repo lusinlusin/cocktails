@@ -167,7 +167,7 @@ window.BAR = {
       steps: ["Shake with ice, strain into a coupe.", "Serve with fresh lychee or raspberries on a pick."],
       stepsZh: ["加冰摇匀，滤入碟形杯。", "用酒签串上新鲜荔枝或覆盆子装饰后上桌。"],
       tags: ["Fruity", "Straight Up"],
-      flavor: { sweet: 3, sour: 2, bitter: 0, strong: 3, refreshing: 3 }
+      flavor: { sweet: 4, sour: 2, bitter: 0, strong: 4, refreshing: 3 }
     },
     {
       id: "yuzu-cosmo",
@@ -182,7 +182,7 @@ window.BAR = {
       steps: ["Shake with ice, strain into a coupe."],
       stepsZh: ["加冰摇匀，滤入碟形杯。"],
       tags: ["Citrusy", "Fruity", "Straight Up", "Equal parts"],
-      flavor: { sweet: 3, sour: 3, bitter: 1, strong: 3, refreshing: 3 }
+      flavor: { sweet: 3.5, sour: 3, bitter: 1, strong: 3, refreshing: 3 }
     },
     {
       id: "raspberry-gimlet",
@@ -349,7 +349,7 @@ window.BAR = {
       stepsZh: ["杯中装入冰块，约占杯子容量的 1/3–1/2。", "先倒马利宝，再倒菠萝汁，稍微搅一下。"],
       batchZh: "马利宝 : 菠萝汁 = 1 : 2。示例：750 毫升马利宝 + 1.5 升菠萝汁。",
       tags: ["Tropical", "Highball", "Easy to make", "Batchable"],
-      flavor: { sweet: 5, sour: 3, bitter: 0, strong: 0, refreshing: 5 }
+      flavor: { sweet: 5, sour: 2, bitter: 0, strong: 0, refreshing: 5 }
     },
     {
       id: "melon-vodka-spritz",
@@ -812,7 +812,7 @@ window.BAR = {
       steps: ["Shake with ice.", "Strain into a coupe.", "Garnish with a lime wheel."],
       stepsZh: ["加冰摇匀。", "滤入碟形杯。", "用一片青柠装饰。"],
       tags: ["Citrusy", "Sour", "Straight Up"],
-      flavor: { sweet: 2, sour: 3, bitter: 0, strong: 3, refreshing: 4 }
+      flavor: { sweet: 3, sour: 3, bitter: 0, strong: 3, refreshing: 4 }
     },
     {
       id: "tom-collins",
@@ -836,7 +836,7 @@ window.BAR = {
         "用一片柠檬或一颗马拉斯奇诺樱桃装饰。"
       ],
       tags: ["Citrusy", "Fizzy", "Highball"],
-      flavor: { sweet: 2, sour: 3, bitter: 0, strong: 2, refreshing: 5 }
+      flavor: { sweet: 3, sour: 3, bitter: 0, strong: 2, refreshing: 5 }
     },
     {
       id: "margarita",
@@ -1171,7 +1171,7 @@ window.BAR = {
       tips: ["Other teas work too. For a classic hot toddy, use hot water instead of tea."],
       tipsZh: ["换成别的茶也可以；想喝经典的热托迪，就用热水代替茶。"],
       tags: ["Hot", "Spiced", "Citrusy", "Easy to make"],
-      flavor: { sweet: 3, sour: 2, bitter: 0, strong: 2, refreshing: 1 }
+      flavor: { sweet: 3, sour: 2, bitter: 0, strong: 1, refreshing: 1 }
     },
     {
       id: "yuzu-old-fashioned",
