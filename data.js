@@ -1197,7 +1197,7 @@ window.BAR = {
     },
     {
       id: "named-and-almost-famous",
-      name: "Named & Almost Famous", zh: "小有名气",
+      name: "Named & Almost Famous", zh: "小有名气", badge: "snow",
       method: "Shake", glass: "Coupe",
       ingredients: [
         { id: "mezcal", amt: 1, unit: "oz" },
