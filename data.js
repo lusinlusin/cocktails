@@ -182,7 +182,7 @@ window.BAR = {
       steps: ["Shake with ice, strain into a coupe."],
       stepsZh: ["加冰摇匀，滤入碟形杯。"],
       tags: ["Citrusy", "Fruity", "Straight Up", "Equal parts"],
-      flavor: { sweet: 3.5, sour: 3, bitter: 1, strong: 3, refreshing: 3 }
+      flavor: { sweet: 3.5, sour: 3, bitter: 1, strong: 2, refreshing: 3 }
     },
     {
       id: "raspberry-gimlet",
@@ -208,7 +208,7 @@ window.BAR = {
         "用酒签串上覆盆子装饰后上桌。"
       ],
       tags: ["Fruity", "Sour", "Muddled", "Straight Up"],
-      flavor: { sweet: 3, sour: 3, bitter: 0, strong: 3, refreshing: 3 }
+      flavor: { sweet: 3, sour: 3, bitter: 0, strong: 2, refreshing: 3 }
     },
     {
       id: "maple-cinnamon-sour",
