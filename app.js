@@ -804,12 +804,14 @@
   // Four quadrants: dry ↔ sweet across, light ↔ strong up and down.
   // Dry ↔ sweet is whether the sugar wins against the sourness or the bitterness, whichever is stronger,
   // so a sour (Daiquiri) and a bitter drink (Negroni) are both on the dry side, and the balanced
-  // equal-parts Paper Plane sits by the centre. Sweetness counts 1.5 times as much: each point of
-  // sweetness above or below 3 moves a drink 1.5 steps, each point of sourness/bitterness 1 step.
+  // equal-parts Paper Plane sits by the centre. Sweetness counts 3 times as much: each point of
+  // sweetness above or below 3 moves a drink 3 steps, each point of sourness/bitterness 1 step.
+  // (At 3, a sweet-2 drink with no sourness, like the Old Fashioned, stays drier than a sweet-3 sour,
+  // like the Whisky Sour, by more than the per-drink nudge can undo.)
   // Rough on purpose: each axis is a score minus its opposite, read as a continuous value, with a small
   // per-drink nudge so drinks with equal scores don't stack. The centre means "balanced".
   const AXES = {
-    x: { lo: ["Dry", "干"], hi: ["Sweet", "甜"], at: f => 1.5 * (f.sweet - 3) - (Math.max(f.sour, f.bitter) - 3) },
+    x: { lo: ["Dry", "干"], hi: ["Sweet", "甜"], at: f => 3 * (f.sweet - 3) - (Math.max(f.sour, f.bitter) - 3) },
     y: { lo: ["Light", "轻盈"], hi: ["Strong", "烈"], at: f => f.strong - f.refreshing }
   };
   const QUADS = [ // [key, left/right, top/bottom, name, Chinese]
