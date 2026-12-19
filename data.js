@@ -71,6 +71,7 @@ window.BAR = {
     { id: "advocaat", en: "Advocaat", zh: "蛋黄利口酒", pickZh: "蛋黄酒", cat: "liqueur" },
     { id: "raspberry_liqueur", en: "Raspberry liqueur", zh: "覆盆子利口酒", pickZh: "覆盆子酒", cat: "liqueur", aka: ["Chambord"], akaZh: ["香博"] },
     { id: "jagermeister", en: "Jägermeister", zh: "野格", cat: "liqueur" },
+    { id: "benedictine", en: "Bénédictine", zh: "法国廊酒", pickZh: "廊酒", cat: "liqueur", aka: ["Benedictine", "D.O.M."], akaZh: ["廊酒"] },
 
     // Beer (a "Beer" base in the filter)
     { id: "stella", en: "Stella Artois", zh: "时代啤酒", cat: "beer", family: "Beer", aka: ["beer"], akaZh: ["啤酒"] },
@@ -1193,6 +1194,27 @@ window.BAR = {
       ],
       tags: ["Citrusy", "Spirit-forward", "Rocks"],
       flavor: { sweet: 3, sour: 1, bitter: 1, strong: 4, refreshing: 1 }
+    },
+    {
+      id: "named-and-almost-famous",
+      name: "Named & Almost Famous", zh: "小有名气",
+      method: "Shake", glass: "Coupe",
+      ingredients: [
+        { id: "mezcal", amt: 1, unit: "oz" },
+        { id: "benedictine", amt: 1, unit: "oz" },
+        { id: "aperol", amt: 1, unit: "oz" },
+        { id: "lime", amt: 1, unit: "oz" }
+      ],
+      steps: [
+        "Shake the mezcal, Bénédictine, Aperol and lime juice with ice.",
+        "Strain into a coupe."
+      ],
+      stepsZh: [
+        "把梅斯卡尔、法国廊酒、阿佩罗和青柠汁加冰摇匀。",
+        "滤入碟形杯。"
+      ],
+      tags: ["Smoky", "Bittersweet", "Sour", "Equal parts", "Straight Up"],
+      flavor: { sweet: 3, sour: 3, bitter: 2, strong: 3, refreshing: 3 }
     }
   ]
 };
