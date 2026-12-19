@@ -1196,8 +1196,8 @@ window.BAR = {
       flavor: { sweet: 3, sour: 1, bitter: 1, strong: 4, refreshing: 1 }
     },
     {
-      id: "named-and-almost-famous",
-      name: "Named & Almost Famous", zh: "小有名气", badge: "snow",
+      id: "naked-and-almost-famous",
+      name: "Naked & Almost Famous", zh: "小有名气", badge: "snow",
       method: "Shake", glass: "Coupe",
       ingredients: [
         { id: "mezcal", amt: 1, unit: "oz" },
