@@ -9,7 +9,7 @@
  *   pick    optional name shown in the My Bar picker
  *   pickZh  Chinese name for the My Bar picker and the stock page, when it differs from `zh` (shorter, or "其他…")
  *           — it must still make sense on its own: My Bar can show Chinese only
- *   family  base-spirit family for the filter (Vodka, Gin, Whiskey, Tequila, Mezcal, Rum, Soju, Beer, Sparkling wine)
+ *   family  base-spirit family for the filter (Vodka, Gin, Whiskey, Tequila, Mezcal, Rum, Brandy, Soju, Beer, Sparkling wine)
  *   from    can be made from: owning `sugar` satisfies `simple_syrup`
  *   aka     other ways the steps name it ("tonic"), so the method can highlight it
  *   akaZh   the same for the Chinese steps ("圣哲曼")
@@ -55,7 +55,7 @@ window.BAR = {
     { id: "dark_rum", en: "Dark rum", zh: "黑朗姆酒", pickZh: "黑朗姆", cat: "spirit", family: "Rum" },
     { id: "malibu", en: "Malibu coconut rum", zh: "马利宝椰子朗姆酒", pickZh: "马利宝", cat: "spirit", family: "Rum", aka: ["Malibu"], akaZh: ["马利宝"] },
     { id: "soju", en: "Soju", zh: "烧酒", cat: "spirit", family: "Soju" },
-    { id: "cognac", en: "Cognac", zh: "干邑白兰地", pickZh: "干邑", cat: "spirit", akaZh: ["干邑"] },
+    { id: "cognac", en: "Cognac", zh: "干邑白兰地", pickZh: "干邑", cat: "spirit", family: "Brandy", akaZh: ["干邑"] },
 
     // Liqueurs & amari
     { id: "triple_sec", en: "Triple sec", zh: "橙皮利口酒", pickZh: "橙皮酒", cat: "liqueur", aka: ["orange liqueur", "Cointreau"], akaZh: ["君度"] },
