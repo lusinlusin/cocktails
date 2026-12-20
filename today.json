@@ -1,6 +1,6 @@
 {
   "on": true,
-  "updated": "2026-12-17T18:20:32Z",
+  "updated": "2026-12-20T02:35:38Z",
   "have": [
     "advocaat",
     "agave",
@@ -9,12 +9,14 @@
     "angostura",
     "aperol",
     "banana_liqueur",
+    "benedictine",
     "blue_curacao",
     "bourbon",
     "campari",
     "canadian_whisky",
     "cherry",
     "cherry_syrup",
+    "cinnamon_stick",
     "club_soda",
     "cocoa_bitters",
     "coconut_milk",
@@ -28,14 +30,16 @@
     "ginger_ale",
     "ginger_syrup",
     "grenadine",
+    "honey",
+    "irish_whiskey",
     "jagermeister",
     "jamaican_rum",
     "japanese_whisky",
     "lemon",
+    "lemon_ginger_tea",
     "lemon_lime_soda",
     "lemon_peel",
     "lemon_wheel",
-    "lemongrass_syrup",
     "lime",
     "lime_wedge",
     "lychee_syrup",
@@ -43,7 +47,9 @@
     "maple_syrup",
     "melon_liqueur",
     "mezcal",
+    "mint",
     "orange_bitters",
+    "orange_peel",
     "pandan_syrup",
     "pineapple_juice",
     "raspberry_liqueur",
@@ -56,7 +62,6 @@
     "soju",
     "sparkling_wine",
     "st_germain",
-    "stella",
     "sugar",
     "sweet_vermouth",
     "tequila",
@@ -68,5 +73,7 @@
     "white_rum",
     "yuzu_syrup"
   ],
-  "low": []
+  "low": [
+    "lemongrass_syrup"
+  ]
 }
