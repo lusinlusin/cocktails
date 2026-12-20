@@ -106,7 +106,7 @@ window.BAR = {
     // Fresh & juice
     { id: "lime", en: "Lime juice", zh: "青柠汁", cat: "fresh" },
     { id: "lemon", en: "Lemon juice", zh: "柠檬汁", cat: "fresh" },
-    { id: "fragrant_lemon", en: "Fragrant lemon", zh: "香水柠檬", cat: "fresh", aka: ["perfume lemon"] },
+    { id: "citron", en: "Citron", zh: "香水柠檬", cat: "fresh", aka: ["fragrant lemon", "perfume lemon"] },
     { id: "grapefruit", en: "Pink grapefruit juice", zh: "粉红西柚汁", pickZh: "西柚汁", cat: "fresh" },
     { id: "pineapple_juice", en: "Pineapple juice", zh: "菠萝汁", cat: "fresh" },
     { id: "orange_juice", en: "Orange juice", zh: "橙汁", cat: "fresh" },
@@ -1251,23 +1251,21 @@ window.BAR = {
       name: "Hand-Smashed Lemon Tea", zh: "手打柠檬茶", badge: "bolt",
       method: "Muddle & shake", glass: "Highball", ice: "Dirty pour (the shaker ice)",
       ingredients: [
-        { any: ["fragrant_lemon", "lime_wedge"], label: "Fragrant lemon (or lime)", labelZh: "香水柠檬（或青柠）", note: "½, sliced", noteZh: "半个，切片" },
+        { id: "citron", amt: 1, unit: "whole", note: "sliced", noteZh: "切片" },
         { id: "vodka", amt: 40, unit: "ml" },
         { id: "black_tea", amt: 100, unit: "ml", label: "Black tea, brewed and cooled", labelZh: "红茶（泡好放凉）" },
         { id: "simple_syrup", amt: 35, unit: "ml" }
       ],
       steps: [
-        "Put the fragrant lemon slices and a few ice cubes in a shaker, and pound them hard with a muddler until the juice comes out.",
+        "Slice the citron. Put the slices and a few ice cubes in a shaker, and pound them hard with a muddler until the juice comes out.",
         "Add more ice, the vodka, black tea and simple syrup, and shake.",
-        "Pour everything, ice and lemon included, into a highball glass."
+        "Pour everything, ice and citron included, into a highball glass."
       ],
       stepsZh: [
-        "雪克壶里放入香水柠檬片和几块冰，用捣棒用力捶打出汁。",
+        "香水柠檬切片，和几块冰一起放进雪克壶，用捣棒用力捶打出汁。",
         "再加冰，倒入伏特加、红茶和糖浆，摇匀。",
         "连冰带柠檬全部倒入高球杯。"
       ],
-      tips: ["No fragrant lemon? A lime is the closest swap."],
-      tipsZh: ["没有香水柠檬的话，用青柠最接近。"],
       tags: ["Citrusy", "Muddled", "Highball"],
       flavor: { sweet: 3.5, sour: 3, bitter: 1, strong: 2, refreshing: 5 }
     },
@@ -1290,7 +1288,7 @@ window.BAR = {
         "滤入冰过的碟形杯。"
       ],
       tags: ["Citrusy", "Spirit-forward", "Straight Up"],
-      flavor: { sweet: 3, sour: 2, bitter: 0, strong: 4, refreshing: 2 }
+      flavor: { sweet: 3, sour: 3, bitter: 0, strong: 4, refreshing: 2 }
     },
     {
       id: "stinger",
@@ -1312,7 +1310,7 @@ window.BAR = {
         "用一枝薄荷装饰。"
       ],
       tags: ["Herbal", "Spirit-forward", "Straight Up"],
-      flavor: { sweet: 3, sour: 0, bitter: 0, strong: 5, refreshing: 2 }
+      flavor: { sweet: 3, sour: 0, bitter: 0, strong: 4, refreshing: 3 }
     },
     {
       id: "corpse-reviver-2",
