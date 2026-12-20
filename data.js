@@ -58,7 +58,7 @@ window.BAR = {
     { id: "cognac", en: "Cognac", zh: "干邑白兰地", pickZh: "干邑", cat: "spirit", akaZh: ["干邑"] },
 
     // Liqueurs & amari
-    { id: "triple_sec", en: "Triple sec", zh: "橙皮利口酒", pickZh: "橙皮酒", cat: "liqueur", aka: ["orange liqueur"] },
+    { id: "triple_sec", en: "Triple sec", zh: "橙皮利口酒", pickZh: "橙皮酒", cat: "liqueur", aka: ["orange liqueur", "Cointreau"], akaZh: ["君度"] },
     { id: "st_germain", en: "St-Germain", zh: "圣哲曼接骨木花利口酒", pickZh: "接骨木花利口酒", cat: "liqueur", akaZh: ["圣哲曼"] },
     { id: "aperol", en: "Aperol", zh: "阿佩罗", cat: "liqueur" },
     { id: "campari", en: "Campari", zh: "金巴利", cat: "liqueur" },
@@ -72,6 +72,7 @@ window.BAR = {
     { id: "raspberry_liqueur", en: "Raspberry liqueur", zh: "覆盆子利口酒", pickZh: "覆盆子酒", cat: "liqueur", aka: ["Chambord"], akaZh: ["香博"] },
     { id: "jagermeister", en: "Jägermeister", zh: "野格", cat: "liqueur" },
     { id: "benedictine", en: "Bénédictine", zh: "法国廊酒", pickZh: "廊酒", cat: "liqueur", aka: ["Benedictine", "D.O.M."], akaZh: ["廊酒"] },
+    { id: "creme_de_menthe", en: "Crème de menthe", zh: "薄荷利口酒", pickZh: "薄荷酒", cat: "liqueur", aka: ["Creme de menthe"] },
 
     // Beer (a "Beer" base in the filter)
     { id: "stella", en: "Stella Artois", zh: "时代啤酒", cat: "beer", family: "Beer", aka: ["beer"], akaZh: ["啤酒"] },
@@ -79,6 +80,7 @@ window.BAR = {
 
     // Wine & vermouth (sparkling wine is a "Sparkling wine" base in the filter)
     { id: "sweet_vermouth", en: "Sweet vermouth", zh: "甜味美思", cat: "wine" },
+    { id: "lillet_blanc", en: "Lillet Blanc", zh: "利莱白开胃酒", pickZh: "利莱白", cat: "wine", aka: ["Lillet"], akaZh: ["利莱"] },
     { id: "sparkling_wine", en: "Sparkling wine", zh: "起泡酒", cat: "wine", family: "Sparkling wine" },
 
     // Bitters
@@ -104,6 +106,7 @@ window.BAR = {
     // Fresh & juice
     { id: "lime", en: "Lime juice", zh: "青柠汁", cat: "fresh" },
     { id: "lemon", en: "Lemon juice", zh: "柠檬汁", cat: "fresh" },
+    { id: "fragrant_lemon", en: "Fragrant lemon", zh: "香水柠檬", cat: "fresh", aka: ["perfume lemon"] },
     { id: "grapefruit", en: "Pink grapefruit juice", zh: "粉红西柚汁", pickZh: "西柚汁", cat: "fresh" },
     { id: "pineapple_juice", en: "Pineapple juice", zh: "菠萝汁", cat: "fresh" },
     { id: "orange_juice", en: "Orange juice", zh: "橙汁", cat: "fresh" },
@@ -124,6 +127,7 @@ window.BAR = {
     { id: "sugar", en: "Sugar", zh: "白糖", cat: "pantry" },
     { id: "honey", en: "Honey", zh: "蜂蜜", cat: "pantry" },
     { id: "lemon_ginger_tea", en: "Lemon ginger tea", zh: "柠檬姜茶", cat: "pantry", aka: ["tea bags"], akaZh: ["茶包"] },
+    { id: "black_tea", en: "Black tea", zh: "红茶", cat: "pantry" },
     { id: "cream_of_coconut", en: "Cream of coconut", zh: "椰浆", cat: "pantry" },
     { id: "coconut_milk", en: "Coconut milk", zh: "椰奶", cat: "pantry" },
     { id: "salt", en: "Salt", zh: "盐", cat: "pantry" },
@@ -1215,6 +1219,153 @@ window.BAR = {
       ],
       tags: ["Smoky", "Bittersweet", "Sour", "Equal parts", "Straight Up"],
       flavor: { sweet: 3, sour: 3, bitter: 2, strong: 3, refreshing: 3 }
+    },
+    {
+      id: "le-grand-bleu",
+      name: "Le Grand Bleu", zh: "碧海蓝天", badge: "bolt",
+      method: "Shake & top", glass: "Hurricane", ice: "Fill the glass",
+      ingredients: [
+        { id: "orange_juice", amt: [40, 50], unit: "ml" },
+        { id: "blue_curacao", amt: 30, unit: "ml", note: "half in the glass, half in the shaker", noteZh: "一半进杯，一半进雪克壶" },
+        { id: "white_rum", amt: 30, unit: "ml" },
+        { id: "lemon", amt: 15, unit: "ml" },
+        { id: "lemon_lime_soda", unit: "top" }
+      ],
+      steps: [
+        "Fill a hurricane glass with ice. Add the orange juice and half the blue curaçao, and stir.",
+        "Top with Sprite or 7UP until the glass is about 80% full.",
+        "Shake the white rum, the rest of the blue curaçao and the lemon juice with ice.",
+        "Strain it slowly over the top to fill the glass."
+      ],
+      stepsZh: [
+        "飓风杯加满冰，倒入橙汁和一半蓝橙力娇酒，搅匀。",
+        "加雪碧或七喜到八分满。",
+        "把白朗姆酒、剩下的蓝橙力娇酒和柠檬汁加冰摇匀。",
+        "慢慢滤到最上面，把杯子加满。"
+      ],
+      tags: ["Fruity", "Citrusy", "Fizzy", "Highball"],
+      flavor: { sweet: 4, sour: 2, bitter: 0, strong: 2, refreshing: 4 }
+    },
+    {
+      id: "hand-smashed-lemon-tea",
+      name: "Hand-Smashed Lemon Tea", zh: "手打柠檬茶", badge: "bolt",
+      method: "Muddle & shake", glass: "Highball", ice: "Dirty pour (the shaker ice)",
+      ingredients: [
+        { any: ["fragrant_lemon", "lime_wedge"], label: "Fragrant lemon (or lime)", labelZh: "香水柠檬（或青柠）", note: "½, sliced", noteZh: "半个，切片" },
+        { id: "vodka", amt: 40, unit: "ml" },
+        { id: "black_tea", amt: 100, unit: "ml", label: "Black tea, brewed and cooled", labelZh: "红茶（泡好放凉）" },
+        { id: "simple_syrup", amt: 35, unit: "ml" }
+      ],
+      steps: [
+        "Put the fragrant lemon slices and a few ice cubes in a shaker, and pound them hard with a muddler until the juice comes out.",
+        "Add more ice, the vodka, black tea and simple syrup, and shake.",
+        "Pour everything, ice and lemon included, into a highball glass."
+      ],
+      stepsZh: [
+        "雪克壶里放入香水柠檬片和几块冰，用捣棒用力捶打出汁。",
+        "再加冰，倒入伏特加、红茶和糖浆，摇匀。",
+        "连冰带柠檬全部倒入高球杯。"
+      ],
+      tips: ["No fragrant lemon? A lime is the closest swap."],
+      tipsZh: ["没有香水柠檬的话，用青柠最接近。"],
+      tags: ["Citrusy", "Muddled", "Highball"],
+      flavor: { sweet: 3.5, sour: 3, bitter: 1, strong: 2, refreshing: 5 }
+    },
+    {
+      id: "between-the-sheets",
+      name: "Between the Sheets", zh: "床笫之间",
+      method: "Shake", glass: "Coupe",
+      ingredients: [
+        { id: "white_rum", amt: 1, unit: "oz" },
+        { id: "cognac", amt: 1, unit: "oz" },
+        { id: "triple_sec", amt: 1, unit: "oz" },
+        { id: "lemon", amt: 1 / 3, unit: "oz" }
+      ],
+      steps: [
+        "Shake the white rum, cognac, triple sec and lemon juice with ice.",
+        "Strain into a chilled coupe."
+      ],
+      stepsZh: [
+        "把白朗姆酒、干邑白兰地、橙皮利口酒和柠檬汁加冰摇匀。",
+        "滤入冰过的碟形杯。"
+      ],
+      tags: ["Citrusy", "Spirit-forward", "Straight Up"],
+      flavor: { sweet: 3, sour: 2, bitter: 0, strong: 4, refreshing: 2 }
+    },
+    {
+      id: "stinger",
+      name: "Stinger", zh: "毒刺",
+      method: "Stir", glass: "Coupe",
+      ingredients: [
+        { id: "cognac", amt: 50, unit: "ml" },
+        { id: "creme_de_menthe", amt: 20, unit: "ml", label: "White crème de menthe", labelZh: "白薄荷利口酒" },
+        { id: "mint", label: "Mint sprig", labelZh: "薄荷枝", garnish: true }
+      ],
+      steps: [
+        "Stir the cognac and crème de menthe with ice in a mixing glass.",
+        "Strain into a chilled coupe.",
+        "Garnish with a mint sprig."
+      ],
+      stepsZh: [
+        "把干邑白兰地和薄荷利口酒加冰倒入调酒杯，搅拌。",
+        "滤入冰过的碟形杯。",
+        "用一枝薄荷装饰。"
+      ],
+      tags: ["Herbal", "Spirit-forward", "Straight Up"],
+      flavor: { sweet: 3, sour: 0, bitter: 0, strong: 5, refreshing: 2 }
+    },
+    {
+      id: "corpse-reviver-2",
+      name: "Corpse Reviver #2", zh: "亡者复苏 2 号",
+      method: "Shake", glass: "Coupe",
+      ingredients: [
+        { id: "gin", amt: 1, unit: "oz" },
+        { id: "triple_sec", amt: 1, unit: "oz", label: "Cointreau (or another triple sec)", labelZh: "君度（或其他橙皮利口酒）" },
+        { id: "lillet_blanc", amt: 1, unit: "oz" },
+        { id: "lemon", amt: 1, unit: "oz" },
+        { id: "orange_peel", label: "Orange peel", labelZh: "橙皮", garnish: true }
+      ],
+      steps: [
+        "Shake the gin, Cointreau, Lillet Blanc and lemon juice with ice.",
+        "Strain into a chilled coupe.",
+        "Garnish with an orange peel."
+      ],
+      stepsZh: [
+        "把金酒、君度、利莱白开胃酒和柠檬汁加冰摇匀。",
+        "滤入冰过的碟形杯。",
+        "用一片橙皮装饰。"
+      ],
+      tips: ["The classic version rinses the glass with a little absinthe first."],
+      tipsZh: ["经典做法会先用一点苦艾酒把杯子涮一下。"],
+      tags: ["Citrusy", "Sour", "Equal parts", "Straight Up"],
+      flavor: { sweet: 3, sour: 4, bitter: 1, strong: 3, refreshing: 4 }
+    },
+    {
+      id: "vieux-carre",
+      name: "Vieux Carré", zh: "老广场",
+      method: "Stir", glass: "Coupe",
+      ingredients: [
+        { any: ["rye", "bourbon", "canadian_whisky"], amt: 1, unit: "oz", label: "Whisky", labelZh: "威士忌", choices: true },
+        { id: "cognac", amt: 1, unit: "oz" },
+        { id: "sweet_vermouth", amt: 1, unit: "oz" },
+        { id: "benedictine", amt: 1, unit: "barspoon" },
+        { id: "orange_peel", label: "Orange peel", labelZh: "橙皮", garnish: true },
+        { id: "cherry", label: "Cherry", labelZh: "樱桃", garnish: true }
+      ],
+      steps: [
+        "Stir the whisky, cognac, sweet vermouth and Bénédictine with ice in a mixing glass.",
+        "Strain into a chilled coupe.",
+        "Garnish with an orange peel and a cherry."
+      ],
+      stepsZh: [
+        "把威士忌、干邑白兰地、甜味美思和法国廊酒加冰倒入调酒杯，搅拌。",
+        "滤入冰过的碟形杯。",
+        "用一片橙皮和一颗樱桃装饰。"
+      ],
+      tips: ["Classic recipes also add 2 dashes each of Peychaud's and Angostura bitters."],
+      tipsZh: ["经典做法还会加 Peychaud's 苦精和安高天娜苦精各 2 抖。"],
+      tags: ["Spirit-forward", "Herbal", "Straight Up"],
+      flavor: { sweet: 3, sour: 0, bitter: 1, strong: 5, refreshing: 0 }
     }
   ]
 };
