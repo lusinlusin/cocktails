@@ -299,7 +299,7 @@ small { font-size: .78em; color: var(--muted); }
 .v-list .v-name small { display: inline-block; font-weight: 400; }
 .v-list .v-how { display: block; font-size: 13.5px; color: #4a4640; }
 .v-amt { font-variant-numeric: tabular-nums; }
-.v-how .hl-ing.miss { color: var(--faint); text-decoration: line-through; text-decoration-color: var(--faint); }
+.v-miss { color: var(--faint); text-decoration: line-through; text-decoration-color: var(--faint); }
 .back-row { margin: 0 0 10px; }
 
 /* taste map */

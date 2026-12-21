@@ -30,8 +30,8 @@
  *   stepsZh / tipsZh / batchZh: Chinese for steps, tips and batch (the Method EN / 中文 switch)
  *   variants: { intro, introZh, list: [{ name, zh, how, howZh, uses }] } → a "Variants" section under the method,
  *           in the Method language; write amounts as {2 oz} or {2-3 oz} so they follow oz / ml and the servings.
- *           uses: the ingredient ids the variant needs; they're marked in `how` by name, and struck through when
- *           they're out today or not in My Bar.
+ *           uses: the ingredient ids the variant needs; in `how`, one that's out today or not in My Bar is faded
+ *           and struck through, as in the ingredient list.
  *           Search also finds the drink by its variants' names.
  *   labelZh / noteZh on an ingredient line: Chinese shown under the English
  *

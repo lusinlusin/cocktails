@@ -632,8 +632,8 @@
     const step = (s, i) => zh && r.stepsZh?.[i] ? markZh(r.stepsZh[i]) : markEn(s);
     const note = (en, cn) => esc(zh && cn ? cn : en);
     // Variants follow the Method EN / 中文 switch; an amount written {2 oz} or {2-3 oz} follows oz / ml and the servings.
-    // The ingredients a variant `uses` are marked as in the method; one that's out today (menu on) or not in My Bar
-    // (when My Bar has anything) is faded and struck through, as in the ingredient list.
+    // An ingredient a variant `uses` that's out today (menu on) or not in My Bar (when My Bar has anything) is faded
+    // and struck through, as in the ingredient list; the rest of the text stays plain.
     const vMiss = id => st && level(id, st) === 0 ? "Out today · 今天没有" : barOn && !owns(id) ? "Not in My Bar · 我的吧台里没有" : "";
     const vText = (en, cn, uses = []) => {
       const s = zh && cn ? cn : en, byName = new Map();
@@ -646,7 +646,7 @@
         out += esc(s.slice(last, m.index));
         if (m[4]) {
           const why = vMiss(byName.get(m[4].toLowerCase()));
-          out += `<span class="hl-ing${why ? " miss" : ""}"${why ? ` title="${why}"` : ""}>${esc(m[4])}</span>`;
+          out += why ? `<span class="v-miss" title="${why}">${esc(m[4])}</span>` : esc(m[4]);
         } else out += `<span class="v-amt">${fmtAmt({ amt: m[2] ? [+m[1], +m[2]] : +m[1], unit: m[3] }, state.servings)}</span>`;
         last = m.index + m[0].length;
       }
