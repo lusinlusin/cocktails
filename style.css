@@ -291,6 +291,14 @@ small { font-size: .78em; color: var(--muted); }
 .tip { font-size: 13.5px; margin: 10px 0 0; padding: 10px 14px; background: var(--paper); border-radius: 8px; }
 .tip b { font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; margin-right: 6px; }
 .d-tags { margin-top: 16px; }
+/* variants: a short intro, then one row a variant (name, then how) */
+.v-intro { margin: 0 0 6px; font-size: 14px; }
+.v-list { list-style: none; margin: 0; padding: 0; }
+.v-list li { padding: 7px 0; border-bottom: 1px solid var(--line); }
+.v-list .v-name { display: block; font-weight: 500; }
+.v-list .v-name small { display: inline-block; font-weight: 400; }
+.v-list .v-how { display: block; font-size: 13.5px; color: #4a4640; }
+.v-amt { font-variant-numeric: tabular-nums; }
 .back-row { margin: 0 0 10px; }
 
 /* taste map */

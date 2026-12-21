@@ -87,7 +87,8 @@
     if (hiddenToday(r)) return false;
     if (state.q) {
       const hay = [r.name, r.zh, ...r.tags, ...r.tags.map(t => TAG_ZH[t] || ""), r.method, r.glass,
-        ...r.ingredients.flatMap(l => opts(l).flatMap(id => [ING[id].en, ING[id].zh]))].join(" ").toLowerCase();
+        ...r.ingredients.flatMap(l => opts(l).flatMap(id => [ING[id].en, ING[id].zh])),
+        ...(r.variants?.list || []).flatMap(v => [v.name, v.zh])].join(" ").toLowerCase();
       if (!state.q.toLowerCase().split(/\s+/).every(w => hay.includes(w))) return false;
     }
     if (state.base && !families(r).includes(state.base)) return false;
@@ -630,6 +631,11 @@
     const zh = state.lang === "zh", markEn = stepMarker(r), markZh = stepMarkerZh(r);
     const step = (s, i) => zh && r.stepsZh?.[i] ? markZh(r.stepsZh[i]) : markEn(s);
     const note = (en, cn) => esc(zh && cn ? cn : en);
+    // Variants follow the Method EN / 中文 switch; an amount written {2 oz} or {2-3 oz} follows oz / ml and the servings.
+    const vAmt = s => esc(s).replace(/\{(\d+(?:\.\d+)?)(?:-(\d+(?:\.\d+)?))?\s*(oz|ml)\}/g,
+      (_, a, b, u) => `<span class="v-amt">${fmtAmt({ amt: b ? [+a, +b] : +a, unit: u }, state.servings)}</span>`);
+    const vText = (en, cn) => vAmt(zh && cn ? cn : en), zhAttr = zh ? ' lang="zh"' : "";
+    const vr = r.variants;
     $("#detail").className = "detail";
     $("#detail").innerHTML = `
       <button class="close" id="closeDetail" aria-label="Close">✕</button>
@@ -667,6 +673,12 @@
         ${r.tips ? r.tips.map((t, i) => `<p class="tip"><b>${zh ? "提示" : "Tip"}</b> ${note(t, r.tipsZh?.[i])}</p>`).join("") : ""}
         ${r.batch ? `<p class="tip"><b>${zh ? "批量" : "Batch"}</b> ${note(r.batch, r.batchZh)}</p>` : ""}
       </section>
+
+      ${vr ? `<section class="d-variants">
+        <h3>Variants</h3>
+        ${vr.intro ? `<p class="v-intro"${zhAttr}>${vText(vr.intro, vr.introZh)}</p>` : ""}
+        <ul class="v-list">${vr.list.map(v => `<li><span class="v-name">${esc(v.name)}&ensp;<small>${esc(v.zh || "")}</small></span><span class="v-how"${zhAttr}>${vText(v.how, v.howZh)}</span></li>`).join("")}</ul>
+      </section>` : ""}
 
       <section class="d-taste">
         <h3>Taste</h3>
