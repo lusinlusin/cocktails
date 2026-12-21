@@ -686,10 +686,11 @@ window.BAR = {
         { id: "vodka", amt: 45, unit: "ml" },
         { id: "lime", amt: 10, unit: "ml" },
         { id: "ginger_beer", amt: 120, unit: "ml" },
-        { id: "lime_wedge", label: "Lime slice", labelZh: "青柠片", garnish: true }
+        { id: "lime_wedge", label: "Lime slice", labelZh: "青柠片", garnish: true },
+        { id: "mint", label: "Mint sprig (optional)", labelZh: "薄荷枝（可不加）", garnish: true }
       ],
-      steps: ["Fill a mule mug with ice.", "Add the vodka and lime juice, top with ginger beer and stir.", "Garnish with a lime slice."],
-      stepsZh: ["骡子杯装满冰。", "加入伏特加和青柠汁，加满姜汁啤酒，搅拌。", "用一片青柠装饰。"],
+      steps: ["Fill a mule mug with ice.", "Add the vodka and lime juice, top with ginger beer and stir.", "Garnish with a lime slice, and a mint sprig if you like."],
+      stepsZh: ["骡子杯装满冰。", "加入伏特加和青柠汁，加满姜汁啤酒，搅拌。", "用一片青柠装饰，喜欢的话再放一枝薄荷。"],
       tags: ["Spiced", "Citrusy", "Fizzy", "Easy to make", "Batchable"],
       flavor: { sweet: 2, sour: 2, bitter: 1, strong: 2, refreshing: 5 }
     },
@@ -850,19 +851,19 @@ window.BAR = {
         { id: "tequila", amt: 2, unit: "oz" },
         { id: "lime", amt: 1, unit: "oz" },
         { id: "triple_sec", amt: 0.75, unit: "oz", label: "Orange liqueur (triple sec or Cointreau)", labelZh: "橙皮利口酒（如君度）" },
-        { id: "simple_syrup", amt: 0.5, unit: "oz" },
+        { any: ["agave", "simple_syrup"], amt: [0.25, 0.5], unit: "oz", label: "Agave syrup or simple syrup", labelZh: "龙舌兰糖浆或简单糖浆" },
         { id: "salt", label: "Salt rim", labelZh: "盐边", garnish: true },
         { id: "lime_wedge", label: "Lime wedge", labelZh: "青柠角", garnish: true }
       ],
       steps: [
         "Rim a coupe with salt.",
-        "Shake the tequila, lime juice, orange liqueur and simple syrup with ice.",
+        "Shake the tequila, lime juice, orange liqueur and agave or simple syrup with ice.",
         "Strain into the coupe.",
         "Garnish with a lime wedge."
       ],
       stepsZh: [
         "先给碟形杯沾一圈盐边。",
-        "把龙舌兰、青柠汁、橙皮利口酒和简单糖浆加冰摇匀。",
+        "把龙舌兰、青柠汁、橙皮利口酒和龙舌兰糖浆（或简单糖浆）加冰摇匀。",
         "滤入碟形杯。",
         "用一块青柠角装饰。"
       ],
