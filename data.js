@@ -28,8 +28,10 @@
  *   badge:  "snow" → a blue snowflake on the card and the recipe, and a light snowfall when the recipe opens
  *           "bolt" → a pink lightning bolt on the card and the recipe, and a lightning strike (under 3 s) when it opens
  *   stepsZh / tipsZh / batchZh: Chinese for steps, tips and batch (the Method EN / 中文 switch)
- *   variants: { intro, introZh, list: [{ name, zh, how, howZh }] } → a "Variants" section under the method,
+ *   variants: { intro, introZh, list: [{ name, zh, how, howZh, uses }] } → a "Variants" section under the method,
  *           in the Method language; write amounts as {2 oz} or {2-3 oz} so they follow oz / ml and the servings.
+ *           uses: the ingredient ids the variant needs; they're marked in `how` by name, and struck through when
+ *           they're out today or not in My Bar.
  *           Search also finds the drink by its variants' names.
  *   labelZh / noteZh on an ingredient line: Chinese shown under the English
  *
@@ -105,6 +107,8 @@ window.BAR = {
     { id: "maple_syrup", en: "Maple syrup", zh: "枫糖浆", cat: "syrup" },
     { id: "agave", en: "Agave syrup", zh: "龙舌兰糖浆", cat: "syrup", aka: ["agave"] },
     { id: "ginger_syrup", en: "Ginger syrup", zh: "姜糖浆", cat: "syrup" },
+    { id: "cranberry_syrup", en: "Cranberry syrup", zh: "蔓越莓糖浆", cat: "syrup" },
+    { id: "passion_fruit_syrup", en: "Passion fruit syrup", zh: "百香果糖浆", cat: "syrup", aka: ["passionfruit syrup"] },
 
     // Fresh & juice
     { id: "lime", en: "Lime juice", zh: "青柠汁", cat: "fresh" },
@@ -113,7 +117,10 @@ window.BAR = {
     { id: "grapefruit", en: "Pink grapefruit juice", zh: "粉红西柚汁", pickZh: "西柚汁", cat: "fresh" },
     { id: "pineapple_juice", en: "Pineapple juice", zh: "菠萝汁", cat: "fresh" },
     { id: "orange_juice", en: "Orange juice", zh: "橙汁", cat: "fresh" },
-    { id: "passion_fruit_juice", en: "Passion fruit juice", zh: "百香果汁", cat: "fresh", aka: ["juice"], akaZh: ["果汁"] },
+    { id: "mango_juice", en: "Mango juice", zh: "芒果汁", cat: "fresh" },
+    { id: "pomegranate_juice", en: "Pomegranate juice", zh: "石榴汁", cat: "fresh" },
+    { id: "cranberry_juice", en: "Cranberry juice", zh: "蔓越莓汁", cat: "fresh" },
+    { id: "passion_fruit_juice", en: "Passion fruit juice", zh: "百香果汁", cat: "fresh", aka: ["juice", "passionfruit juice"], akaZh: ["果汁"] },
     { id: "raspberries", en: "Raspberries", zh: "覆盆子", cat: "fresh" },
     { id: "egg", en: "Egg white", zh: "蛋清", cat: "fresh" },
 
@@ -643,9 +650,9 @@ window.BAR = {
         intro: "Generally created by substituting the simple syrup with a flavoured syrup and/or adding {2-3 oz} of juice, and adding fresh fruit/herbs as garnish. Some recommended variants:",
         introZh: "一般是把糖浆换成风味糖浆，或加 {2-3 oz} 果汁（也可以两样都做），再用新鲜水果或香草装饰。推荐几款：",
         list: [
-          { name: "Pineapple Mojito", zh: "菠萝莫吉托", how: "Add {2-3 oz} pineapple juice", howZh: "加 {2-3 oz} 菠萝汁" },
-          { name: "Mango Mojito", zh: "芒果莫吉托", how: "Add {3 oz} mango juice", howZh: "加 {3 oz} 芒果汁" },
-          { name: "Passionfruit Mojito", zh: "百香果莫吉托", how: "Add {2-3 oz} passionfruit juice and/or substitute the simple syrup with an equal amount of passionfruit syrup", howZh: "加 {2-3 oz} 百香果汁，或把糖浆换成等量的百香果糖浆（也可以两样都做）" }
+          { name: "Pineapple Mojito", zh: "菠萝莫吉托", how: "Add {2-3 oz} pineapple juice", howZh: "加 {2-3 oz} 菠萝汁", uses: ["pineapple_juice"] },
+          { name: "Mango Mojito", zh: "芒果莫吉托", how: "Add {3 oz} mango juice", howZh: "加 {3 oz} 芒果汁", uses: ["mango_juice"] },
+          { name: "Passionfruit Mojito", zh: "百香果莫吉托", how: "Add {2-3 oz} passionfruit juice and/or substitute the simple syrup with an equal amount of passionfruit syrup", howZh: "加 {2-3 oz} 百香果汁，或把糖浆换成等量的百香果糖浆（也可以两样都做）", uses: ["passion_fruit_juice", "passion_fruit_syrup"] }
         ]
       },
       tags: ["Herbal", "Citrusy", "Fizzy", "Muddled", "Highball", "Batchable"],
@@ -707,9 +714,9 @@ window.BAR = {
         intro: "Generally created by adding {1 oz} flavoured syrup and/or {2-3 oz} of juice, and adding fresh fruit/herbs as garnish. Some recommended variants:",
         introZh: "一般是加 {1 oz} 风味糖浆，或加 {2-3 oz} 果汁（也可以都加），再用新鲜水果或香草装饰。推荐几款：",
         list: [
-          { name: "Pomegranate Mule", zh: "石榴骡子", how: "Add {2 oz} pomegranate juice", howZh: "加 {2 oz} 石榴汁" },
-          { name: "Cranberry Mule", zh: "蔓越莓骡子", how: "Add {1 oz} cranberry syrup or {2 oz} cranberry juice", howZh: "加 {1 oz} 蔓越莓糖浆或 {2 oz} 蔓越莓汁" },
-          { name: "Pineapple Mule", zh: "菠萝骡子", how: "Add {2 oz} pineapple juice", howZh: "加 {2 oz} 菠萝汁" }
+          { name: "Pomegranate Mule", zh: "石榴骡子", how: "Add {2 oz} pomegranate juice", howZh: "加 {2 oz} 石榴汁", uses: ["pomegranate_juice"] },
+          { name: "Cranberry Mule", zh: "蔓越莓骡子", how: "Add {1 oz} cranberry syrup or {2 oz} cranberry juice", howZh: "加 {1 oz} 蔓越莓糖浆或 {2 oz} 蔓越莓汁", uses: ["cranberry_syrup", "cranberry_juice"] },
+          { name: "Pineapple Mule", zh: "菠萝骡子", how: "Add {2 oz} pineapple juice", howZh: "加 {2 oz} 菠萝汁", uses: ["pineapple_juice"] }
         ]
       },
       tags: ["Spiced", "Citrusy", "Fizzy", "Easy to make", "Batchable"],
@@ -892,12 +899,12 @@ window.BAR = {
         intro: "Generally created by substituting the syrup with a flavoured syrup, and/or substituting the orange liqueur with another flavoured liqueur, and/or adding {2-3 oz} of juice, and adding fresh fruit/herbs as garnish. Some recommended variants:",
         introZh: "一般是把糖浆换成风味糖浆、把橙皮利口酒换成别的风味利口酒，或加 {2-3 oz} 果汁（可以任选几样一起做），再用新鲜水果或香草装饰。推荐几款：",
         list: [
-          { name: "Pineapple Margarita", zh: "菠萝玛格丽特", how: "Add {2-3 oz} pineapple juice", howZh: "加 {2-3 oz} 菠萝汁" },
-          { name: "Mango Margarita", zh: "芒果玛格丽特", how: "Add {2-3 oz} mango juice", howZh: "加 {2-3 oz} 芒果汁" },
-          { name: "Cranberry Margarita", zh: "蔓越莓玛格丽特", how: "Add {1 oz} cranberry syrup or {2 oz} cranberry juice", howZh: "加 {1 oz} 蔓越莓糖浆或 {2 oz} 蔓越莓汁" },
-          { name: "Pomegranate Margarita", zh: "石榴玛格丽特", how: "Add {2 oz} pomegranate juice", howZh: "加 {2 oz} 石榴汁" },
-          { name: "Elderflower Margarita", zh: "接骨木花玛格丽特", how: "Substitute the orange liqueur with St-Germain", howZh: "把橙皮利口酒换成圣哲曼" },
-          { name: "Blue Margarita", zh: "蓝色玛格丽特", how: "Substitute the orange liqueur with blue curaçao", howZh: "把橙皮利口酒换成蓝橙力娇酒" }
+          { name: "Pineapple Margarita", zh: "菠萝玛格丽特", how: "Add {2-3 oz} pineapple juice", howZh: "加 {2-3 oz} 菠萝汁", uses: ["pineapple_juice"] },
+          { name: "Mango Margarita", zh: "芒果玛格丽特", how: "Add {2-3 oz} mango juice", howZh: "加 {2-3 oz} 芒果汁", uses: ["mango_juice"] },
+          { name: "Cranberry Margarita", zh: "蔓越莓玛格丽特", how: "Add {1 oz} cranberry syrup or {2 oz} cranberry juice", howZh: "加 {1 oz} 蔓越莓糖浆或 {2 oz} 蔓越莓汁", uses: ["cranberry_syrup", "cranberry_juice"] },
+          { name: "Pomegranate Margarita", zh: "石榴玛格丽特", how: "Add {2 oz} pomegranate juice", howZh: "加 {2 oz} 石榴汁", uses: ["pomegranate_juice"] },
+          { name: "Elderflower Margarita", zh: "接骨木花玛格丽特", how: "Substitute the orange liqueur with St-Germain", howZh: "把橙皮利口酒换成圣哲曼", uses: ["st_germain"] },
+          { name: "Blue Margarita", zh: "蓝色玛格丽特", how: "Substitute the orange liqueur with blue curaçao", howZh: "把橙皮利口酒换成蓝橙力娇酒", uses: ["blue_curacao"] }
         ]
       },
       tags: ["Citrusy", "Sour", "Straight Up"],

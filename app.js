@@ -632,9 +632,27 @@
     const step = (s, i) => zh && r.stepsZh?.[i] ? markZh(r.stepsZh[i]) : markEn(s);
     const note = (en, cn) => esc(zh && cn ? cn : en);
     // Variants follow the Method EN / 中文 switch; an amount written {2 oz} or {2-3 oz} follows oz / ml and the servings.
-    const vAmt = s => esc(s).replace(/\{(\d+(?:\.\d+)?)(?:-(\d+(?:\.\d+)?))?\s*(oz|ml)\}/g,
-      (_, a, b, u) => `<span class="v-amt">${fmtAmt({ amt: b ? [+a, +b] : +a, unit: u }, state.servings)}</span>`);
-    const vText = (en, cn) => vAmt(zh && cn ? cn : en), zhAttr = zh ? ' lang="zh"' : "";
+    // The ingredients a variant `uses` are marked as in the method; one that's out today (menu on) or not in My Bar
+    // (when My Bar has anything) is faded and struck through, as in the ingredient list.
+    const vMiss = id => st && level(id, st) === 0 ? "Out today · 今天没有" : barOn && !owns(id) ? "Not in My Bar · 我的吧台里没有" : "";
+    const vText = (en, cn, uses = []) => {
+      const s = zh && cn ? cn : en, byName = new Map();
+      for (const id of uses) for (const n of (zh ? [ING[id].zh, ING[id].pickZh, ...(ING[id].akaZh || [])] : [ING[id].en, ...(ING[id].aka || [])]))
+        if (n && !byName.has(n.toLowerCase())) byName.set(n.toLowerCase(), id);
+      const nameRe = byName.size ? (zh ? `|(${alt([...byName.keys()])})` : `|(?<![\\w-])(${alt([...byName.keys()])})(?![\\w-])`) : "";
+      const re = new RegExp(`\\{(\\d+(?:\\.\\d+)?)(?:-(\\d+(?:\\.\\d+)?))?\\s*(oz|ml)\\}${nameRe}`, "gi");
+      let out = "", last = 0;
+      for (const m of s.matchAll(re)) {
+        out += esc(s.slice(last, m.index));
+        if (m[4]) {
+          const why = vMiss(byName.get(m[4].toLowerCase()));
+          out += `<span class="hl-ing${why ? " miss" : ""}"${why ? ` title="${why}"` : ""}>${esc(m[4])}</span>`;
+        } else out += `<span class="v-amt">${fmtAmt({ amt: m[2] ? [+m[1], +m[2]] : +m[1], unit: m[3] }, state.servings)}</span>`;
+        last = m.index + m[0].length;
+      }
+      return out + esc(s.slice(last));
+    };
+    const zhAttr = zh ? ' lang="zh"' : "";
     const vr = r.variants;
     $("#detail").className = "detail";
     $("#detail").innerHTML = `
@@ -677,7 +695,7 @@
       ${vr ? `<section class="d-variants">
         <h3>Variants</h3>
         ${vr.intro ? `<p class="v-intro"${zhAttr}>${vText(vr.intro, vr.introZh)}</p>` : ""}
-        <ul class="v-list">${vr.list.map(v => `<li><span class="v-name">${esc(v.name)}&ensp;<small>${esc(v.zh || "")}</small></span><span class="v-how"${zhAttr}>${vText(v.how, v.howZh)}</span></li>`).join("")}</ul>
+        <ul class="v-list">${vr.list.map(v => `<li><span class="v-name">${esc(v.name)}&ensp;<small>${esc(v.zh || "")}</small></span><span class="v-how"${zhAttr}>${vText(v.how, v.howZh, v.uses)}</span></li>`).join("")}</ul>
       </section>` : ""}
 
       <section class="d-taste">
