@@ -1,6 +1,6 @@
 {
   "on": true,
-  "updated": "2026-12-20T04:49:25Z",
+  "updated": "2026-12-21T22:28:10Z",
   "have": [
     "advocaat",
     "agave",
@@ -22,6 +22,8 @@
     "cocoa_bitters",
     "coconut_milk",
     "cola",
+    "cranberry_juice",
+    "cranberry_syrup",
     "creme_de_menthe",
     "dark_rum",
     "demerara_syrup",
@@ -53,6 +55,8 @@
     "orange_bitters",
     "orange_peel",
     "pandan_syrup",
+    "passion_fruit_juice",
+    "passion_fruit_syrup",
     "pineapple_juice",
     "raspberry_liqueur",
     "red_bull",
