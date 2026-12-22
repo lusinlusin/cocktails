@@ -28,7 +28,7 @@
  *   badge:  "snow" → a blue snowflake on the card and the recipe, and a light snowfall when the recipe opens
  *           "bolt" → a pink lightning bolt on the card and the recipe, and a lightning strike (under 3 s) when it opens
  *   stepsZh / tipsZh / batchZh: Chinese for steps, tips and batch (the Method EN / 中文 switch)
- *           An amount in steps / stepsZh written {15 ml} or {40-50 ml} follows oz / ml and the servings.
+ *           An amount in steps / stepsZh (or in a note) written {15 ml} or {40-50 ml} follows oz / ml and the servings.
  *   variants: { intro, introZh, list: [{ name, zh, how, howZh, uses }] } → a "Variants" section under the method,
  *           in the Method language; write amounts as {2 oz} or {2-3 oz} so they follow oz / ml and the servings.
  *           uses: the ingredient ids the variant needs; in `how`, one that's out today or not in My Bar is faded
@@ -1267,7 +1267,7 @@ window.BAR = {
       name: "Le Grand Bleu", zh: "碧海蓝天", badge: "bolt",
       method: "Shake & top", glass: "Highball", ice: "Fill the glass",
       ingredients: [
-        { any: ["orange_juice", "mango_juice", "passion_fruit_juice", "lemon"], amt: [40, 50], unit: "ml", label: "Orange, mango, passion fruit or lemon juice", labelZh: "橙汁、芒果汁、百香果汁或柠檬汁" },
+        { any: ["orange_juice", "mango_juice", "passion_fruit_juice", "lemon"], amt: [40, 50], unit: "ml", label: "Orange, mango, passion fruit or lemon juice", labelZh: "橙汁、芒果汁、百香果汁或柠檬汁", note: "lemon juice: only {15 ml}", noteZh: "柠檬汁只用 {15 ml}" },
         { any: ["blue_curacao", "melon_liqueur"], amt: 15, unit: "ml", label: "Blue curaçao or melon liqueur", labelZh: "蓝橙力娇酒或蜜瓜利口酒", note: "in the glass; melon liqueur goes with lemon juice", noteZh: "进杯；用柠檬汁时配蜜瓜利口酒" },
         { id: "blue_curacao", amt: 15, unit: "ml", note: "in the shaker", noteZh: "进雪克壶" },
         { id: "white_rum", amt: 30, unit: "ml" },
@@ -1275,13 +1275,13 @@ window.BAR = {
         { id: "lemon_lime_soda", unit: "top" }
       ],
       steps: [
-        "Fill a highball glass with ice. Add {40-50 ml} juice and {15 ml} blue curaçao (or {40-50 ml} lemon juice and {15 ml} melon liqueur), and stir.",
+        "Fill a highball glass with ice. Add {40-50 ml} juice and {15 ml} blue curaçao (or {15 ml} lemon juice and {15 ml} melon liqueur), and stir.",
         "Top with Sprite or 7UP until the glass is about 80% full.",
         "Shake {30 ml} white rum, {15 ml} blue curaçao and {15 ml} lemon juice with ice.",
         "Strain it slowly over the top to fill the glass."
       ],
       stepsZh: [
-        "高球杯加满冰，倒入 {40-50 ml} 果汁和 {15 ml} 蓝橙力娇酒（也可以换成 {40-50 ml} 柠檬汁和 {15 ml} 蜜瓜利口酒），搅匀。",
+        "高球杯加满冰，倒入 {40-50 ml} 果汁和 {15 ml} 蓝橙力娇酒（也可以换成 {15 ml} 柠檬汁和 {15 ml} 蜜瓜利口酒），搅匀。",
         "加雪碧或七喜到八分满。",
         "把 {30 ml} 白朗姆酒、{15 ml} 蓝橙力娇酒和 {15 ml} 柠檬汁加冰摇匀。",
         "慢慢滤到最上面，把杯子加满。"

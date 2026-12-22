@@ -128,6 +128,9 @@
     if (l.unit === "bottle" || l.unit === "can") return out.join("–") + " " + l.unit + (out.length === 1 && out[0] === "1" ? "" : "s");
     return out.join("–");
   }
+  // An amount written in text as {15 ml} or {40-50 ml} (Method steps, ingredient notes) follows oz / ml and the servings.
+  const amtTokens = html => html.replace(/\{(\d+(?:\.\d+)?)(?:-(\d+(?:\.\d+)?))?\s*(oz|ml)\}/gi,
+    (m, a, b, u) => `<span class="v-amt">${fmtAmt({ amt: b ? [+a, +b] : +a, unit: u.toLowerCase() }, state.servings)}</span>`);
 
   /* ---------- picker ---------- */
   function renderPicker() {
@@ -627,15 +630,12 @@
         const dim = (st && level(id, st) === 0) || (barOn && !owns(id));
         return `<span${dim ? ' class="dim"' : ""}>${esc(ING[id].en)} <small>${esc(ING[id].zh)}</small></span>`;
       }).join("")}</span>` : "";
-      return `<li${out ? ' class="st-out" title="Out today · 今天没有"' : ""}><span class="amt">${fmtAmt(l, state.servings)}</span><span class="nm"><span class="nm-t">${esc(en)}&ensp;<small>${esc(zh)}${note ? " · " + esc(note) : ""}</small></span>${choices}</span>${mark(l)}</li>`;
+      return `<li${out ? ' class="st-out" title="Out today · 今天没有"' : ""}><span class="amt">${fmtAmt(l, state.servings)}</span><span class="nm"><span class="nm-t">${esc(en)}&ensp;<small>${esc(zh)}${note ? " · " + amtTokens(esc(note)) : ""}</small></span>${choices}</span>${mark(l)}</li>`;
     };
     const req = required(r), gar = r.ingredients.filter(l => l.garnish);
     // Method in one language at a time; a line with no Chinese falls back to English.
     const zh = state.lang === "zh", markEn = stepMarker(r), markZh = stepMarkerZh(r);
-    // An amount in a step written {15 ml} or {40-50 ml} follows oz / ml and the servings, like the ingredient list.
-    const amts = html => html.replace(/\{(\d+(?:\.\d+)?)(?:-(\d+(?:\.\d+)?))?\s*(oz|ml)\}/gi,
-      (m, a, b, u) => `<span class="v-amt">${fmtAmt({ amt: b ? [+a, +b] : +a, unit: u.toLowerCase() }, state.servings)}</span>`);
-    const step = (s, i) => amts(zh && r.stepsZh?.[i] ? markZh(r.stepsZh[i]) : markEn(s));
+    const step = (s, i) => amtTokens(zh && r.stepsZh?.[i] ? markZh(r.stepsZh[i]) : markEn(s));
     const note = (en, cn) => esc(zh && cn ? cn : en);
     // Variants follow the Method EN / 中文 switch; an amount written {2 oz} or {2-3 oz} follows oz / ml and the servings.
     // An ingredient a variant `uses` that's out today (menu on) or not in My Bar (when My Bar has anything) is faded
