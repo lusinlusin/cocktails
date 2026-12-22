@@ -1408,6 +1408,28 @@ window.BAR = {
       tipsZh: ["经典做法还会加 Peychaud's 苦精和安高天娜苦精各 2 抖。"],
       tags: ["Spirit-forward", "Herbal", "Straight Up"],
       flavor: { sweet: 3, sour: 0, bitter: 1, strong: 5, refreshing: 0 }
+    },
+    {
+      id: "when-the-smoke-cleared",
+      name: "When the Smoke Cleared", zh: "烟消云散",
+      method: "Shake", glass: "Rocks", ice: "Fill the glass",
+      ingredients: [
+        { id: "mezcal", amt: 1.5, unit: "oz" },
+        { id: "aperol", amt: 0.5, unit: "oz" },
+        { id: "lime", amt: 0.75, unit: "oz" },
+        { id: "pineapple_juice", amt: 0.75, unit: "oz" },
+        { id: "ginger_syrup", amt: 0.5, unit: "oz" }
+      ],
+      steps: [
+        "Shake the mezcal, Aperol, lime juice, pineapple juice and ginger syrup with ice.",
+        "Strain into a rocks glass filled with ice."
+      ],
+      stepsZh: [
+        "把梅斯卡尔、阿佩罗、青柠汁、菠萝汁和姜糖浆加冰摇匀。",
+        "滤入装满冰的古典杯。"
+      ],
+      tags: ["Smoky", "Tropical", "Sour", "Rocks"],
+      flavor: { sweet: 3, sour: 3, bitter: 1, strong: 3, refreshing: 3 }
     }
   ]
 };
