@@ -246,12 +246,13 @@
     const barOn = state.have.size > 0;
     // Cards keep the ingredient line short: four or more base spirits fold into "5 spirits" (hover lists them),
     // and an either/or line uses its label, with "or" written as "/", when that is shorter ("Bitters" for orange / Angostura).
-    // A plain line whose ingredient an earlier line already names ("Blue curaçao" after "Blue curaçao / melon liqueur")
+    // A plain line whose ingredient an earlier item already shows by name ("Blue curaçao" after "Blue curaçao / melon liqueur")
     // is folded into that item, so no name shows twice; the item is marked missing if either line is.
     const lines = required(r);
     const spirits = lines.filter(l => opts(l).every(id => ING[id].cat === "spirit"));
     const fold = spirits.length >= 4;
     const cardName = l => {
+      if (l.cardLabel) return l.cardLabel; // a short name just for cards ("Tropical juice")
       const lab = l.any && l.label ? l.label.replace(/,? or |, /g, " / ") : "";
       return lab && lab.length < shortName(l).length ? lab : shortName(l);
     };
@@ -262,7 +263,7 @@
         items.push({ lines: spirits, title: spirits.map(shortName).join(", "), name: `${spirits.length} spirits` });
         continue;
       }
-      const into = !l.any && items.find(it => !it.title && it.lines.some(x => opts(x).includes(l.id)));
+      const into = !l.any && items.find(it => !it.title && it.lines.some(x => opts(x).includes(l.id)) && it.name.toLowerCase().includes(ING[l.id].en.toLowerCase()));
       if (into) into.lines.push(l);
       else items.push({ lines: [l], name: cardName(l) });
     }
