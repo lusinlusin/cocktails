@@ -165,7 +165,7 @@ window.BAR = {
       "Fizzy": "气泡", "Spritz": "起泡酒", "Hot": "热饮" } },
     { label: "Other", folded: true, tags: {    // how it's served, made or used; hidden until "More"
       "Straight Up": "不加冰", "Rocks": "加冰", "Highball": "高球", "Easy to make": "易做", "Batchable": "可批量",
-      "Equal parts": "等比", "Muddled": "捣压", "Egg white": "蛋白",
+      "Muddled": "捣压", "Egg white": "蛋白",
       "University Party Drink": "大学派对" } }
   ],
 
@@ -197,7 +197,7 @@ window.BAR = {
       ],
       steps: ["Shake with ice, strain into a coupe."],
       stepsZh: ["加冰摇匀，滤入碟形杯。"],
-      tags: ["Citrusy", "Fruity", "Straight Up", "Equal parts"],
+      tags: ["Citrusy", "Fruity", "Straight Up"],
       flavor: { sweet: 3.5, sour: 3, bitter: 1, strong: 2, refreshing: 3 }
     },
     {
@@ -256,7 +256,7 @@ window.BAR = {
       ],
       steps: ["Shake with ice.", "Strain into a coupe."],
       stepsZh: ["加冰摇匀。", "滤入碟形杯。"],
-      tags: ["Sour", "Bittersweet", "Equal parts", "Straight Up"],
+      tags: ["Sour", "Bittersweet", "Straight Up"],
       flavor: { sweet: 3, sour: 3, bitter: 2, strong: 3, refreshing: 3 }
     },
     {
@@ -408,7 +408,7 @@ window.BAR = {
       ],
       steps: ["Pour the mezcal, Aperol and Amaro Nonino into a rocks glass with 1 large ice cube, then stir."],
       stepsZh: ["把梅斯卡尔、阿佩罗和诺尼诺苦酒倒入放了 1 块大冰块的古典杯，搅拌。"],
-      tags: ["Smoky", "Bittersweet", "Spirit-forward", "Equal parts", "Rocks", "Easy to make"],
+      tags: ["Smoky", "Bittersweet", "Spirit-forward", "Rocks", "Easy to make"],
       flavor: { sweet: 1, sour: 0, bitter: 3, strong: 4, refreshing: 0 }
     },
     {
@@ -1117,7 +1117,7 @@ window.BAR = {
       ],
       steps: ["Stir the gin, Campari and sweet vermouth in a rocks glass with 1 large ice cube."],
       stepsZh: ["把金酒、金巴利和甜味美思倒入放了 1 块大冰块的古典杯，搅拌。"],
-      tags: ["Bittersweet", "Spirit-forward", "Equal parts", "Rocks", "Easy to make"],
+      tags: ["Bittersweet", "Spirit-forward", "Rocks", "Easy to make"],
       flavor: { sweet: 1, sour: 0, bitter: 5, strong: 4, refreshing: 0 }
     },
     {
@@ -1260,7 +1260,7 @@ window.BAR = {
         "把梅斯卡尔、法国廊酒、阿佩罗和青柠汁加冰摇匀。",
         "滤入碟形杯。"
       ],
-      tags: ["Smoky", "Bittersweet", "Sour", "Equal parts", "Straight Up"],
+      tags: ["Smoky", "Bittersweet", "Sour", "Straight Up"],
       flavor: { sweet: 3, sour: 3, bitter: 2, strong: 3, refreshing: 3 }
     },
     {
@@ -1379,7 +1379,7 @@ window.BAR = {
       ],
       tips: ["The classic version rinses the glass with a little absinthe first."],
       tipsZh: ["经典做法会先用一点苦艾酒把杯子涮一下。"],
-      tags: ["Citrusy", "Sour", "Equal parts", "Straight Up"],
+      tags: ["Citrusy", "Sour", "Straight Up"],
       flavor: { sweet: 3, sour: 4, bitter: 1, strong: 3, refreshing: 4 }
     },
     {

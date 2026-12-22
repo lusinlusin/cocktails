@@ -153,7 +153,6 @@
 
   /* ---------- filter chips ---------- */
   const tagLabel = t => esc(t) + (TAG_ZH[t] ? `<small>${esc(TAG_ZH[t])}</small>` : "");
-  const TOP_TAGS = 8; // a long row shows its most-used tags; the rest sit behind "+N more"
   const MORE_KEY = "__more"; // state.openRows key for the folded rows (tagGroups with folded: true)
   function renderFilters() {
     $("#baseChips").innerHTML = FAMILIES.filter(f => recipes.some(r => families(r).includes(f)))
@@ -169,19 +168,14 @@
     const visible = TAG_ROWS.filter(rowOn), hiddenRows = TAG_ROWS.length - visible.length;
     const lastFolded = [...visible].reverse().find(r => r.folded);
     $("#tagRows").innerHTML = visible.map(row => {
-      const { label, tags } = row;
-      // A long row shows its most-used tags; a selected tag stays visible while folded.
-      const foldable = tags.length > TOP_TAGS + 2, open = state.openRows.has(label);
-      const shown = foldable && !open ? tags.filter((t, i) => i < TOP_TAGS || state.tags.has(t)) : tags;
-      const hidden = tags.length - shown.length;
-      let more = foldable && (open || hidden)
-        ? `<button class="chip more" data-more="${esc(label)}" aria-expanded="${open}">${open ? "Show less" : `+${hidden} more`}</button>` : "";
+      const { label, tags } = row; // every tag of a row shows; only the folded rows (Other) wait behind "More"
+      let more = "";
       if (hiddenRows && row === visible[visible.length - 1])
         more += `<button class="chip more" data-more="${MORE_KEY}" aria-expanded="false">More<small>更多</small></button>`;
       else if (moreOpen && row === lastFolded && !TAG_ROWS.some(r => r.folded && r.tags.some(t => state.tags.has(t))))
         more += `<button class="chip more" data-more="${MORE_KEY}" aria-expanded="true">Less<small>收起</small></button>`;
       return `<div class="filter-row"><span class="filter-label">${esc(label)}</span><div class="chips">${
-        shown.map(t => `<button class="chip ${state.tags.has(t) ? "on" : ""}" data-tag="${esc(t)}">${tagLabel(t)}</button>`).join("")}${more}</div></div>`;
+        tags.map(t => `<button class="chip ${state.tags.has(t) ? "on" : ""}" data-tag="${esc(t)}">${tagLabel(t)}</button>`).join("")}${more}</div></div>`;
     }).join("");
     const on = (state.base ? 1 : 0) + state.tags.size + Object.keys(state.flavor).length;
     $("#filterCount").textContent = on ? `${on} active` : "";
