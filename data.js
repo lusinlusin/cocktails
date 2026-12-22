@@ -73,7 +73,7 @@ window.BAR = {
     { id: "amaro_nonino", en: "Amaro Nonino", zh: "诺尼诺苦酒", cat: "liqueur", parent: "amaro" },
     { id: "sambuca", en: "Sambuca", zh: "森布卡茴香酒", pickZh: "茴香酒", cat: "liqueur", akaZh: ["森布卡"] },
     { id: "melon_liqueur", en: "Melon liqueur", zh: "蜜瓜利口酒", pickZh: "蜜瓜酒", cat: "liqueur" },
-    { id: "blue_curacao", en: "Blue curaçao", zh: "蓝橙力娇酒", pickZh: "蓝橙酒", cat: "liqueur" },
+    { id: "blue_curacao", en: "Blue curaçao", zh: "蓝橙力娇酒", pickZh: "蓝橙酒", cat: "liqueur", aka: ["curaçao"] },
     { id: "banana_liqueur", en: "Banana liqueur", zh: "香蕉利口酒", pickZh: "香蕉酒", cat: "liqueur" },
     { id: "advocaat", en: "Advocaat", zh: "蛋黄利口酒", pickZh: "蛋黄酒", cat: "liqueur" },
     { id: "raspberry_liqueur", en: "Raspberry liqueur", zh: "覆盆子利口酒", pickZh: "覆盆子酒", cat: "liqueur", aka: ["Chambord"], akaZh: ["香博"] },
@@ -1269,7 +1269,7 @@ window.BAR = {
       method: "Shake & top", glass: "Highball", ice: "Fill the glass",
       ingredients: [
         { any: ["orange_juice", "mango_juice", "passion_fruit_juice", "lemon"], amt: 45, unit: "ml", cardLabel: "Tropical juice", label: "Orange, mango, passion fruit or lemon juice", labelZh: "橙汁、芒果汁、百香果汁或柠檬汁", note: "lemon juice: only {15 ml}", noteZh: "柠檬汁只用 {15 ml}" },
-        { any: ["blue_curacao", "melon_liqueur"], amt: 15, unit: "ml", label: "Blue curaçao or melon liqueur", labelZh: "蓝橙力娇酒或蜜瓜利口酒", note: "in the glass; melon liqueur goes with lemon juice", noteZh: "进杯；用柠檬汁时配蜜瓜利口酒" },
+        { any: ["blue_curacao", "melon_liqueur"], amt: 15, unit: "ml", cardLabel: "Curaçao / melon liqueur", label: "Blue curaçao or melon liqueur", labelZh: "蓝橙力娇酒或蜜瓜利口酒", note: "in the glass; melon liqueur goes with lemon juice", noteZh: "进杯；用柠檬汁时配蜜瓜利口酒" },
         { id: "blue_curacao", amt: 15, unit: "ml", note: "in the shaker", noteZh: "进雪克壶" },
         { id: "white_rum", amt: 30, unit: "ml" },
         { id: "lemon", amt: 15, unit: "ml" },
