@@ -243,6 +243,8 @@
     const barOn = state.have.size > 0;
     // Cards keep the ingredient line short: four or more base spirits fold into "5 spirits" (hover lists them),
     // and an either/or line uses its label, with "or" written as "/", when that is shorter ("Bitters" for orange / Angostura).
+    // A plain line whose ingredient an earlier line already names ("Blue curaçao" after "Blue curaçao / melon liqueur")
+    // is folded into that item, so no name shows twice; the item is marked missing if either line is.
     const lines = required(r);
     const spirits = lines.filter(l => opts(l).every(id => ING[id].cat === "spirit"));
     const fold = spirits.length >= 4;
@@ -254,14 +256,15 @@
     for (const l of lines) {
       if (fold && spirits.includes(l)) {
         if (l !== spirits[0]) continue;
-        const bad = barOn && spirits.some(x => !lineOk(x));
-        items.push(`<span class="${bad ? "miss" : ""}" title="${esc(spirits.map(shortName).join(", "))}">${spirits.length} spirits</span>`);
+        items.push({ lines: spirits, title: spirits.map(shortName).join(", "), name: `${spirits.length} spirits` });
         continue;
       }
-      const bad = barOn && !lineOk(l);
-      items.push(`<span class="${bad ? "miss" : ""}">${esc(cardName(l))}</span>`);
+      const into = !l.any && items.find(it => !it.title && it.lines.some(x => opts(x).includes(l.id)));
+      if (into) into.lines.push(l);
+      else items.push({ lines: [l], name: cardName(l) });
     }
-    return items.join('<span class="dot">·</span><wbr>'); // lines break only after a dot, never inside a name
+    return items.map(it => `<span class="${barOn && it.lines.some(x => !lineOk(x)) ? "miss" : ""}"${it.title ? ` title="${esc(it.title)}"` : ""}>${esc(it.name)}</span>`)
+      .join('<span class="dot">·</span><wbr>'); // lines break only after a dot, never inside a name
   }
   // The small red / grey lines under a drink: today's menu, and what My Bar is missing.
   function statusHTML(r, miss) {
@@ -629,7 +632,10 @@
     const req = required(r), gar = r.ingredients.filter(l => l.garnish);
     // Method in one language at a time; a line with no Chinese falls back to English.
     const zh = state.lang === "zh", markEn = stepMarker(r), markZh = stepMarkerZh(r);
-    const step = (s, i) => zh && r.stepsZh?.[i] ? markZh(r.stepsZh[i]) : markEn(s);
+    // An amount in a step written {15 ml} or {40-50 ml} follows oz / ml and the servings, like the ingredient list.
+    const amts = html => html.replace(/\{(\d+(?:\.\d+)?)(?:-(\d+(?:\.\d+)?))?\s*(oz|ml)\}/gi,
+      (m, a, b, u) => `<span class="v-amt">${fmtAmt({ amt: b ? [+a, +b] : +a, unit: u.toLowerCase() }, state.servings)}</span>`);
+    const step = (s, i) => amts(zh && r.stepsZh?.[i] ? markZh(r.stepsZh[i]) : markEn(s));
     const note = (en, cn) => esc(zh && cn ? cn : en);
     // Variants follow the Method EN / 中文 switch; an amount written {2 oz} or {2-3 oz} follows oz / ml and the servings.
     // An ingredient a variant `uses` that's out today (menu on) or not in My Bar (when My Bar has anything) is faded
