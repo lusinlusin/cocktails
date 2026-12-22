@@ -19,6 +19,7 @@
   const LANG_KEY = "cocktail.methodLang"; // "en" or "zh": which language the Method section shows
   const BAR_LANG_KEY = "cocktail.barLang";  // "en" or "zh": My Bar's ingredient names, one language at a time
   const MAP_LANG_KEY = "cocktail.mapLang";  // "en" or "zh": the drinks' names on the taste map
+  const UNIT_KEY = "cocktail.unit";         // "oz" or "ml": how amounts are shown on the drink pages
   const DRAFT_KEY = "cocktail.stockDraft";
   const SORT_KEY = "cocktail.sort";         // how the menu is ordered: menu | base | signature
   const VIEW_KEY = "cocktail.view";         // grid (cards) or list  // the stock page's unsent edits, on this device
@@ -28,7 +29,7 @@
   const known = ids => ids.filter(id => ING[id]);
   const sharedParam = new URLSearchParams(location.search).get("have");
 
-  const state = { have: new Set(), shared: sharedParam != null, q: "", base: null, tags: new Set(), openRows: new Set(), today: null, published: null, todayOnly: localStorage.getItem(TODAY_ONLY_KEY) !== "0", draft: null, lang: localStorage.getItem(LANG_KEY) === "zh" ? "zh" : "en", barLang: localStorage.getItem(BAR_LANG_KEY) === "zh" ? "zh" : "en", mapLang: localStorage.getItem(MAP_LANG_KEY) === "zh" ? "zh" : "en", flavor: {}, unit: "oz", servings: 1 };
+  const state = { have: new Set(), shared: sharedParam != null, q: "", base: null, tags: new Set(), openRows: new Set(), today: null, published: null, todayOnly: localStorage.getItem(TODAY_ONLY_KEY) !== "0", draft: null, lang: localStorage.getItem(LANG_KEY) === "zh" ? "zh" : "en", barLang: localStorage.getItem(BAR_LANG_KEY) === "zh" ? "zh" : "en", mapLang: localStorage.getItem(MAP_LANG_KEY) === "zh" ? "zh" : "en", flavor: {}, unit: localStorage.getItem(UNIT_KEY) === "ml" ? "ml" : "oz", servings: 1 };
   known(state.shared ? sharedParam.split(",") : loadBar()).forEach(id => state.have.add(id));
 
   const $ = s => document.querySelector(s);
@@ -1653,7 +1654,7 @@
       renderFilters(); renderResults();
     }
     else if (d.serv) { state.servings = Math.min(24, Math.max(1, state.servings + +d.serv)); renderDetail(currentId()); }
-    else if (d.unit) { state.unit = d.unit; renderDetail(currentId()); }
+    else if (d.unit) { state.unit = d.unit; try { localStorage.setItem(UNIT_KEY, d.unit); } catch { /* storage blocked */ } renderDetail(currentId()); }
     else if (d.lang) { state.lang = d.lang; localStorage.setItem(LANG_KEY, d.lang); renderDetail(currentId()); }
     else if (d.map) {
       e.preventDefault();
