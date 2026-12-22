@@ -1,6 +1,6 @@
 {
   "on": true,
-  "updated": "2026-12-21T22:28:10Z",
+  "updated": "2026-12-22T00:31:37Z",
   "have": [
     "advocaat",
     "agave",
@@ -21,6 +21,7 @@
     "club_soda",
     "cocoa_bitters",
     "coconut_milk",
+    "cognac",
     "cola",
     "cranberry_juice",
     "cranberry_syrup",
@@ -31,6 +32,7 @@
     "fireball",
     "gin",
     "ginger_ale",
+    "ginger_beer",
     "ginger_syrup",
     "grenadine",
     "honey",
@@ -48,11 +50,13 @@
     "lime_wedge",
     "lychee_syrup",
     "malibu",
+    "mango_juice",
     "maple_syrup",
     "melon_liqueur",
     "mezcal",
     "mint",
     "orange_bitters",
+    "orange_juice",
     "orange_peel",
     "pandan_syrup",
     "passion_fruit_juice",
@@ -68,6 +72,7 @@
     "soju",
     "sparkling_wine",
     "st_germain",
+    "stella",
     "sugar",
     "sweet_vermouth",
     "tequila",
@@ -80,7 +85,6 @@
     "yuzu_syrup"
   ],
   "low": [
-    "cognac",
     "lemongrass_syrup"
   ]
 }
