@@ -1266,20 +1266,20 @@ window.BAR = {
       name: "Le Grand Bleu", zh: "碧海蓝天", badge: "bolt",
       method: "Shake & top", glass: "Highball", ice: "Fill the glass",
       ingredients: [
-        { id: "orange_juice", amt: [40, 50], unit: "ml" },
+        { any: ["orange_juice", "mango_juice", "passion_fruit_juice"], amt: [40, 50], unit: "ml", label: "Orange, mango or passion fruit juice", labelZh: "橙汁、芒果汁或百香果汁" },
         { id: "blue_curacao", amt: 30, unit: "ml", note: "half in the glass, half in the shaker", noteZh: "一半进杯，一半进雪克壶" },
         { id: "white_rum", amt: 30, unit: "ml" },
         { id: "lemon", amt: 15, unit: "ml" },
         { id: "lemon_lime_soda", unit: "top" }
       ],
       steps: [
-        "Fill a highball glass with ice. Add the orange juice and half the blue curaçao, and stir.",
+        "Fill a highball glass with ice. Add the juice and half the blue curaçao, and stir.",
         "Top with Sprite or 7UP until the glass is about 80% full.",
         "Shake the white rum, the rest of the blue curaçao and the lemon juice with ice.",
         "Strain it slowly over the top to fill the glass."
       ],
       stepsZh: [
-        "高球杯加满冰，倒入橙汁和一半蓝橙力娇酒，搅匀。",
+        "高球杯加满冰，倒入果汁和一半蓝橙力娇酒，搅匀。",
         "加雪碧或七喜到八分满。",
         "把白朗姆酒、剩下的蓝橙力娇酒和柠檬汁加冰摇匀。",
         "慢慢滤到最上面，把杯子加满。"

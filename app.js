@@ -247,7 +247,7 @@
     const spirits = lines.filter(l => opts(l).every(id => ING[id].cat === "spirit"));
     const fold = spirits.length >= 4;
     const cardName = l => {
-      const lab = l.any && l.label ? l.label.replace(/ or /g, " / ") : "";
+      const lab = l.any && l.label ? l.label.replace(/,? or |, /g, " / ") : "";
       return lab && lab.length < shortName(l).length ? lab : shortName(l);
     };
     const items = [];
@@ -301,7 +301,7 @@
     const cls = ok => barOn && !ok ? ' class="miss"' : "";
     if (spirits.length >= 4) return `<span${cls(spirits.every(lineOk))} title="${esc(spirits.map(shortName).join(", "))}">${spirits.length} spirits</span>`;
     const l = lines.find(x => opts(x).some(id => ING[id].family)) || lines[0];
-    const lab = l.any && l.label ? l.label.replace(/ or /g, " / ") : "";
+    const lab = l.any && l.label ? l.label.replace(/,? or |, /g, " / ") : "";
     return `<span${cls(lineOk(l))}>${esc(lab && lab.length < shortName(l).length ? lab : shortName(l))}</span>`;
   }
   function topTaste(r) {
@@ -1381,7 +1381,7 @@
         if (!it) {
           const i0 = ING[ids[0]];
           it = { key, line: l, ids, garnish: !!l.garnish, cat: l.garnish ? "garnish" : i0.cat, ml: 0, dash: 0, count: 0, some: 0, counts: {}, bottle: 0, can: 0, top: 0, uses: [],
-            en: l.garnish ? (l.label || i0.en) : (l.any ? (l.label || ids.map(x => ING[x].en).join(" / ")).replace(/ or /g, " / ") : i0.en),
+            en: l.garnish ? (l.label || i0.en) : (l.any ? (l.label || ids.map(x => ING[x].en).join(" / ")).replace(/,? or |, /g, " / ") : i0.en),
             zh: l.garnish ? (l.labelZh || i0.zh) : (l.any ? (l.labelZh || ids.map(x => ING[x].zh).join(" / ")) : i0.zh) };
           map.set(key, it);
         }
