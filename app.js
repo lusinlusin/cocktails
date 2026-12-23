@@ -243,6 +243,7 @@
     // and an either/or line uses its label, with "or" written as "/", when that is shorter ("Bitters" for orange / Angostura).
     // A plain line whose ingredient an earlier item already shows by name or `aka` ("Blue curaçao" after "Curaçao / melon liqueur")
     // is folded into that item, so no name shows twice; the item is marked missing if either line is.
+    // Lines that share a `cardLabel` ("White & dark rum") show once on the card, the same way.
     const lines = required(r);
     const spirits = lines.filter(l => opts(l).every(id => ING[id].cat === "spirit"));
     const fold = spirits.length >= 4;
@@ -258,7 +259,8 @@
         items.push({ lines: spirits, title: spirits.map(shortName).join(", "), name: `${spirits.length} spirits` });
         continue;
       }
-      const into = !l.any && items.find(it => !it.title && it.lines.some(x => opts(x).includes(l.id)) && [ING[l.id].en, ...(ING[l.id].aka || [])].some(n => it.name.toLowerCase().includes(n.toLowerCase())));
+      const into = items.find(it => !it.title && (l.cardLabel ? it.name === l.cardLabel
+        : !l.any && it.lines.some(x => opts(x).includes(l.id)) && [ING[l.id].en, ...(ING[l.id].aka || [])].some(n => it.name.toLowerCase().includes(n.toLowerCase()))));
       if (into) into.lines.push(l);
       else items.push({ lines: [l], name: cardName(l) });
     }

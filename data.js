@@ -27,7 +27,8 @@
  *   blurb / blurbZh: a one-sentence intro shown under the name in the recipe (either or both)
  *   badge:  "snow" → a blue snowflake on the card and the recipe, and a light snowfall when the recipe opens
  *           "bolt" → a pink lightning bolt on the card and the recipe, and a lightning strike (under 3 s) when it opens
- *   cardLabel: a short name for an ingredient line on the menu cards only ("Tropical juice"); the detail keeps label
+ *   cardLabel: a short name for an ingredient line on the menu cards only ("Tropical juice"); the detail keeps label.
+ *           Lines with the same cardLabel show once on the card ("White & dark rum").
  *   stepsZh / tipsZh / batchZh: Chinese for steps, tips and batch (the Method EN / 中文 switch)
  *           An amount in steps / stepsZh (or in a note) written {15 ml} or {40-50 ml} follows oz / ml and the servings.
  *   variants: { intro, introZh, list: [{ name, zh, how, howZh, uses }] } → a "Variants" section under the method,
@@ -1430,6 +1431,57 @@ window.BAR = {
       ],
       tags: ["Smoky", "Tropical", "Sour", "Rocks"],
       flavor: { sweet: 3, sour: 3, bitter: 1, strong: 3, refreshing: 3 }
+    },
+    {
+      id: "french-martini",
+      name: "French Martini", zh: "法式马天尼",
+      method: "Shake", glass: "Martini or coupe",
+      ingredients: [
+        { id: "vodka", amt: 1.5, unit: "oz" },
+        { id: "raspberry_liqueur", amt: 0.5, unit: "oz", label: "Chambord or other raspberry liqueur", labelZh: "香博或其他覆盆子利口酒" },
+        { id: "pineapple_juice", amt: [1.5, 2], unit: "oz" },
+        { id: "raspberries", label: "Fresh raspberries on a pick", labelZh: "新鲜覆盆子，用酒签串起", garnish: true }
+      ],
+      steps: [
+        "Shake the vodka, Chambord and pineapple juice with ice.",
+        "Strain into a martini glass or coupe.",
+        "Garnish with fresh raspberries on a pick."
+      ],
+      stepsZh: [
+        "把伏特加、香博和菠萝汁加冰摇匀。",
+        "滤入马天尼杯或碟形杯。",
+        "用酒签串上新鲜覆盆子装饰。"
+      ],
+      tags: ["Fruity", "Straight Up"],
+      flavor: { sweet: 3, sour: 1, bitter: 0, strong: 2, refreshing: 3 }
+    },
+    {
+      id: "hurricane",
+      name: "Hurricane", zh: "飓风",
+      method: "Shake", glass: "Hurricane", ice: "Fill the glass",
+      ingredients: [
+        { id: "white_rum", amt: [1.5, 2], unit: "oz", cardLabel: "White & dark rum" },
+        { id: "dark_rum", amt: [1.5, 2], unit: "oz", cardLabel: "White & dark rum" },
+        { id: "passion_fruit_juice", amt: 2, unit: "oz" },
+        { id: "orange_juice", amt: 1, unit: "oz", cardLabel: "Orange & lime juice" },
+        { id: "lime", amt: 0.5, unit: "oz", cardLabel: "Orange & lime juice" },
+        { any: ["simple_syrup", "passion_fruit_syrup"], amt: [0.5, 1], unit: "oz", cardLabel: "Syrup", label: "Simple syrup or passion fruit syrup", labelZh: "简单糖浆或百香果糖浆" },
+        { id: "grenadine", amt: 0.5, unit: "oz" },
+        { id: "orange_slice", label: "Orange slice", labelZh: "橙片", garnish: true },
+        { id: "cherry", label: "Cherry", labelZh: "樱桃", garnish: true }
+      ],
+      steps: [
+        "Shake the white rum, dark rum, passion fruit juice, orange juice, lime juice, simple syrup (or passion fruit syrup) and grenadine with ice.",
+        "Strain into a hurricane glass filled with ice.",
+        "Garnish with an orange slice and a cherry."
+      ],
+      stepsZh: [
+        "把白朗姆酒、黑朗姆酒、百香果汁、橙汁、青柠汁、简单糖浆（或百香果糖浆）和红石榴糖浆加冰摇匀。",
+        "滤入装满冰的飓风杯。",
+        "用橙片和樱桃装饰。"
+      ],
+      tags: ["Tropical", "Fruity", "Rocks"],
+      flavor: { sweet: 4, sour: 2, bitter: 0, strong: 4, refreshing: 3 }
     }
   ]
 };
