@@ -731,16 +731,16 @@ window.BAR = {
       method: "Stir", glass: "Rocks", ice: "1 large cube",
       ingredients: [
         { any: ["bourbon", "canadian_whisky", "rye"], amt: 2, unit: "oz", label: "Whisky", labelZh: "威士忌", choices: true },
-        { id: "demerara_syrup", amt: [1, 2], unit: "barspoon" },
+        { any: ["demerara_syrup", "simple_syrup"], amt: [1, 2], unit: "barspoon", label: "Demerara syrup or simple syrup", labelZh: "德梅拉拉糖浆或简单糖浆" },
         { id: "angostura", amt: [2, 4], unit: "dash" },
         { any: ["cherry", "orange_peel"], label: "Amarena cherry or orange peel", labelZh: "Amarena 樱桃或橙皮", garnish: true }
       ],
       steps: [
-        "Stir the whisky, Demerara syrup and Angostura bitters in a rocks glass with 1 large ice cube.",
+        "Stir the whisky, Demerara syrup (or simple syrup) and Angostura bitters in a rocks glass with 1 large ice cube.",
         "Garnish with an Amarena cherry or an orange peel."
       ],
       stepsZh: [
-        "把威士忌、德梅拉拉糖浆和安高天娜苦精倒入放了 1 块大冰块的古典杯，搅拌。",
+        "把威士忌、德梅拉拉糖浆（或简单糖浆）和安高天娜苦精倒入放了 1 块大冰块的古典杯，搅拌。",
         "用一颗 Amarena 樱桃或一片橙皮装饰。"
       ],
       tags: ["Spirit-forward", "Rocks", "Easy to make"],
@@ -1322,7 +1322,7 @@ window.BAR = {
         { id: "white_rum", amt: 1, unit: "oz" },
         { id: "cognac", amt: 1, unit: "oz" },
         { id: "triple_sec", amt: 1, unit: "oz" },
-        { id: "lemon", amt: 1 / 3, unit: "oz" }
+        { id: "lemon", amt: 2 / 3, unit: "oz" }
       ],
       steps: [
         "Shake the white rum, cognac, triple sec and lemon juice with ice.",
