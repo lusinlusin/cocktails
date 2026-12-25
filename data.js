@@ -25,6 +25,8 @@
  *           (bubbles are a tag, "Fizzy", not a taste)
  *   filled: steps or glass not in the original recipe were suggested
  *   blurb / blurbZh: a one-sentence intro shown under the name in the recipe (either or both)
+ *   photo:  a picture's file name in img/ ("mojito.jpg"), shown small beside the name in the recipe; a click enlarges it.
+ *           Keep pictures around 1200 px on the long side, with location data removed.
  *   badge:  "snow" → a blue snowflake on the card and the recipe, and a light snowfall when the recipe opens
  *           "bolt" → a pink lightning bolt on the card and the recipe, and a lightning strike (under 3 s) when it opens
  *   cardLabel: a short name for an ingredient line on the menu cards only ("Tropical juice"); the detail keeps label.
@@ -371,6 +373,7 @@ window.BAR = {
     {
       id: "melon-vodka-spritz",
       name: "Melon Vodka Spritz", zh: "天涯何处无芳草", badge: "bolt",
+      photo: "melon-vodka-spritz.jpg",
       blurb: "Plenty of fish in the sea, plenty of green in the glass. To err is human; to sip, divine.",
       blurbZh: "天涯何处无芳草，春风一吹绿油油，人非圣贤，孰能无过？🌿🍃🌱",
       method: "Shake & top", glass: "Highball", ice: "Fill ⅓–½ of the glass",
@@ -489,6 +492,7 @@ window.BAR = {
     {
       id: "long-island-iced-tea",
       name: "Long Island Iced Tea", zh: "长岛冰茶",
+      photo: "long-island-iced-tea.jpg",
       method: "Shake & top", glass: "Highball", ice: "Fill the glass",
       ingredients: [
         { id: "tequila", amt: 15, unit: "ml" },
@@ -519,6 +523,7 @@ window.BAR = {
     {
       id: "see-you-tomorrow",
       name: "See You Tomorrow", zh: "明天见",
+      photo: "see-you-tomorrow.jpg",
       blurb: "A polite name for a famously impolite drink.",
       blurbZh: "明天见，但不是你金针菇。",
       method: "Shake & top", glass: "Highball", ice: "Fill the glass",
@@ -548,6 +553,7 @@ window.BAR = {
     {
       id: "travel-around-the-world",
       name: "Travel around the World", zh: "环游世界", badge: "bolt",
+      photo: "travel-around-the-world.jpg",
       method: "Shake & top", glass: "Highball", ice: "Fill the glass",
       ingredients: [
         { any: ["passion_fruit_juice", "orange_juice"], amt: 50, unit: "ml", label: "Passion fruit or orange juice", labelZh: "百香果汁或橙汁" },
@@ -574,6 +580,7 @@ window.BAR = {
     {
       id: "pina-colada",
       name: "Piña Colada", zh: "椰林飘香",
+      photo: "pina-colada.jpg",
       method: "Blend", glass: "Hurricane",
       ingredients: [
         { id: "white_rum", amt: 50, unit: "ml" },
@@ -597,6 +604,7 @@ window.BAR = {
     {
       id: "screwdriver",
       name: "Screwdriver", zh: "螺丝起子",
+      photo: "screwdriver.jpg",
       method: "Pour", glass: "Highball", ice: "Fill the glass",
       ingredients: [
         { id: "vodka", amt: 50, unit: "ml" },
@@ -612,6 +620,7 @@ window.BAR = {
       // any one spirit and any one soda: on the menu whenever the bar has one of each
       id: "highball",
       name: "Highball", zh: "高球", base: "Any spirit",
+      photo: "highball.jpg",
       method: "Pour", glass: "Highball", ice: "Fill the glass",
       ingredients: [
         { any: ["gin", "vodka", "white_rum", "whiskey", "tequila"], amt: [1.5, 2], unit: "oz", label: "Any spirit", labelZh: "任选一种烈酒", choices: true },
@@ -628,6 +637,7 @@ window.BAR = {
     {
       id: "mojito",
       name: "Mojito", zh: "莫吉托",
+      photo: "mojito.jpg",
       method: "Muddle & pour", glass: "Highball", ice: "Fill the glass",
       ingredients: [
         { id: "white_rum", amt: 45, unit: "ml" },
@@ -664,6 +674,7 @@ window.BAR = {
     {
       id: "coconut-mojito",
       name: "Coconut Mojito", zh: "椰子莫吉托", badge: "bolt",
+      photo: "coconut-mojito.jpg",
       method: "Shake", glass: "Rocks", ice: "Dirty pour (the shaker ice)",
       ingredients: [
         { id: "malibu", amt: 2, unit: "oz" },
@@ -690,6 +701,7 @@ window.BAR = {
     {
       id: "jagerbomb",
       name: "Jägerbomb", zh: "野格炸弹",
+      photo: "jagerbomb.jpg",
       method: "Drop", glass: "Pint",
       ingredients: [
         { id: "jagermeister", amt: 1, unit: "oz", label: "Jägermeister (1 shot)", labelZh: "野格（一小杯）" },
@@ -703,6 +715,7 @@ window.BAR = {
     {
       id: "moscow-mule",
       name: "Moscow Mule", zh: "莫斯科骡子",
+      photo: "moscow-mule.jpg",
       method: "Pour", glass: "Mule mug", ice: "Fill the mug",
       ingredients: [
         { id: "vodka", amt: 45, unit: "ml" },
@@ -1267,6 +1280,7 @@ window.BAR = {
     {
       id: "le-grand-bleu",
       name: "Le Grand Bleu", zh: "碧海蓝天", badge: "bolt",
+      photo: "le-grand-bleu.jpg",
       method: "Shake & top", glass: "Highball", ice: "Fill the glass",
       ingredients: [
         { any: ["orange_juice", "mango_juice", "passion_fruit_juice", "lemon"], amt: 45, unit: "ml", cardLabel: "Tropical juice", label: "Orange, mango, passion fruit or lemon juice", labelZh: "橙汁、芒果汁、百香果汁或柠檬汁", note: "lemon juice: only {15 ml}", noteZh: "柠檬汁只用 {15 ml}" },

@@ -700,11 +700,16 @@
     $("#detail").innerHTML = `
       <button class="close" id="closeDetail" aria-label="Close">✕</button>
       ${returnToMap ? `<p class="back-row"><button class="link" id="backToMap">← Taste map</button></p>` : ""}
-      <p class="eyebrow">No. ${NUM[r.id]}${(b => b ? " · " + esc(b) : "")(r.base || families(r).join(" / "))}${detailMark(r)}</p>
-      <h2 class="d-title">${esc(r.name)}</h2>
-      <p class="d-zh">${esc(r.zh)}</p>
-      ${detailBlurb(r)}
-      ${detailToday(r)}
+      <div class="d-top${r.photo ? " has-photo" : ""}">
+        <div>
+          <p class="eyebrow">No. ${NUM[r.id]}${(b => b ? " · " + esc(b) : "")(r.base || families(r).join(" / "))}${detailMark(r)}</p>
+          <h2 class="d-title">${esc(r.name)}</h2>
+          <p class="d-zh">${esc(r.zh)}</p>
+          ${detailBlurb(r)}
+          ${detailToday(r)}
+        </div>
+        ${r.photo ? `<button class="d-photo" data-photo="img/${esc(r.photo)}" aria-label="Photo of ${esc(r.name)}: view larger"><img src="img/${esc(r.photo)}" alt="${esc(r.name)}" decoding="async"></button>` : ""}
+      </div>
       <dl class="d-meta">
         <div><dt>Method</dt><dd>${esc(r.method)}</dd></div>
         <div><dt>Glass</dt><dd>${glassIcons(r.glass)}</dd></div>
@@ -1566,7 +1571,7 @@
             `<li><span class="p-nm"><b>${esc(it.en)}</b>&ensp;<small>${esc(it.zh)}</small></span><span class="p-amt">${esc(amountText(it))}</span></li>`).join("")}</ul></div>` : "";
         }).join("") : `<p class="empty">Nothing to buy: you have everything.<br>什么都不用买，材料都齐了。</p>`}
         ${partyBonus()}`;
-      foot = `<button class="link" data-pstep="3">← Have 已有</button><button class="link" id="partyReset">Start over 重新开始</button>
+      foot = `<button class="link" data-pstep="3">← Have 已有</button><button class="link" id="partyReset">Start over 重新开始</button><a class="link" href="#print?set=party">Print menu 打印酒单</a>
         <button class="link" id="partyLink">Share link 分享链接</button><button class="pick-btn" id="partyCopy">Copy list<small>复制清单</small></button>`;
     }
     $("#detail").className = "detail wide party";
@@ -1630,6 +1635,50 @@
     lastFocus = null;
     if (was) back?.focus({ preventScroll: true });
   }
+  /* ---------- a menu to print (#print) ----------
+     One sheet for the table: the drinks' names and what's in them, grouped by base spirit; no recipes.
+     Which drinks: what the menu is showing now (filters, search, today's menu), today's, the party picks, or all.
+     Printing shows only the sheet (style.css, @media print); the print dialog's "Save as PDF" works too.
+     An open recipe prints the same way: just the recipe. */
+  let printSet = "now";
+  const PRINT_SETS = [["now", "Showing now", "当前显示"], ["today", "Today", "今日供应"], ["party", "Party picks", "派对"], ["all", "All", "全部"]];
+  function printIds(set) {
+    if (set === "now") return [...$("#results").querySelectorAll("[data-id]")].map(e => e.dataset.id);
+    if (set === "today") return state.today ? recipes.filter(r => todayOf(r).lv > 0).map(r => r.id) : [];
+    if (set === "party") return party.picks.filter(id => BY_ID[id]);
+    return recipes.map(r => r.id);
+  }
+  function renderPrint() {
+    const sets = PRINT_SETS.map(([k, en, zh]) => [k, en, zh, printIds(k).length]).filter(([k, , , n]) => n || k === "now");
+    if (!sets.some(([k]) => k === printSet)) printSet = "now";
+    const list = printIds(printSet).map(id => BY_ID[id]).sort((a, b) => ORDER[a.id] - ORDER[b.id]);
+    const byBase = new Map();
+    for (const r of list) { const k = baseOf(r); byBase.has(k) ? byBase.get(k).push(r) : byBase.set(k, [r]); }
+    const item = r => `<div class="sh-item"><p class="sh-name"><b>${esc(r.name)}</b>${markIcon(r)}<span lang="zh">${esc(r.zh)}</span></p><p class="sh-ings">${ingsHTML(r)}</p></div>`;
+    // a group's heading stays with its first drink, so a column or page never ends on a bare heading
+    const groupsHTML = BASE_ORDER.filter(k => byBase.has(k)).map(k => { const [first, ...rest] = byBase.get(k);
+      return `<section class="sh-grp"><div class="sh-keep"><h3>${esc(k)}</h3>${item(first)}</div>${rest.map(item).join("")}</section>`; }).join("");
+    const date = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+    $("#detail").className = "detail wide";
+    $("#detail").innerHTML = `
+      <button class="close" id="closeDetail" aria-label="Close">✕</button>
+      <div class="no-print">
+        <p class="eyebrow">Print · 打印酒单</p>
+        <h2 class="d-title">A menu for the table</h2>
+        <p class="d-zh">Names and what's in them, on one sheet. Pick which drinks, then print it or save it as a PDF.</p>
+        <div class="print-bar">
+          <div class="seg sm" role="group" aria-label="Which drinks">${sets.map(([k, en, zh, n]) =>
+            `<button data-printset="${k}" class="${k === printSet ? "on" : ""}" aria-pressed="${k === printSet}">${en}<small>${zh}</small> ${n}</button>`).join("")}</div>
+          <button class="pick-btn" id="printGo"${list.length ? "" : " disabled"}>Print<small>打印</small></button>
+        </div>
+      </div>
+      <div class="sheet${list.length > 24 ? " dense" : ""}">
+        <header class="sh-head"><p class="eyebrow">House menu</p><h2>Cocktails</h2><p class="sh-date">${date}</p></header>
+        ${list.length ? `<div class="sh-cols">${groupsHTML}</div>` : `<p class="empty">No drinks to print: nothing is showing on the menu right now.</p>`}
+      </div>`;
+    showOverlay("#print", "Print menu");
+  }
+
   function closeDetail() {
     stopFx(); fxFor = null;
     if (returnToMap) { returnToMap = false; history.back(); return; }
@@ -1646,6 +1695,11 @@
     if (location.hash === "#stock") { returnToMap = false; return todayReady.then(renderStock); }
     if (location.hash.startsWith("#review")) { returnToMap = false; return todayReady.then(renderReview); }
     if (location.hash.startsWith("#party")) { returnToMap = false; return todayReady.then(renderParty); }
+    if (location.hash.startsWith("#print")) { // "#print?set=party" starts on the party picks
+      returnToMap = false;
+      printSet = (location.hash.match(/[?&]set=(\w+)/) || [])[1] || "now";
+      return todayReady.then(renderPrint);
+    }
     const id = currentId();
     if (id) { state.servings = 1; renderDetail(id); }
     else { returnToMap = false; mapZoom = null; mapView = null; hideOverlay(); }
@@ -1674,8 +1728,31 @@
 
   function renderAll() { renderPicker(); renderFilters(); renderToday(); renderSort(); renderResults(); }
 
+  // The light / dark button says what a press will do. (index.html picks the theme before the page draws.)
+  const THEME_KEY = "cocktail.theme"; // "dark" or "light" once the visitor chose; none: follow the system
+  function labelTheme() {
+    const to = document.documentElement.dataset.theme === "dark" ? "Light mode" : "Dark mode";
+    $("#themeBtn").setAttribute("aria-label", to);
+    $("#themeBtn").title = to;
+  }
+  labelTheme();
+  matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => setTimeout(labelTheme));
+
   /* ---------- events ---------- */
+  // A recipe's photo, enlarged over everything; a click anywhere (or Esc) puts it away.
+  function zoomPhoto(src, alt) {
+    const z = $("#zoom"), img = z.querySelector("img");
+    img.src = src; img.alt = alt;
+    z.hidden = false;
+  }
+  const closeZoom = () => { $("#zoom").hidden = true; };
+  // an upright photo gets an upright frame (load events don't bubble, so this listens on the way down)
+  document.addEventListener("load", e => {
+    const img = e.target;
+    if (img.matches?.(".d-photo img")) img.parentNode.classList.toggle("tall", img.naturalHeight > img.naturalWidth * 1.25);
+  }, true);
   document.addEventListener("click", e => {
+    if (!$("#zoom").hidden) { closeZoom(); return; }
     const t = e.target.closest("button, a");
     if (!t) { if (e.target === $("#overlay")) closeDetail(); return; }
     const d = t.dataset;
@@ -1742,6 +1819,18 @@
     else if (d.maplang) { state.mapLang = d.maplang; try { localStorage.setItem(MAP_LANG_KEY, d.maplang); } catch { /* storage blocked */ } drawMap(); }
     else if (t.id === "mapAll") { mapZoom = null; mapView = null; drawMap(); }
     else if (t.id === "mapMarks") { mapMarks = !mapMarks; try { localStorage.setItem(MARKS_KEY, mapMarks ? "1" : "0"); } catch { /* storage blocked */ } drawMap(); }
+    else if (d.photo) zoomPhoto(d.photo, t.querySelector("img").alt);
+    else if (d.printset) { printSet = d.printset; renderPrint(); }
+    else if (t.id === "printGo") window.print();
+    else if (t.id === "themeBtn") {
+      // the other one; picking what the system already uses goes back to following the system
+      const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      const system = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      try { next === system ? localStorage.removeItem(THEME_KEY) : localStorage.setItem(THEME_KEY, next); } catch { /* storage blocked */ }
+      if (next !== system) document.documentElement.dataset.theme = next; // shows even when storage is blocked
+      window.applyTheme?.();
+      labelTheme();
+    }
     else if (t.id === "pickBtn") location.hash = "pick";
     else if (t.id === "closeDetail" || t.id === "backToMap") closeDetail();
     else if (t.id === "clearBar") { state.have.clear(); barChanged(); }
@@ -1779,7 +1868,7 @@
   });
   // ← → on an open recipe: the drink before / after it on the menu
   document.addEventListener("keydown", e => {
-    if ((e.key !== "ArrowLeft" && e.key !== "ArrowRight") || e.metaKey || e.ctrlKey || e.altKey || $("#overlay").hidden || !currentId()) return;
+    if ((e.key !== "ArrowLeft" && e.key !== "ArrowRight") || e.metaKey || e.ctrlKey || e.altKey || $("#overlay").hidden || !currentId() || !$("#zoom").hidden) return;
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
     const [prev, next] = neighbours(currentId()), to = e.key === "ArrowLeft" ? prev : next;
     if (to) { e.preventDefault(); go(to, e.key === "ArrowLeft" ? "prev" : "next"); }
@@ -1800,13 +1889,15 @@
     if (to) go(to, dx > 0 ? "prev" : "next");
   }, { passive: true });
   document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && !$("#zoom").hidden) { closeZoom(); return; }
     if (e.key !== "Escape" || $("#overlay").hidden) return;
     if (location.hash === "#pick" && (mapZoom || mapView)) { mapZoom = null; mapView = null; drawMap(); } else closeDetail();
   });
   // Hidden way to the stock page: five quick taps on the footer line. There is no visible link.
   // The listener sits on the footer itself so iOS Safari delivers taps on plain text.
   let footTaps = 0, footLast = 0;
-  $("#foot").addEventListener("click", () => {
+  $("#foot").addEventListener("click", e => {
+    if (e.target.closest("a")) return; // the Print menu link is not a tap on the line
     const now = Date.now();
     footTaps = now - footLast < 700 ? footTaps + 1 : 1;
     footLast = now;

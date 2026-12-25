@@ -4,9 +4,12 @@ A static cocktail menu for GitHub Pages: recipe cards with a taste wheel (sweet,
 
 "Help me pick" opens a four-quadrant taste map (`#pick`): dry ↔ sweet across, light ↔ strong up and down, with the corners named Bold, Rich, Refreshing and Easy-drinking. Sweetness and strength count three times as much as what pulls against them (sourness or bitterness, and refreshing), so an Old Fashioned sits drier than a Whisky Sour and a Long Island still reads as strong. Positions are rough on purpose: no ticks, a small fixed nudge per drink, and dots pushed apart so none overlap. The axes and quadrant names are `AXES` and `QUADS` in `app.js`. Above the map you can show all drinks, only today's or only the signature ones, switch the names between EN and 中文, and turn the dots into their marks. When not every name fits, zoom in: pinch, `−` / `+`, ⌘ or Ctrl + scroll, or click a corner's name (Esc zooms back out). Click a dot to open the recipe; closing it returns to the map, still zoomed. On a touch screen a tap names the dot, and tapping that name opens the recipe.
 
+A recipe opens over the menu. ← → (or a sideways swipe on a phone) move to the previous and next drink in the order the menu shows, and "Similar drinks" at its foot lists the three with the closest taste scores. A recipe with a `photo` shows it beside the name; click it to enlarge. The moon / sun button in the header switches between light and dark; until you press it, the site follows the system setting. "Print menu" in the footer (`#print`) lays the drinks out as a sheet for the table (what the menu is showing, today's menu, or all of them), and printing an open recipe prints just that recipe. On a phone the cards are shorter, with a small taste wheel beside the text.
+
 ## Files
 - `index.html`, `style.css`, `app.js`: the site
 - `favicon.svg`, `apple-touch-icon.png`, `og.png`: the tab icon, the home-screen icon and the picture shown when the link is shared
+- `img/`: drink photos (about 1200 px on the long side, no location data); a recipe points at one with `photo: "mojito.jpg"`
 - `data.js`: all ingredients and recipes. This is the only file you need to edit to add drinks.
 - `today.json`: today's bar stock, written by the publish workflow (see Today's menu)
 - `stamp.sh`: run it before committing a change to `style.css`, `data.js` or `app.js`. It puts a version made from their contents into `index.html` (`app.js?v=…`), so a browser that has the old files cached still picks up the new ones.
