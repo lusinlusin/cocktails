@@ -287,19 +287,25 @@ small { font-size: .78em; color: var(--muted); }
 .detail { position: relative; width: 100%; max-width: 640px; background: var(--card); border-radius: 12px; padding: 36px 40px 32px; box-shadow: 0 20px 60px rgba(0,0,0,.15); }
 .close { position: absolute; top: 14px; right: 16px; background: none; border: 0; font-size: 18px; color: var(--muted); padding: 6px; }
 .close:hover { color: var(--ink); }
-/* a recipe with a photo: the picture sits small and square to the right of the name; a click enlarges it */
-.d-top.has-photo { display: grid; grid-template-columns: minmax(0, 1fr) 168px; gap: 22px; align-items: start; }
-.d-photo { display: block; width: 100%; aspect-ratio: 1; margin: 16px 0 18px; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: var(--line); cursor: zoom-in; }
+/* A recipe with a photo: the English name keeps the full width; under it the picture sits to the right of the
+   Chinese name, the intro and Method / Glass / Ice (which wrap in the narrower column). The picture's top lines up
+   with the Chinese name and Method / Glass / Ice sits at its foot; one rule under the whole block. A click enlarges it. */
+.d-under.has-photo { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; margin-bottom: 6px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.d-under.has-photo .d-under-t { display: flex; flex-direction: column; min-width: 0; }
+.d-under.has-photo .d-meta { margin: auto 0 0; padding: 10px 0 0; border-bottom: 0; gap: 8px 22px; }
+.d-photo { display: block; align-self: start; width: 148px; aspect-ratio: 1; margin: 4px 0 0; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: var(--line); cursor: zoom-in; }
 .d-photo img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .25s ease-out; }
 .d-photo:hover img { transform: scale(1.03); }
-.d-photo.tall { aspect-ratio: 3 / 4; }
+.d-photo.tall { width: 120px; aspect-ratio: 3 / 4; }
 .d-photo.tall img { object-position: 50% 15%; }
 .zoom { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 24px; background: rgba(0, 0, 0, .82); cursor: zoom-out; }
 .zoom[hidden] { display: none; }
 .zoom img { max-width: 100%; max-height: calc(100vh - 48px); max-height: calc(100dvh - 48px); border-radius: 8px; }
 @media (max-width: 547px) {
-  .d-top.has-photo { grid-template-columns: minmax(0, 1fr) 104px; gap: 14px; }
-  .d-photo { margin-top: 26px; }
+  .d-under.has-photo { gap: 14px; }
+  .d-under.has-photo .d-meta { gap: 6px 16px; }
+  .d-photo { width: 104px; }
+  .d-photo.tall { width: 90px; }
   .zoom { padding: 12px; }
 }
 .d-title { font: 600 44px/1.05 var(--serif); margin: 8px 0 2px; }

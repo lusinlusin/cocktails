@@ -701,21 +701,21 @@
     $("#detail").innerHTML = `
       <button class="close" id="closeDetail" aria-label="Close">✕</button>
       ${returnToMap ? `<p class="back-row"><button class="link" id="backToMap">← Taste map</button></p>` : ""}
-      <div class="d-top${r.photo ? " has-photo" : ""}">
-        <div>
-          <p class="eyebrow">No. ${NUM[r.id]}${(b => b ? " · " + esc(b) : "")(r.base || families(r).join(" / "))}${detailMark(r)}</p>
-          <h2 class="d-title">${esc(r.name)}</h2>
+      <p class="eyebrow">No. ${NUM[r.id]}${(b => b ? " · " + esc(b) : "")(r.base || families(r).join(" / "))}${detailMark(r)}</p>
+      <h2 class="d-title">${esc(r.name)}</h2>
+      <div class="d-under${r.photo ? " has-photo" : ""}">
+        <div class="d-under-t">
           <p class="d-zh">${esc(r.zh)}</p>
           ${detailBlurb(r)}
           ${detailToday(r)}
+          <dl class="d-meta">
+            <div><dt>Method</dt><dd>${esc(r.method)}</dd></div>
+            <div><dt>Glass</dt><dd>${glassIcons(r.glass)}</dd></div>
+            ${r.ice ? `<div><dt>Ice</dt><dd>${esc(r.ice)}</dd></div>` : ""}
+          </dl>
         </div>
         ${r.photo ? `<button class="d-photo" data-photo="img/${esc(r.photo)}" aria-label="Photo of ${esc(r.name)}: view larger"><img src="img/${esc(r.photo)}" alt="${esc(r.name)}" decoding="async"></button>` : ""}
       </div>
-      <dl class="d-meta">
-        <div><dt>Method</dt><dd>${esc(r.method)}</dd></div>
-        <div><dt>Glass</dt><dd>${glassIcons(r.glass)}</dd></div>
-        ${r.ice ? `<div><dt>Ice</dt><dd>${esc(r.ice)}</dd></div>` : ""}
-      </dl>
 
       <section>
         <div class="d-head">
