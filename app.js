@@ -186,6 +186,7 @@
   // Axes clockwise from the top, so fresh/citrus drinks lean top-right and boozy/bitter ones bottom-left.
   const WHEEL = ["refreshing", "sour", "sweet", "bitter", "strong"].map(k => FLAVORS.find(f => f[0] === k));
   const WHEEL_SIZE = {
+    xs: { W: 132, H: 84, R: 26, cy: 45, gap: 5, dot: 2.2, fs: 9, lh: 11, zhOff: true }, // phone cards: beside the text, English labels only
     sm: { W: 190, H: 104, R: 36, cy: 56, gap: 6, dot: 2.5, fs: 10, lh: 12 },
     lg: { W: 320, H: 230, R: 80, cy: 124, gap: 10, dot: 4, fs: 13, lh: 16 }
   };
@@ -195,7 +196,7 @@
   const wholeScores = f => Object.fromEntries(FLAVORS.map(([k]) => [k, Math.round(f[k] || 0)]));
   function wheel(f, size) {
     f = wholeScores(f);
-    const { W, H, R, cy, gap, dot, fs, lh } = WHEEL_SIZE[size], cx = W / 2, lg = size === "lg";
+    const { W, H, R, cy, gap, dot, fs, lh, zhOff } = WHEEL_SIZE[size], cx = W / 2, lg = size === "lg";
     const ang = i => -Math.PI / 2 + i * 2 * Math.PI / WHEEL.length;
     const at = (i, r) => [n1(cx + r * Math.cos(ang(i))), n1(cy + r * Math.sin(ang(i)))];
     const poly = ps => ps.map(p => p.join(",")).join(" ");
@@ -211,7 +212,7 @@
         : s > 0.5 ? y + fs * 0.85                                  // bottom: text hangs below
         : y + fs * 0.35 - (lines - 1) * lh / 2;                    // sides: centred on the point
       const val = lg ? `<tspan class="val" x="${x}" dy="${lh}">${f[k]}/5</tspan>` : "";
-      return `<text x="${x}" y="${n1(base)}" text-anchor="${anchor}">${en} <tspan class="zh">${zh}</tspan>${val}</text>`;
+      return `<text x="${x}" y="${n1(base)}" text-anchor="${anchor}">${en}${zhOff ? "" : ` <tspan class="zh">${zh}</tspan>`}${val}</text>`;
     }).join("");
     const aria = "Taste: " + WHEEL.map(([k, en]) => `${en} ${f[k]} of 5`).join(", ");
     return `<svg class="wheel ${size}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${aria}">${rings}${spokes}<polygon class="area" points="${poly(vals)}"/>${dots}${labels}</svg>`;
@@ -287,7 +288,7 @@
         <p class="ings">${ingsHTML(r)}</p>
         ${statusHTML(r, miss)}
       </div>
-      <div class="flav">${wheel(r.flavor, "sm")}</div>
+      <div class="flav">${wheel(r.flavor, "sm")}${wheel(r.flavor, "xs")}</div>
       <div class="chips card-tags">${r.tags.filter(t => CARD_TAGS.has(t)).map(t => `<span class="chip static">${tagLabel(t)}</span>`).join("")}</div>
       ${badge(r)}
     </a>`;
@@ -631,6 +632,9 @@
       return `<li${out ? ' class="st-out" title="Out today · 今天没有"' : ""}><span class="amt">${fmtAmt(l, state.servings)}</span><span class="nm"><span class="nm-t">${esc(en)}&ensp;<small>${esc(zh)}${note ? " · " + amtTokens(esc(note)) : ""}</small></span>${choices}</span>${mark(l)}</li>`;
     };
     const req = required(r), gar = r.ingredients.filter(l => l.garnish);
+    // A redraw (servings, oz / ml, language) keeps keyboard focus on the button that was pressed.
+    const act = document.activeElement;
+    const keep = act && $("#detail").contains(act) ? ["serv", "unit", "lang"].map(k => act.dataset[k] != null && `[data-${k}="${act.dataset[k]}"]`).find(Boolean) : null;
     // Method in one language at a time; a line with no Chinese falls back to English.
     const zh = state.lang === "zh", markEn = stepMarker(r), markZh = stepMarkerZh(r);
     const step = (s, i) => amtTokens(zh && r.stepsZh?.[i] ? markZh(r.stepsZh[i]) : markEn(s));
@@ -707,8 +711,8 @@
         ${wheel(r.flavor, "lg")}
         <div class="chips d-tags">${r.tags.map(t => `<span class="chip static">${tagLabel(t)}</span>`).join("")}</div>
       </section>`;
-    $("#overlay").hidden = false;
-    document.body.classList.add("noscroll");
+    showOverlay(r.id, r.name);
+    if (keep) $("#detail").querySelector(keep)?.focus({ preventScroll: true });
     // A badge's effect plays once when its recipe opens, not again when the same page re-renders (servings, oz/ml, language).
     const fx = FX[r.badge];
     if (!fx) { stopFx(); fxFor = null; }
@@ -884,8 +888,7 @@
       <div class="map-bar" id="mapBar"></div>
       <div class="map" id="map"></div>
       <p class="map-note" id="mapNote"></p>`;
-    $("#overlay").hidden = false;
-    document.body.classList.add("noscroll");
+    showOverlay("#pick", "Taste map");
     mapGestures($("#map"));
     drawMap();
   }
@@ -1259,8 +1262,7 @@
         <p class="stock-more"><a class="link" href="${reviewHash(st)}" id="reviewSelf">Publish myself 自己发布</a><a class="link" href="#party">Party 派对清单</a>${
           pub?.on ? `<a class="link" href="#review?off=1">Turn off today's menu 关闭今日供应</a>` : ""}</p>
       </div>`;
-    $("#overlay").hidden = false;
-    document.body.classList.add("noscroll");
+    showOverlay("#stock", "Bar stock");
   }
   // A tap changes one row: update that row and the summary in place, so the page doesn't jump.
   function setStock(id, lv) {
@@ -1348,8 +1350,7 @@
         ${rv.off ? "" : `<button class="link" id="reviewEdit">Edit 修改</button>`}
       </div>
       <p class="rv-note">Opens a GitHub issue with this filled in. Submit it and the site updates in a minute or two. Only issues from the owner's GitHub account are published.<br>会打开一个填好内容的 GitHub issue，提交后一两分钟网站就会更新。只有店主的 GitHub 账号提交的才会生效。</p>`;
-    $("#overlay").hidden = false;
-    document.body.classList.add("noscroll");
+    showOverlay("#review", "Review stock");
   }
 
   /* ---------- party planner (hidden page #party) ----------
@@ -1518,8 +1519,7 @@
     }
     $("#detail").className = "detail wide party";
     $("#detail").innerHTML = head + body + `<div class="stock-foot p-foot">${foot}</div>`;
-    $("#overlay").hidden = false;
-    document.body.classList.add("noscroll");
+    showOverlay("#party", "Party list");
   }
   // Once you have everything on the list, which other drinks could you make too?
   function partyBonus() {
@@ -1551,12 +1551,37 @@
     navigator.clipboard?.writeText(text).then(done, () => prompt("Copy:", text)) ?? prompt("Copy:", text);
   }
 
+  /* ---------- the overlay as a dialog ----------
+     Opening it moves keyboard focus inside and Tab stays inside; closing puts focus back where it was (the card
+     that was opened). `key` says what is showing (a drink's id, "#pick", …), so a redraw of the same page
+     doesn't move focus again. The browser tab is named after what's open. */
+  let overlayKey = null, lastFocus = null;
+  const setTitle = t => { document.title = t ? `${t} · Cocktails` : "Cocktails"; };
+  function showOverlay(key, label) {
+    const ov = $("#overlay"), box = $("#detail");
+    if (ov.hidden) lastFocus = document.activeElement;
+    box.setAttribute("aria-label", label);
+    setTitle(label);
+    ov.hidden = false;
+    document.body.classList.add("noscroll");
+    if (overlayKey !== key || !box.contains(document.activeElement)) box.focus({ preventScroll: true });
+    overlayKey = key;
+  }
+  function hideOverlay() {
+    const was = overlayKey;
+    $("#overlay").hidden = true;
+    document.body.classList.remove("noscroll");
+    overlayKey = null;
+    setTitle();
+    const back = lastFocus?.isConnected ? lastFocus : BY_ID[was] ? $("#results").querySelector(`[data-id="${was}"]`) : null;
+    lastFocus = null;
+    if (was) back?.focus({ preventScroll: true });
+  }
   function closeDetail() {
     stopFx(); fxFor = null;
     if (returnToMap) { returnToMap = false; history.back(); return; }
     mapZoom = null; mapView = null;
-    $("#overlay").hidden = true;
-    document.body.classList.remove("noscroll");
+    hideOverlay();
     if (location.hash) history.pushState(null, "", location.pathname + location.search);
   }
 
@@ -1570,7 +1595,7 @@
     if (location.hash.startsWith("#party")) { returnToMap = false; return todayReady.then(renderParty); }
     const id = currentId();
     if (id) { state.servings = 1; renderDetail(id); }
-    else { returnToMap = false; mapZoom = null; mapView = null; $("#overlay").hidden = true; document.body.classList.remove("noscroll"); }
+    else { returnToMap = false; mapZoom = null; mapView = null; hideOverlay(); }
   }
 
   /* ---------- my bar: save / share ---------- */
@@ -1688,6 +1713,16 @@
   let resizeTimer;
   window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (location.hash === "#pick") drawMap(); }, 120); });
   document.fonts?.ready.then(() => { if (location.hash === "#pick") drawMap(); });
+  // Tab stays inside the open overlay
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Tab" || $("#overlay").hidden) return;
+    const box = $("#detail"), a = document.activeElement;
+    const f = [...box.querySelectorAll('a[href], button:not([disabled]), input, [tabindex]:not([tabindex="-1"])')].filter(el => el.getClientRects().length);
+    if (!f.length) return e.preventDefault();
+    const first = f[0], last = f[f.length - 1];
+    if (a === box || !box.contains(a)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+    else if (e.shiftKey ? a === first : a === last) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
+  });
   document.addEventListener("keydown", e => {
     if (e.key !== "Escape" || $("#overlay").hidden) return;
     if (location.hash === "#pick" && (mapZoom || mapView)) { mapZoom = null; mapView = null; drawMap(); } else closeDetail();
