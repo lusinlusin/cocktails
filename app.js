@@ -1310,11 +1310,16 @@
         <button class="link" data-all="0">All out 全部无</button>
         ${pub ? `<button class="link" id="stockReset">Reset to published 恢复已发布</button><span class="when">Published ${esc(fmtWhen(pub.updated))}${pub.on ? "" : " · menu off"}</span>` : ""}
       </div>
-      ${CATS.map(([cat, label]) => {
-        const items = ingredients.filter(i => i.cat === cat);
-        return items.length ? `<div class="stock-group"><h3>${label}</h3><ul class="stock-list">${items.map(i =>
-          `<li class="stock-row"><span class="nm">${esc(i.pick || i.en)}<small>${esc(i.pickZh || i.zh)}</small></span>${levelSeg(i.id, st.get(i.id) || 0, i.en)}</li>`).join("")}</ul></div>` : "";
-      }).join("")}
+      <div class="stock-nav" id="stockNav">
+        <input type="search" id="stockSearch" class="p-search" placeholder="Search ingredients… 搜索材料" autocomplete="off" value="${esc(stockQ)}">
+        <div class="stock-jump" id="stockJump" role="group" aria-label="Jump to a section">${STOCK_CATS.map(([cat, label]) =>
+          `<button class="chip" data-sjump="${cat}">${label}<small></small></button>`).join("")}</div>
+      </div>
+      ${STOCK_CATS.map(([cat, label]) => `<div class="stock-group" data-cat="${cat}">
+          <div class="stock-head"><h3>${label}</h3><span class="stock-all"><button class="link" data-sall="${cat}" data-lv="2">All in 全有</button><button class="link" data-sall="${cat}" data-lv="0">All out 全无</button></span></div>
+          <ul class="stock-list">${ingredients.filter(i => i.cat === cat).map(i =>
+          `<li class="stock-row" data-stext="${esc([i.en, i.zh, i.pick, i.pickZh, ...(i.aka || []), ...(i.akaZh || [])].filter(Boolean).join(" ").toLowerCase())}"><span class="nm">${esc(i.pick || i.en)}<small>${esc(i.pickZh || i.zh)}</small></span>${levelSeg(i.id, st.get(i.id) || 0, i.en)}</li>`).join("")}</ul></div>`).join("")}
+      <p class="empty" id="stockEmpty" hidden>No ingredient matches. 没有匹配的材料。</p>
       <div class="stock-foot">
         <p class="stock-sum" id="stockSum">${stockSummary(st)}</p>
         <button class="pick-btn" id="sendStock">Send to owner<small>发给店主</small></button>
@@ -1322,12 +1327,67 @@
           pub?.on ? `<a class="link" href="#review?off=1">Turn off today's menu 关闭今日供应</a>` : ""}</p>
       </div>`;
     showOverlay("#stock", "Bar stock");
+    stockCounts(); filterStock(); stockSpy();
   }
-  // A tap changes one row: update that row and the summary in place, so the page doesn't jump.
-  function setStock(id, lv) {
-    lv ? state.draft.set(id, lv) : state.draft.delete(id);
+  /* The bar that stays at the top of the stock page: a search box and one button per section.
+     A button jumps to its section and says how many of its ingredients are out or low; the section now at the
+     top of the screen is outlined. The search hides the rows (and sections) that don't match, by English or
+     Chinese name. Each section's own "All in / All out" sets the rows showing in it (all of them with no search). */
+  const STOCK_CATS = CATS.filter(([cat]) => ingredients.some(i => i.cat === cat));
+  let stockQ = "";
+  function stockCounts() {
+    for (const [cat] of STOCK_CATS) {
+      const lv = ingredients.filter(i => i.cat === cat).map(i => state.draft.get(i.id) || 0);
+      const out = lv.filter(v => v === 0).length, low = lv.filter(v => v === 1).length;
+      const el = $(`[data-sjump="${cat}"] small`);
+      if (el) el.innerHTML = [out ? `<span class="o">${out} out</span>` : "", low ? `<span class="l">${low} low</span>` : ""].filter(Boolean).join(" · ");
+    }
+  }
+  function filterStock() {
+    const q = stockQ.toLowerCase();
+    document.querySelectorAll(".stock-row").forEach(li => { li.hidden = !!q && !li.dataset.stext.includes(q); });
+    let any = false;
+    document.querySelectorAll(".stock-group").forEach(g => {
+      g.hidden = !g.querySelector(".stock-row:not([hidden])");
+      any = any || !g.hidden;
+      const b = $(`[data-sjump="${g.dataset.cat}"]`);
+      if (b) b.disabled = g.hidden;
+    });
+    if ($("#stockEmpty")) $("#stockEmpty").hidden = any;
+  }
+  // where a section's heading should stop: just under the bar once it's stuck to the top of the screen
+  const stockEdge = () => $("#overlay").getBoundingClientRect().top + $("#stockNav").offsetHeight;
+  function stockJump(cat) {
+    const g = $(`.stock-group[data-cat="${cat}"]`);
+    if (g) $("#overlay").scrollBy({ top: g.getBoundingClientRect().top - stockEdge() - 10, behavior: reduceMotion.matches ? "auto" : "smooth" });
+  }
+  function stockSpy() {
+    const nav = $("#stockNav");
+    if (!nav) return;
+    const edge = stockEdge() + 40, groups = [...document.querySelectorAll(".stock-group:not([hidden])")];
+    const ov = $("#overlay"), atEnd = ov.scrollTop + ov.clientHeight >= ov.scrollHeight - 2; // at the very bottom it's the last section
+    const here = atEnd && ov.scrollTop > 0 ? groups[groups.length - 1] : groups.filter(g => g.getBoundingClientRect().top <= edge).pop() || groups[0];
+    const row = $("#stockJump");
+    for (const b of row.children) {
+      const on = !!here && b.dataset.sjump === here.dataset.cat;
+      if (on && !b.classList.contains("here") && row.scrollWidth > row.clientWidth) row.scrollLeft = b.offsetLeft - row.offsetLeft - (row.clientWidth - b.offsetWidth) / 2; // keep it in view on a phone
+      b.classList.toggle("here", on);
+    }
+  }
+  let stockSpyFrame = 0;
+  $("#overlay").addEventListener("scroll", () => {
+    if (location.hash !== "#stock") return;
+    cancelAnimationFrame(stockSpyFrame);
+    stockSpyFrame = requestAnimationFrame(stockSpy);
+  }, { passive: true });
+  // A tap changes rows in place (their buttons, the section counts and the summary), so the page doesn't jump.
+  function setStock(ids, lv) {
+    for (const id of [].concat(ids)) {
+      lv ? state.draft.set(id, lv) : state.draft.delete(id);
+      document.querySelectorAll(`[data-stock="${id}"]`).forEach(b => { const on = +b.dataset.lv === lv; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    }
     saveDraft();
-    document.querySelectorAll(`[data-stock="${id}"]`).forEach(b => { const on = +b.dataset.lv === lv; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    stockCounts();
     $("#stockSum").innerHTML = stockSummary(state.draft);
     $("#reviewSelf").href = reviewHash(state.draft);
   }
@@ -1789,6 +1849,8 @@
     else if (d.ing) { state.have.has(d.ing) ? state.have.delete(d.ing) : state.have.add(d.ing); barChanged(); }
     else if (d.barlang) { state.barLang = d.barlang; try { localStorage.setItem(BAR_LANG_KEY, d.barlang); } catch { /* storage blocked */ } renderPicker(); }
     else if (d.stock) setStock(d.stock, +d.lv);
+    else if (d.sjump) stockJump(d.sjump);
+    else if (d.sall) setStock([...document.querySelectorAll(`.stock-group[data-cat="${d.sall}"] .stock-row:not([hidden]) [data-stock][data-lv="2"]`)].map(b => b.dataset.stock), +d.lv);
     else if (d.all) { state.draft = new Map(+d.all ? ingredients.map(i => [i.id, +d.all]) : []); saveDraft(); renderStock(); }
     else if (t.id === "stockReset") { state.draft = publishedMap(); try { localStorage.removeItem(DRAFT_KEY); } catch { /* storage blocked */ } renderStock(); }
     else if (t.id === "sendStock") sendStock(t);
@@ -1850,6 +1912,7 @@
   $("#search").addEventListener("input", e => { state.q = e.target.value.trim(); renderResults(); });
   // the party page's own search: hide the drinks that don't match, without redrawing (keeps the ticks and focus)
   document.addEventListener("input", e => {
+    if (e.target.id === "stockSearch") { stockQ = e.target.value.trim(); filterStock(); stockSpy(); return; } // the stock page's search, the same way
     if (e.target.id !== "partySearch") return;
     const q = e.target.value.trim().toLowerCase();
     document.querySelectorAll(".p-pick li").forEach(li => { li.hidden = !!q && !li.dataset.ptext.includes(q); });

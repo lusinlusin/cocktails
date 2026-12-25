@@ -511,6 +511,24 @@ small { font-size: .78em; color: var(--muted); }
 .stock-tools { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 18px; margin: 0 0 20px; }
 .stock-tools .when { font-size: 12px; color: var(--muted); }
 .stock-group { margin-bottom: 18px; }
+/* the bar that stays at the top of the stock page: search, then one button per section */
+.stock-nav { position: sticky; top: 0; z-index: 3; margin: 0 -40px 16px; padding: 10px 40px; background: var(--card); border-bottom: 1px solid var(--line); }
+/* on a computer the overlay has 48px of padding above the panel; without this the bar would stop 48px short of the top */
+@media (min-width: 821px) { .stock-nav { top: -48px; } }
+.stock-nav .p-search { margin: 0 0 8px; padding: 8px 12px; color: var(--ink); }
+.stock-jump { display: flex; flex-wrap: wrap; gap: 6px; }
+.stock-jump .chip { flex: none; padding: 3px 10px; font-size: 12px; white-space: nowrap; }
+.stock-jump .chip small:empty { display: none; }
+.stock-jump .chip small { font-size: 10.5px; }
+.stock-jump .chip .o { color: var(--no); }
+.stock-jump .chip .l { color: var(--low); }
+.stock-jump .chip.here { border-color: var(--ink); }
+.stock-jump .chip:disabled { opacity: .35; cursor: default; }
+.stock-jump .chip:disabled:hover { border-color: var(--line); }
+.stock-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.stock-all { display: flex; gap: 14px; }
+.stock-all .link { font-size: 10.5px; }
+.stock-row[hidden], .stock-group[hidden] { display: none; }
 .detail .stock-group h3 { margin: 0 0 2px; font: 600 11px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .stock-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); column-gap: 32px; }
 .stock-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line); }
@@ -721,6 +739,10 @@ small { font-size: .78em; color: var(--muted); }
   .seg.sm button { padding: 4px 10px; } /* a little more to tap on a phone */
   .today .link { margin-left: 0; }
   .stock-list { grid-template-columns: 1fr; }
+  /* on a phone the section buttons are one line that slides sideways */
+  .stock-nav { margin: 0 -20px 14px; padding: 8px 20px; }
+  .stock-jump { flex-wrap: nowrap; overflow-x: auto; margin: 0 -20px; padding: 0 20px 2px; scrollbar-width: none; }
+  .stock-jump::-webkit-scrollbar { display: none; }
   .seg.st button { padding: 6px 10px; }
   .stock-foot { margin: 8px -20px -40px; padding: 10px 20px calc(10px + env(safe-area-inset-bottom)); border-radius: 0; }
   .stock-foot .pick-btn small, .rv-acts .pick-btn small { display: inline; }
