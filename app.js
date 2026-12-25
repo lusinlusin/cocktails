@@ -186,6 +186,7 @@
   // Axes clockwise from the top, so fresh/citrus drinks lean top-right and boozy/bitter ones bottom-left.
   const WHEEL = ["refreshing", "sour", "sweet", "bitter", "strong"].map(k => FLAVORS.find(f => f[0] === k));
   const WHEEL_SIZE = {
+    mini: { W: 44, H: 44, R: 19, cy: 23.5, dot: 0, bare: true }, // "Similar drinks": just the shape, no labels
     xs: { W: 132, H: 84, R: 26, cy: 45, gap: 5, dot: 2.2, fs: 9, lh: 11, zhOff: true }, // phone cards: beside the text, English labels only
     sm: { W: 190, H: 104, R: 36, cy: 56, gap: 6, dot: 2.5, fs: 10, lh: 12 },
     lg: { W: 320, H: 230, R: 80, cy: 124, gap: 10, dot: 4, fs: 13, lh: 16 }
@@ -196,7 +197,7 @@
   const wholeScores = f => Object.fromEntries(FLAVORS.map(([k]) => [k, Math.round(f[k] || 0)]));
   function wheel(f, size) {
     f = wholeScores(f);
-    const { W, H, R, cy, gap, dot, fs, lh, zhOff } = WHEEL_SIZE[size], cx = W / 2, lg = size === "lg";
+    const { W, H, R, cy, gap, dot, fs, lh, zhOff, bare } = WHEEL_SIZE[size], cx = W / 2, lg = size === "lg";
     const ang = i => -Math.PI / 2 + i * 2 * Math.PI / WHEEL.length;
     const at = (i, r) => [n1(cx + r * Math.cos(ang(i))), n1(cy + r * Math.sin(ang(i)))];
     const poly = ps => ps.map(p => p.join(",")).join(" ");
@@ -204,8 +205,8 @@
       `<polygon class="ring${l === 5 ? " outer" : ""}" points="${poly(WHEEL.map((_, i) => at(i, R * l / 5)))}"/>`).join("");
     const spokes = WHEEL.map((_, i) => { const [x, y] = at(i, R); return `<line class="spoke" x1="${cx}" y1="${cy}" x2="${x}" y2="${y}"/>`; }).join("");
     const vals = WHEEL.map(([k], i) => at(i, R * (f[k] || 0) / 5));
-    const dots = WHEEL.map(([k, en], i) => `<circle class="pt" cx="${vals[i][0]}" cy="${vals[i][1]}" r="${dot}"><title>${en}: ${f[k]}/5</title></circle>`).join("");
-    const labels = WHEEL.map(([k, en, zh], i) => {
+    const dots = bare ? "" : WHEEL.map(([k, en], i) => `<circle class="pt" cx="${vals[i][0]}" cy="${vals[i][1]}" r="${dot}"><title>${en}: ${f[k]}/5</title></circle>`).join("");
+    const labels = bare ? "" : WHEEL.map(([k, en, zh], i) => {
       const [x, y] = at(i, R + gap), c = Math.cos(ang(i)), s = Math.sin(ang(i)), lines = lg ? 2 : 1;
       const anchor = Math.abs(c) < 0.2 ? "middle" : c > 0 ? "start" : "end";
       const base = s < -0.9 ? y - (lines - 1) * lh - 2          // top: text sits above the point
@@ -215,7 +216,8 @@
       return `<text x="${x}" y="${n1(base)}" text-anchor="${anchor}">${en}${zhOff ? "" : ` <tspan class="zh">${zh}</tspan>`}${val}</text>`;
     }).join("");
     const aria = "Taste: " + WHEEL.map(([k, en]) => `${en} ${f[k]} of 5`).join(", ");
-    return `<svg class="wheel ${size}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${aria}">${rings}${spokes}<polygon class="area" points="${poly(vals)}"/>${dots}${labels}</svg>`;
+    // the filled shape and its dots are one group, so the recipe page can draw them in from the centre
+    return `<svg class="wheel ${size}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${aria}">${rings}${spokes}<g class="shape" style="transform-origin:${cx}px ${cy}px"><polygon class="area" points="${poly(vals)}"/>${dots}</g>${labels}</svg>`;
   }
 
   // Small marks (a recipe's `badge`): bottom-right of its card, and after the number at the top of the recipe.
@@ -613,9 +615,36 @@
       ? `<p class="d-today low"><b>Limited today</b> 今日少量 · running low on ${names(td.low)}</p>`
       : `<p class="d-today out"><b>Not today</b> 今天没有 · out of ${names(td.out)}</p>`;
   }
+  // "Similar drinks" at the foot of a recipe: the three whose taste scores are closest (straight-line distance over
+  // the five scores), each shared style tag pulling a drink a little closer. With today's menu on, only drinks
+  // that can be made today.
+  function similar(r, n = 3) {
+    const tags = new Set(r.tags.filter(t => CARD_TAGS.has(t)));
+    const dist = o => Math.hypot(...FLAVORS.map(([k]) => (r.flavor[k] || 0) - (o.flavor[k] || 0))) - 0.6 * o.tags.filter(t => tags.has(t)).length;
+    return recipes.filter(o => o !== r && (!state.today || todayOf(o).lv > 0))
+      .map(o => [dist(o), o]).sort((a, b) => a[0] - b[0] || ORDER[a[1].id] - ORDER[b[1].id]).slice(0, n).map(x => x[1]);
+  }
+  // The drinks before and after this one, in the order the menu shows them now (sort, filters, My Bar sections);
+  // a drink the menu isn't showing falls back to the whole list in menu order.
+  function neighbours(id) {
+    let ids = [...$("#results").querySelectorAll("[data-id]")].map(e => e.dataset.id);
+    if (!ids.includes(id)) ids = recipes.map(r => r.id);
+    const i = ids.indexOf(id);
+    return [ids[i - 1] || null, ids[i + 1] || null];
+  }
+  // Move to another drink from inside a recipe (Similar drinks, ← →, a swipe): the address changes in place,
+  // so Back still leaves the recipe in one step. dir ("prev" / "next") picks which way the page slides in.
+  let goDir = null;
+  function go(id, dir) {
+    if (!BY_ID[id]) return;
+    goDir = dir || "next";
+    history.replaceState(null, "", location.pathname + location.search + "#/" + id);
+    route();
+  }
   function renderDetail(id) {
     const r = recipes.find(x => x.id === id);
     if (!r) return closeDetail();
+    const isNew = overlayKey !== r.id; // opened or changed to another drink, not a redraw of the same one
     const barOn = state.have.size > 0;
     const st = state.today ? stockMap(state.published) : null; // today's stock, when the menu is on
     const mark = l => !barOn ? "" : lineOk(l) ? `<span class="mk ok" title="You have this">✓</span>` : `<span class="mk no" title="Missing">✕</span>`;
@@ -662,7 +691,12 @@
     };
     const zhAttr = zh ? ' lang="zh"' : "";
     const vr = r.variants;
-    $("#detail").className = "detail";
+    const [prev, next] = neighbours(r.id);
+    const navLink = (o, dir) => o
+      ? `<a class="${dir}" href="#/${o}" data-go="${o}" data-dir="${dir}" rel="${dir}"><span class="arr" aria-hidden="true">${dir === "prev" ? "←" : "→"}</span><span class="nv"><small>${dir === "prev" ? "Previous" : "Next"} · No. ${NUM[o]}</small><b>${esc(BY_ID[o].name)}</b></span></a>`
+      : "<span></span>";
+    // a redraw of the same drink keeps the opening animation's class, so it neither stops short nor plays again
+    $("#detail").className = "detail" + (isNew ? "" : ["rise", "go-next", "go-prev"].filter(c => $("#detail").classList.contains(c)).map(c => " " + c).join(""));
     $("#detail").innerHTML = `
       <button class="close" id="closeDetail" aria-label="Close">✕</button>
       ${returnToMap ? `<p class="back-row"><button class="link" id="backToMap">← Taste map</button></p>` : ""}
@@ -710,7 +744,25 @@
         <h3>Taste</h3>
         ${wheel(r.flavor, "lg")}
         <div class="chips d-tags">${r.tags.map(t => `<span class="chip static">${tagLabel(t)}</span>`).join("")}</div>
-      </section>`;
+      </section>
+
+      <section class="d-sim">
+        <h3>Similar drinks</h3>
+        <div class="sim-list">${similar(r).map(o =>
+          `<a class="sim" href="#/${o.id}" data-go="${o.id}">${wheel(o.flavor, "mini")}<span class="sim-t"><b>${esc(o.name)}</b><small>${esc(o.zh)}</small></span></a>`).join("")}</div>
+      </section>
+
+      <nav class="d-nav" aria-label="Previous and next drink">${navLink(prev, "prev")}${navLink(next, "next")}</nav>`;
+    if (isNew) {
+      const box = $("#detail"), w = box.querySelector(".wheel.lg");
+      void box.offsetWidth; // so the same slide can play again
+      box.classList.add("fresh");
+      if (goDir) box.classList.add("go-" + goDir);
+      // the taste wheel draws itself in when it scrolls into view
+      if ("IntersectionObserver" in window) new IntersectionObserver((es, io) => { if (es.some(e => e.isIntersecting)) { w.classList.add("in"); io.disconnect(); } }, { threshold: 0.5 }).observe(w);
+      else w.classList.add("in");
+    }
+    goDir = null;
     showOverlay(r.id, r.name);
     if (keep) $("#detail").querySelector(keep)?.focus({ preventScroll: true });
     // A badge's effect plays once when its recipe opens, not again when the same page re-renders (servings, oz/ml, language).
@@ -1559,7 +1611,7 @@
   const setTitle = t => { document.title = t ? `${t} · Cocktails` : "Cocktails"; };
   function showOverlay(key, label) {
     const ov = $("#overlay"), box = $("#detail");
-    if (ov.hidden) lastFocus = document.activeElement;
+    if (ov.hidden) { lastFocus = document.activeElement; box.classList.add("rise"); setTimeout(placeFx, 300); }
     box.setAttribute("aria-label", label);
     setTitle(label);
     ov.hidden = false;
@@ -1573,7 +1625,8 @@
     document.body.classList.remove("noscroll");
     overlayKey = null;
     setTitle();
-    const back = lastFocus?.isConnected ? lastFocus : BY_ID[was] ? $("#results").querySelector(`[data-id="${was}"]`) : null;
+    // back to what opened it; if that's gone (the menu was redrawn) or nothing had focus, the card of the drink just closed
+    const back = lastFocus?.isConnected && lastFocus !== document.body ? lastFocus : BY_ID[was] ? $("#results").querySelector(`[data-id="${was}"]`) : null;
     lastFocus = null;
     if (was) back?.focus({ preventScroll: true });
   }
@@ -1627,6 +1680,7 @@
     if (!t) { if (e.target === $("#overlay")) closeDetail(); return; }
     const d = t.dataset;
     if (d.jump) { e.preventDefault(); jumpTo(d.jump); }
+    else if (d.go) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); go(d.go, d.dir); }
     else if (d.ppick) {
       const id = d.ppick, i = party.picks.indexOf(id);
       i < 0 ? party.picks.push(id) : party.picks.splice(i, 1);
@@ -1723,6 +1777,28 @@
     if (a === box || !box.contains(a)) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
     else if (e.shiftKey ? a === first : a === last) { e.preventDefault(); (e.shiftKey ? last : first).focus(); }
   });
+  // ← → on an open recipe: the drink before / after it on the menu
+  document.addEventListener("keydown", e => {
+    if ((e.key !== "ArrowLeft" && e.key !== "ArrowRight") || e.metaKey || e.ctrlKey || e.altKey || $("#overlay").hidden || !currentId()) return;
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+    const [prev, next] = neighbours(currentId()), to = e.key === "ArrowLeft" ? prev : next;
+    if (to) { e.preventDefault(); go(to, e.key === "ArrowLeft" ? "prev" : "next"); }
+  });
+  // …and on a touch screen, a sideways swipe across the recipe. A swipe that starts at the very edge is left to the
+  // browser (its own Back gesture), and anything mostly up-and-down is a scroll.
+  let swipe = null;
+  $("#detail").addEventListener("touchstart", e => {
+    const t = e.touches[0];
+    swipe = e.touches.length === 1 && currentId() && t.clientX > 24 && t.clientX < innerWidth - 24 ? { x: t.clientX, y: t.clientY, at: Date.now() } : null;
+  }, { passive: true });
+  $("#detail").addEventListener("touchend", e => {
+    if (!swipe || e.touches.length) { swipe = null; return; }
+    const t = e.changedTouches[0], dx = t.clientX - swipe.x, dy = t.clientY - swipe.y, quick = Date.now() - swipe.at < 700;
+    swipe = null;
+    if (!quick || Math.abs(dx) < 70 || Math.abs(dx) < 2.5 * Math.abs(dy) || !currentId()) return;
+    const [prev, next] = neighbours(currentId()), to = dx > 0 ? prev : next;
+    if (to) go(to, dx > 0 ? "prev" : "next");
+  }, { passive: true });
   document.addEventListener("keydown", e => {
     if (e.key !== "Escape" || $("#overlay").hidden) return;
     if (location.hash === "#pick" && (mapZoom || mapView)) { mapZoom = null; mapView = null; drawMap(); } else closeDetail();
@@ -1751,12 +1827,23 @@
       state.today = { updated: state.published.updated, status: Object.fromEntries(recipes.map(r => [r.id, stockStatus(r, st)])) };
     });
 
+  // The menu waits a moment for today.json (so it doesn't show the plain menu and then change), then fades in once.
+  const results = $("#results");
+  results.classList.add("wait");
+  const reveal = () => {
+    if (!results.classList.contains("wait")) return;
+    results.classList.replace("wait", "intro");
+    setTimeout(() => results.classList.remove("intro"), 1200);
+  };
+  setTimeout(reveal, 500);
   applyBar();
   renderAll();
   route();
   todayReady.then(() => {
-    if (!state.today) return;
-    renderAll();
-    if (currentId()) renderDetail(currentId()); else if (location.hash === "#pick") drawMap();
+    if (state.today) {
+      renderAll();
+      if (currentId()) renderDetail(currentId()); else if (location.hash === "#pick") drawMap();
+    }
+    reveal();
   });
 })();
