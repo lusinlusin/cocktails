@@ -1877,15 +1877,20 @@
   });
   // …and on a touch screen, a sideways swipe across the recipe. The page follows the finger: past about a quarter
   // of the screen (or with a quick flick) letting go moves on to the next / previous drink, otherwise it springs back.
-  // With no drink that way, the page resists and springs back. A touch that starts at the very edge is left to
-  // the browser (its own Back gesture), and anything mostly up-and-down is a scroll (style.css: touch-action).
+  // With no drink that way, the page resists and springs back. A touch that starts at the very left edge is left
+  // to the browser (its own Back gesture); the right edge only keeps a sliver, because a swipe to the left usually
+  // starts there. Anything mostly up-and-down is a scroll (style.css: touch-action).
+  // How easily it goes: SWIPE_SLANT is how far from level a drag may be and still count as sideways (1.2 ≈ 40°),
+  // swipeFar how far to drag before letting go moves on, SWIPE_FLICK the speed (px per ms) that counts as a flick.
+  const SWIPE_SLANT = 1.2, SWIPE_FLICK = 0.35;
+  const swipeFar = w => Math.min(76, w * 0.2);
   let swipe = null, swipeBusy = false;
   const swipeBox = $("#detail");
   const swipeClear = () => { swipeBox.style.transition = swipeBox.style.transform = swipeBox.style.opacity = ""; };
   swipeBox.addEventListener("touchstart", e => {
     const t = e.touches[0];
-    swipe = !swipeBusy && e.touches.length === 1 && currentId() && $("#zoom").hidden && t.clientX > 24 && t.clientX < innerWidth - 24
-      ? { x: t.clientX, y: t.clientY, axis: null, dx: 0, last: null, nb: neighbours(currentId()) } : null;
+    swipe = !swipeBusy && e.touches.length === 1 && currentId() && $("#zoom").hidden && t.clientX > 24 && t.clientX < innerWidth - 8
+      ? { x: t.clientX, y: t.clientY, axis: null, dx: 0, trail: [], nb: neighbours(currentId()) } : null;
   }, { passive: true });
   swipeBox.addEventListener("touchmove", e => {
     if (!swipe) return;
@@ -1893,16 +1898,16 @@
     const t = e.touches[0], dy = t.clientY - swipe.y;
     let dx = t.clientX - swipe.x;
     if (!swipe.axis) {
-      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
-      swipe.axis = Math.abs(dx) > 1.5 * Math.abs(dy) ? "x" : "y";
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      swipe.axis = SWIPE_SLANT * Math.abs(dx) > Math.abs(dy) ? "x" : "y";
       if (swipe.axis === "x") { swipe.x = t.clientX; dx = 0; swipeBox.style.transition = "none"; } // start here, so the page doesn't jump
     }
     if (swipe.axis !== "x") return;
     swipe.dx = (dx > 0 ? swipe.nb[0] : swipe.nb[1]) ? dx : dx * 0.25;
-    // speed over the last few moves, for the flick
+    // where the finger was over the last tenth of a second, for the flick's speed (one slow last move doesn't cancel it)
     const now = performance.now();
-    if (swipe.last) swipe.v = (t.clientX - swipe.last.x) / Math.max(1, now - swipe.last.at);
-    swipe.last = { x: t.clientX, at: now };
+    swipe.trail.push({ x: t.clientX, at: now });
+    while (swipe.trail.length > 2 && now - swipe.trail[0].at > 100) swipe.trail.shift();
     swipeBox.style.transform = `translateX(${swipe.dx.toFixed(1)}px)`;
     swipeBox.style.opacity = Math.max(0.35, 1 - Math.abs(swipe.dx) / swipeBox.clientWidth).toFixed(2);
   }, { passive: true });
@@ -1911,9 +1916,10 @@
     swipe = null;
     if (!s || s.axis !== "x") return;
     const w = swipeBox.clientWidth, to = s.dx > 0 ? s.nb[0] : s.nb[1], dir = s.dx > 0 ? "prev" : "next";
-    const flick = Math.abs(s.dx) > 30 && Math.abs(s.v || 0) > 0.5 && Math.sign(s.v) === Math.sign(s.dx);
+    const a = s.trail[0], b = s.trail[s.trail.length - 1], v = a && b !== a ? (b.x - a.x) / Math.max(1, b.at - a.at) : 0;
+    const flick = Math.abs(s.dx) > 24 && Math.abs(v) > SWIPE_FLICK && Math.sign(v) === Math.sign(s.dx);
     const still = reduceMotion.matches;
-    if (e.type === "touchend" && to && (Math.abs(s.dx) > Math.min(110, w * 0.28) || flick)) {
+    if (e.type === "touchend" && to && (Math.abs(s.dx) > swipeFar(w) || flick)) {
       // off to the side, then the other drink comes in from the opposite side
       swipeBusy = true;
       swipeBox.style.transition = still ? "none" : "transform .16s ease-in, opacity .16s ease-in";
