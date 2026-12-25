@@ -634,10 +634,11 @@
   }
   // Move to another drink from inside a recipe (Similar drinks, ← →, a swipe): the address changes in place,
   // so Back still leaves the recipe in one step. dir ("prev" / "next") picks which way the page slides in.
-  let goDir = null;
-  function go(id, dir) {
+  let goDir = null, goFar = false; // far: after a swipe the new page comes in from further out
+  function go(id, dir, far) {
     if (!BY_ID[id]) return;
     goDir = dir || "next";
+    goFar = !!far;
     history.replaceState(null, "", location.pathname + location.search + "#/" + id);
     route();
   }
@@ -696,7 +697,7 @@
       ? `<a class="${dir}" href="#/${o}" data-go="${o}" data-dir="${dir}" rel="${dir}"><span class="arr" aria-hidden="true">${dir === "prev" ? "←" : "→"}</span><span class="nv"><small>${dir === "prev" ? "Previous" : "Next"} · No. ${NUM[o]}</small><b>${esc(BY_ID[o].name)}</b></span></a>`
       : "<span></span>";
     // a redraw of the same drink keeps the opening animation's class, so it neither stops short nor plays again
-    $("#detail").className = "detail" + (isNew ? "" : ["rise", "go-next", "go-prev"].filter(c => $("#detail").classList.contains(c)).map(c => " " + c).join(""));
+    $("#detail").className = "detail drink" + (isNew ? "" : ["rise", "go-next", "go-prev", "far"].filter(c => $("#detail").classList.contains(c)).map(c => " " + c).join(""));
     $("#detail").innerHTML = `
       <button class="close" id="closeDetail" aria-label="Close">✕</button>
       ${returnToMap ? `<p class="back-row"><button class="link" id="backToMap">← Taste map</button></p>` : ""}
@@ -763,11 +764,12 @@
       void box.offsetWidth; // so the same slide can play again
       box.classList.add("fresh");
       if (goDir) box.classList.add("go-" + goDir);
+      if (goDir && goFar) box.classList.add("far");
       // the taste wheel draws itself in when it scrolls into view
       if ("IntersectionObserver" in window) new IntersectionObserver((es, io) => { if (es.some(e => e.isIntersecting)) { w.classList.add("in"); io.disconnect(); } }, { threshold: 0.5 }).observe(w);
       else w.classList.add("in");
     }
-    goDir = null;
+    goDir = null; goFar = false;
     showOverlay(r.id, r.name);
     if (keep) $("#detail").querySelector(keep)?.focus({ preventScroll: true });
     // A badge's effect plays once when its recipe opens, not again when the same page re-renders (servings, oz/ml, language).
@@ -1873,21 +1875,59 @@
     const [prev, next] = neighbours(currentId()), to = e.key === "ArrowLeft" ? prev : next;
     if (to) { e.preventDefault(); go(to, e.key === "ArrowLeft" ? "prev" : "next"); }
   });
-  // …and on a touch screen, a sideways swipe across the recipe. A swipe that starts at the very edge is left to the
-  // browser (its own Back gesture), and anything mostly up-and-down is a scroll.
-  let swipe = null;
-  $("#detail").addEventListener("touchstart", e => {
+  // …and on a touch screen, a sideways swipe across the recipe. The page follows the finger: past about a quarter
+  // of the screen (or with a quick flick) letting go moves on to the next / previous drink, otherwise it springs back.
+  // With no drink that way, the page resists and springs back. A touch that starts at the very edge is left to
+  // the browser (its own Back gesture), and anything mostly up-and-down is a scroll (style.css: touch-action).
+  let swipe = null, swipeBusy = false;
+  const swipeBox = $("#detail");
+  const swipeClear = () => { swipeBox.style.transition = swipeBox.style.transform = swipeBox.style.opacity = ""; };
+  swipeBox.addEventListener("touchstart", e => {
     const t = e.touches[0];
-    swipe = e.touches.length === 1 && currentId() && t.clientX > 24 && t.clientX < innerWidth - 24 ? { x: t.clientX, y: t.clientY, at: Date.now() } : null;
+    swipe = !swipeBusy && e.touches.length === 1 && currentId() && $("#zoom").hidden && t.clientX > 24 && t.clientX < innerWidth - 24
+      ? { x: t.clientX, y: t.clientY, axis: null, dx: 0, last: null, nb: neighbours(currentId()) } : null;
   }, { passive: true });
-  $("#detail").addEventListener("touchend", e => {
-    if (!swipe || e.touches.length) { swipe = null; return; }
-    const t = e.changedTouches[0], dx = t.clientX - swipe.x, dy = t.clientY - swipe.y, quick = Date.now() - swipe.at < 700;
+  swipeBox.addEventListener("touchmove", e => {
+    if (!swipe) return;
+    if (e.touches.length > 1) { if (swipe.axis === "x") swipeClear(); swipe = null; return; } // a second finger: a pinch, not a swipe
+    const t = e.touches[0], dy = t.clientY - swipe.y;
+    let dx = t.clientX - swipe.x;
+    if (!swipe.axis) {
+      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+      swipe.axis = Math.abs(dx) > 1.5 * Math.abs(dy) ? "x" : "y";
+      if (swipe.axis === "x") { swipe.x = t.clientX; dx = 0; swipeBox.style.transition = "none"; } // start here, so the page doesn't jump
+    }
+    if (swipe.axis !== "x") return;
+    swipe.dx = (dx > 0 ? swipe.nb[0] : swipe.nb[1]) ? dx : dx * 0.25;
+    // speed over the last few moves, for the flick
+    const now = performance.now();
+    if (swipe.last) swipe.v = (t.clientX - swipe.last.x) / Math.max(1, now - swipe.last.at);
+    swipe.last = { x: t.clientX, at: now };
+    swipeBox.style.transform = `translateX(${swipe.dx.toFixed(1)}px)`;
+    swipeBox.style.opacity = Math.max(0.35, 1 - Math.abs(swipe.dx) / swipeBox.clientWidth).toFixed(2);
+  }, { passive: true });
+  const swipeEnd = e => {
+    const s = swipe;
     swipe = null;
-    if (!quick || Math.abs(dx) < 70 || Math.abs(dx) < 2.5 * Math.abs(dy) || !currentId()) return;
-    const [prev, next] = neighbours(currentId()), to = dx > 0 ? prev : next;
-    if (to) go(to, dx > 0 ? "prev" : "next");
-  }, { passive: true });
+    if (!s || s.axis !== "x") return;
+    const w = swipeBox.clientWidth, to = s.dx > 0 ? s.nb[0] : s.nb[1], dir = s.dx > 0 ? "prev" : "next";
+    const flick = Math.abs(s.dx) > 30 && Math.abs(s.v || 0) > 0.5 && Math.sign(s.v) === Math.sign(s.dx);
+    const still = reduceMotion.matches;
+    if (e.type === "touchend" && to && (Math.abs(s.dx) > Math.min(110, w * 0.28) || flick)) {
+      // off to the side, then the other drink comes in from the opposite side
+      swipeBusy = true;
+      swipeBox.style.transition = still ? "none" : "transform .16s ease-in, opacity .16s ease-in";
+      swipeBox.style.transform = `translateX(${s.dx > 0 ? w : -w}px)`;
+      swipeBox.style.opacity = "0";
+      setTimeout(() => { swipeClear(); swipeBusy = false; if (currentId()) go(to, dir, true); }, still ? 0 : 160);
+    } else {
+      swipeBox.style.transition = still ? "none" : "transform .22s cubic-bezier(.2, .7, .2, 1), opacity .22s ease-out";
+      swipeBox.style.transform = swipeBox.style.opacity = "";
+      setTimeout(() => { if (!swipe && !swipeBusy) swipeBox.style.transition = ""; }, 240);
+    }
+  };
+  swipeBox.addEventListener("touchend", swipeEnd, { passive: true });
+  swipeBox.addEventListener("touchcancel", swipeEnd, { passive: true });
   document.addEventListener("keydown", e => {
     if (e.key === "Escape" && !$("#zoom").hidden) { closeZoom(); return; }
     if (e.key !== "Escape" || $("#overlay").hidden) return;

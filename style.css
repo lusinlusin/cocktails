@@ -281,6 +281,9 @@ small { font-size: .78em; color: var(--muted); }
 /* detail overlay */
 .overlay { position: fixed; inset: 0; background: var(--veil); display: flex; justify-content: center; align-items: flex-start; overflow-y: auto; padding: 48px 16px; z-index: 10; }
 .overlay[hidden] { display: none; }
+.overlay { overflow-x: hidden; } /* a recipe dragged sideways (swipe to the next drink) doesn't make the page scroll sideways */
+/* on a recipe the browser scrolls up and down itself and leaves sideways drags to the swipe (app.js) */
+.detail.drink { touch-action: pan-y pinch-zoom; }
 .detail { position: relative; width: 100%; max-width: 640px; background: var(--card); border-radius: 12px; padding: 36px 40px 32px; box-shadow: 0 20px 60px rgba(0,0,0,.15); }
 .close { position: absolute; top: 14px; right: 16px; background: none; border: 0; font-size: 18px; color: var(--muted); padding: 6px; }
 .close:hover { color: var(--ink); }
@@ -396,6 +399,8 @@ small { font-size: .78em; color: var(--muted); }
   .detail.rise { animation: rise-in .26s cubic-bezier(.2, .7, .2, 1); }
   .detail.go-next { animation: slide-next .24s cubic-bezier(.2, .7, .2, 1); }
   .detail.go-prev { animation: slide-prev .24s cubic-bezier(.2, .7, .2, 1); }
+  .detail.far.go-next { animation: slide-next-far .26s cubic-bezier(.2, .7, .2, 1); }
+  .detail.far.go-prev { animation: slide-prev-far .26s cubic-bezier(.2, .7, .2, 1); }
   #results.intro .card, #results.intro .row, #results.intro .sec, #results.intro .sub-sec, #results.intro .buys { animation: card-in .4s ease-out backwards; }
   #results.intro .card:nth-child(2), #results.intro .row:nth-child(2) { animation-delay: .04s; }
   #results.intro .card:nth-child(3), #results.intro .row:nth-child(3) { animation-delay: .08s; }
@@ -410,6 +415,8 @@ small { font-size: .78em; color: var(--muted); }
 @keyframes rise-in { from { opacity: 0; transform: translateY(12px); } }
 @keyframes slide-next { from { opacity: 0; transform: translateX(18px); } }
 @keyframes slide-prev { from { opacity: 0; transform: translateX(-18px); } }
+@keyframes slide-next-far { from { opacity: 0; transform: translateX(72px); } }
+@keyframes slide-prev-far { from { opacity: 0; transform: translateX(-72px); } }
 @keyframes card-in { from { opacity: 0; transform: translateY(8px); } }
 @keyframes wheel-in { from { opacity: 0; transform: scale(.15); } }
 
