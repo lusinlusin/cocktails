@@ -1352,6 +1352,7 @@ window.BAR = {
     {
       id: "stinger",
       name: "Stinger", zh: "毒刺",
+      photo: "stinger.jpg",
       method: "Stir", glass: "Coupe",
       ingredients: [
         { id: "cognac", amt: 50, unit: "ml" },
