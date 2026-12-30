@@ -25,6 +25,8 @@
  *           (bubbles are a tag, "Fizzy", not a taste)
  *   filled: steps or glass not in the original recipe were suggested
  *   blurb / blurbZh: a one-sentence intro shown under the name in the recipe (either or both)
+ *   mocktail / mocktailZh: how to make it without alcohol, one sentence, shown under the method as "Mocktail" / "无酒精版"
+ *           (amounts written {2 oz} follow oz / ml and the servings). Give the recipe the "Mocktail" tag too, last in `tags`.
  *   photo:  a picture's file name in img/ ("mojito.jpg"), shown small beside the name in the recipe; a click enlarges it.
  *           Keep pictures around 1200 px on the long side, with location data removed.
  *   badge:  "snow" → a blue snowflake on the card and the recipe, and a light snowfall when the recipe opens
@@ -162,7 +164,8 @@ window.BAR = {
   ],
 
   tagGroups: [
-    { label: "Style", onCards: true, tags: {   // how it tastes or smells
+    { label: "Style", onCards: true, first: ["Mocktail"], tags: {   // how it tastes or smells; `first` leads the filter row
+      "Mocktail": "可无酒精", // works without the alcohol: give the recipe a `mocktail` line saying how
       "Fruity": "果味", "Citrusy": "柑橘", "Sour": "酸酒", "Tropical": "热带", "Herbal": "草本", "Floral": "花香",
       "Spiced": "香料", "Smoky": "烟熏", "Bittersweet": "苦甜", "Spirit-forward": "酒感重", "Creamy": "奶香",
       "Fizzy": "气泡", "Spritz": "起泡酒", "Hot": "热饮" } },
@@ -185,7 +188,9 @@ window.BAR = {
       ],
       steps: ["Shake with ice, strain into a coupe.", "Serve with fresh lychee or raspberries on a pick."],
       stepsZh: ["加冰摇匀，滤入碟形杯。", "用酒签串上新鲜荔枝或覆盆子装饰后上桌。"],
-      tags: ["Fruity", "Straight Up"],
+      tags: ["Fruity", "Straight Up", "Mocktail"],
+      mocktail: "Leave out the vodka: shake the lychee syrup and lime juice with ice, strain, and top with {3 oz} club soda.",
+      mocktailZh: "不放伏特加：荔枝糖浆和青柠汁加冰摇匀，滤入杯中，再加 {3 oz} 苏打水。",
       flavor: { sweet: 4, sour: 2, bitter: 0, strong: 4, refreshing: 3 }
     },
     {
@@ -200,7 +205,9 @@ window.BAR = {
       ],
       steps: ["Shake with ice, strain into a coupe."],
       stepsZh: ["加冰摇匀，滤入碟形杯。"],
-      tags: ["Citrusy", "Fruity", "Straight Up"],
+      tags: ["Citrusy", "Fruity", "Straight Up", "Mocktail"],
+      mocktail: "Leave out the vodka and triple sec: shake the yuzu syrup and grapefruit juice with ice, strain, and top with {2 oz} club soda.",
+      mocktailZh: "不放伏特加和橙皮利口酒：柚子糖浆和西柚汁加冰摇匀，滤入杯中，再加 {2 oz} 苏打水。",
       flavor: { sweet: 3.5, sour: 3, bitter: 1, strong: 2, refreshing: 3 }
     },
     {
@@ -226,7 +233,9 @@ window.BAR = {
         "用力摇匀，滤入冰过的杯子。",
         "用酒签串上覆盆子装饰后上桌。"
       ],
-      tags: ["Fruity", "Sour", "Muddled", "Straight Up"],
+      tags: ["Fruity", "Sour", "Muddled", "Straight Up", "Mocktail"],
+      mocktail: "Leave out the gin: muddle and shake the rest the same way, strain, and top with {2 oz} club soda.",
+      mocktailZh: "不放金酒：其余照常捣压、摇匀，滤入杯中，再加 {2 oz} 苏打水。",
       flavor: { sweet: 3, sour: 3, bitter: 0, strong: 2, refreshing: 3 }
     },
     {
@@ -486,7 +495,9 @@ window.BAR = {
         "最后加满 3 oz（约 90 ml）苏打水或汤力水。",
         "用青柠或青柠皮装饰。"
       ],
-      tags: ["Spiced", "Citrusy", "Fizzy", "Easy to make"],
+      tags: ["Spiced", "Citrusy", "Fizzy", "Easy to make", "Mocktail"],
+      mocktail: "Leave out the vodka and the bitters (bitters contain alcohol), and top with {5 oz} club soda or tonic instead of {3 oz}.",
+      mocktailZh: "不放伏特加和苦精（苦精含酒精），苏打水或汤力水从 {3 oz} 加到 {5 oz}。",
       flavor: { sweet: 3, sour: 3, bitter: 1, strong: 3, refreshing: 4 }
     },
     {
@@ -598,7 +609,9 @@ window.BAR = {
         "倒入大杯，配吸管。",
         "用樱桃或菠萝角装饰。"
       ],
-      tags: ["Tropical", "Fruity", "Creamy"],
+      tags: ["Tropical", "Fruity", "Creamy", "Mocktail"],
+      mocktail: "Leave out the rum and blend with {30 ml} more pineapple juice.",
+      mocktailZh: "不放朗姆酒，多加 {30 ml} 菠萝汁一起打。",
       flavor: { sweet: 4, sour: 1, bitter: 0, strong: 2, refreshing: 4 }
     },
     {
@@ -668,7 +681,9 @@ window.BAR = {
           { name: "Passionfruit Mojito", zh: "百香果莫吉托", how: "Add {2-3 oz} passionfruit juice and/or substitute the simple syrup with an equal amount of passionfruit syrup", howZh: "加 {2-3 oz} 百香果汁，或把糖浆换成等量的百香果糖浆（也可以两样都做）", uses: ["passion_fruit_juice", "passion_fruit_syrup"] }
         ]
       },
-      tags: ["Herbal", "Citrusy", "Fizzy", "Muddled", "Highball", "Batchable"],
+      tags: ["Herbal", "Citrusy", "Fizzy", "Muddled", "Highball", "Batchable", "Mocktail"],
+      mocktail: "Leave out the rum and top with more soda water: a Virgin Mojito. The fruit variants work the same way.",
+      mocktailZh: "不放朗姆酒，多加些苏打水，就是无酒精莫吉托。几款水果变体也可以这样做。",
       flavor: { sweet: 3, sour: 3, bitter: 0, strong: 2, refreshing: 5 }
     },
     {
@@ -695,7 +710,9 @@ window.BAR = {
         "用力摇匀，连冰一起直接倒入古典杯，不过滤。",
         "用一枝薄荷和一片青柠装饰。"
       ],
-      tags: ["Tropical", "Herbal", "Citrusy", "Rocks"],
+      tags: ["Tropical", "Herbal", "Citrusy", "Rocks", "Mocktail"],
+      mocktail: "Leave out the Malibu (the coconut milk still tastes of coconut) and top with {2 oz} club soda.",
+      mocktailZh: "不放马利宝（椰奶本身就有椰子味），最后加 {2 oz} 苏打水。",
       flavor: { sweet: 3, sour: 2, bitter: 0, strong: 1, refreshing: 5 }
     },
     {
@@ -735,7 +752,9 @@ window.BAR = {
           { name: "Pineapple Mule", zh: "菠萝骡子", how: "Add {2 oz} pineapple juice", howZh: "加 {2 oz} 菠萝汁", uses: ["pineapple_juice"] }
         ]
       },
-      tags: ["Spiced", "Citrusy", "Fizzy", "Easy to make", "Batchable"],
+      tags: ["Spiced", "Citrusy", "Fizzy", "Easy to make", "Batchable", "Mocktail"],
+      mocktail: "Leave out the vodka: lime juice and ginger beer over ice, a Virgin Mule. The fruit variants work the same way.",
+      mocktailZh: "不放伏特加：青柠汁加姜汁啤酒，就是无酒精骡子。几款水果变体也可以这样做。",
       flavor: { sweet: 2, sour: 2, bitter: 1, strong: 2, refreshing: 5 }
     },
     {
@@ -884,7 +903,9 @@ window.BAR = {
         "滤入装满冰的高球杯，加满苏打水或汤力水。",
         "用一片柠檬或一颗马拉斯奇诺樱桃装饰。"
       ],
-      tags: ["Citrusy", "Fizzy", "Highball"],
+      tags: ["Citrusy", "Fizzy", "Highball", "Mocktail"],
+      mocktail: "Leave out the gin: shake the lemon juice and syrup, then top with {5 oz} soda water for a sparkling lemonade.",
+      mocktailZh: "不放金酒：柠檬汁和糖浆摇匀，加 {5 oz} 苏打水，就是气泡柠檬水。",
       flavor: { sweet: 3, sour: 3, bitter: 0, strong: 2, refreshing: 5 }
     },
     {
@@ -923,7 +944,9 @@ window.BAR = {
           { name: "Blue Margarita", zh: "蓝色玛格丽特", how: "Substitute the orange liqueur with blue curaçao", howZh: "把橙皮利口酒换成蓝橙力娇酒", uses: ["blue_curacao"] }
         ]
       },
-      tags: ["Citrusy", "Sour", "Straight Up"],
+      tags: ["Citrusy", "Sour", "Straight Up", "Mocktail"],
+      mocktail: "Leave out the tequila and orange liqueur: shake the lime juice and syrup with {1 oz} orange juice, strain, and top with {2 oz} club soda. The juice variants (pineapple, mango, cranberry, pomegranate) work the same way.",
+      mocktailZh: "不放龙舌兰和橙皮利口酒：青柠汁、糖浆加 {1 oz} 橙汁摇匀，滤入杯中，再加 {2 oz} 苏打水。几款果汁变体（菠萝、芒果、蔓越莓、石榴）也可以这样做。",
       flavor: { sweet: 3, sour: 4, bitter: 0, strong: 3, refreshing: 4 }
     },
     {
@@ -1231,7 +1254,9 @@ window.BAR = {
       ],
       tips: ["Other teas work too. For a classic hot toddy, use hot water instead of tea."],
       tipsZh: ["换成别的茶也可以；想喝经典的热托迪，就用热水代替茶。"],
-      tags: ["Hot", "Spiced", "Citrusy", "Easy to make"],
+      tags: ["Hot", "Spiced", "Citrusy", "Easy to make", "Mocktail"],
+      mocktail: "Leave out the whiskey: honey, lemon and hot ginger tea.",
+      mocktailZh: "不放威士忌：蜂蜜、柠檬加热姜茶。",
       flavor: { sweet: 3, sour: 2, bitter: 0, strong: 1, refreshing: 1 }
     },
     {
@@ -1325,7 +1350,9 @@ window.BAR = {
         "再加冰，倒入伏特加、红茶和糖浆，摇匀。",
         "连冰带柠檬全部倒入高球杯。"
       ],
-      tags: ["Citrusy", "Muddled", "Highball"],
+      tags: ["Citrusy", "Muddled", "Highball", "Mocktail"],
+      mocktail: "Leave out the vodka: the classic hand-smashed lemon tea.",
+      mocktailZh: "不放伏特加，就是原版的手打柠檬茶。",
       flavor: { sweet: 3.5, sour: 3, bitter: 1, strong: 2, refreshing: 5 }
     },
     {
@@ -1444,7 +1471,9 @@ window.BAR = {
         "把梅斯卡尔、阿佩罗、青柠汁、菠萝汁和姜糖浆加冰摇匀。",
         "滤入装满冰的古典杯。"
       ],
-      tags: ["Smoky", "Tropical", "Sour", "Rocks"],
+      tags: ["Smoky", "Tropical", "Sour", "Rocks", "Mocktail"],
+      mocktail: "Leave out the mezcal and Aperol: shake the lime juice, pineapple juice and ginger syrup, strain over ice, and top with {2 oz} club soda. (It loses the smoke.)",
+      mocktailZh: "不放梅斯卡尔和阿佩罗：青柠汁、菠萝汁和姜糖浆摇匀，滤入加冰的杯子，再加 {2 oz} 苏打水。（没有烟熏味了。）",
       flavor: { sweet: 3, sour: 3, bitter: 1, strong: 3, refreshing: 3 }
     },
     {
@@ -1495,7 +1524,9 @@ window.BAR = {
         "滤入装满冰的飓风杯。",
         "用橙片和樱桃装饰。"
       ],
-      tags: ["Tropical", "Fruity", "Rocks"],
+      tags: ["Tropical", "Fruity", "Rocks", "Mocktail"],
+      mocktail: "Leave out both rums: shake the juices, syrup and grenadine, strain over ice, and top with {2 oz} club soda.",
+      mocktailZh: "两种朗姆酒都不放：果汁、糖浆和红石榴糖浆摇匀，滤入加冰的杯子，再加 {2 oz} 苏打水。",
       flavor: { sweet: 4, sour: 2, bitter: 0, strong: 4, refreshing: 3 }
     }
   ]

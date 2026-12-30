@@ -79,7 +79,9 @@
     const grouped = new Set(Object.keys(TAG_ZH));
     return TAG_GROUPS.map((g, i) => ({
       label: g.label, folded: !!g.folded,
-      tags: Object.keys(n).filter(t => t in g.tags || (i === 0 && !grouped.has(t))).sort((a, b) => n[b] - n[a] || a.localeCompare(b))
+      // a group's `first` tags ("Mocktail") lead the row, whatever their count
+      tags: Object.keys(n).filter(t => t in g.tags || (i === 0 && !grouped.has(t)))
+        .sort((a, b) => ((g.first || []).includes(b) - (g.first || []).includes(a)) || n[b] - n[a] || a.localeCompare(b))
     })).filter(row => row.tags.length);
   })();
 
@@ -89,7 +91,8 @@
     if (state.q) {
       const hay = [r.name, r.zh, ...r.tags, ...r.tags.map(t => TAG_ZH[t] || ""), r.method, r.glass,
         ...r.ingredients.flatMap(l => opts(l).flatMap(id => [ING[id].en, ING[id].zh])),
-        ...(r.variants?.list || []).flatMap(v => [v.name, v.zh])].join(" ").toLowerCase();
+        ...(r.variants?.list || []).flatMap(v => [v.name, v.zh]),
+        r.mocktail ? "virgin non-alcoholic alcohol-free zero-proof 无酒精 不含酒精" : ""].join(" ").toLowerCase(); // other words for "Mocktail"
       if (!state.q.toLowerCase().split(/\s+/).every(w => hay.includes(w))) return false;
     }
     if (state.base && !families(r).includes(state.base)) return false;
@@ -619,7 +622,7 @@
   // the five scores), each shared style tag pulling a drink a little closer. With today's menu on, only drinks
   // that can be made today.
   function similar(r, n = 3) {
-    const tags = new Set(r.tags.filter(t => CARD_TAGS.has(t)));
+    const tags = new Set(r.tags.filter(t => CARD_TAGS.has(t) && t !== "Mocktail")); // "Mocktail" says nothing about the taste
     const dist = o => Math.hypot(...FLAVORS.map(([k]) => (r.flavor[k] || 0) - (o.flavor[k] || 0))) - 0.6 * o.tags.filter(t => tags.has(t)).length;
     return recipes.filter(o => o !== r && (!state.today || todayOf(o).lv > 0))
       .map(o => [dist(o), o]).sort((a, b) => a[0] - b[0] || ORDER[a[1].id] - ORDER[b[1].id]).slice(0, n).map(x => x[1]);
@@ -736,6 +739,7 @@
         ${r.filled ? `<p class="filled">${esc(r.filled)}</p>` : ""}
         ${r.tips ? r.tips.map((t, i) => `<p class="tip"><b>${zh ? "提示" : "Tip"}</b> ${note(t, r.tipsZh?.[i])}</p>`).join("") : ""}
         ${r.batch ? `<p class="tip"><b>${zh ? "批量" : "Batch"}</b> ${note(r.batch, r.batchZh)}</p>` : ""}
+        ${r.mocktail ? `<p class="tip"><b>${zh ? "无酒精版" : "Mocktail"}</b> ${amtTokens(note(r.mocktail, r.mocktailZh))}</p>` : ""}
       </section>
 
       ${vr ? `<section class="d-variants">
