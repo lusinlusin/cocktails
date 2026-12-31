@@ -253,7 +253,9 @@ window.BAR = {
       tips: ["For a thicker foam, dry-shake everything without ice first, then shake again with ice."],
       stepsZh: ["加冰摇匀，滤入杯中。"],
       tipsZh: ["想要更厚的泡沫：先不加冰把所有材料干摇一遍，再加冰摇一次。"],
-      tags: ["Sour", "Spiced", "Egg white"],
+      tags: ["Sour", "Spiced", "Egg white", "Mocktail"],
+      mocktail: "Leave out the Fireball: shake the lime juice, maple syrup and egg white with a pinch of ground cinnamon, strain, and top with {2 oz} club soda. Serve with a cinnamon stick. (The cinnamon is milder.)",
+      mocktailZh: "不放火球肉桂威士忌：青柠汁、枫糖浆和蛋白加一小撮肉桂粉摇匀，滤入杯中，再加 {2 oz} 苏打水，放一根肉桂棒。（肉桂味会淡一些。）",
       flavor: { sweet: 4, sour: 3, bitter: 0, strong: 3, refreshing: 1 }
     },
     {
@@ -316,7 +318,9 @@ window.BAR = {
         "滤入碟形杯，或滤入加了冰的古典杯。",
         "加满汤力水。"
       ],
-      tags: ["Herbal", "Floral", "Straight Up", "Rocks", "Fizzy"],
+      tags: ["Herbal", "Floral", "Straight Up", "Rocks", "Fizzy", "Mocktail"],
+      mocktail: "Leave out the gin and St-Germain: shake the lemongrass syrup and lime juice with ice, strain, and top with {4 oz} tonic. (It loses the elderflower.)",
+      mocktailZh: "不放金酒和圣哲曼：香茅糖浆和青柠汁加冰摇匀，滤入杯中，加 {4 oz} 汤力水。（没有接骨木花味了。）",
       flavor: { sweet: 3, sour: 2, bitter: 1, strong: 2, refreshing: 5 }
     },
     {
@@ -528,7 +532,9 @@ window.BAR = {
       ],
       tips: ["The IBA version skips the shaker: pour everything over ice, stir, top with cola."],
       tipsZh: ["IBA 标准做法不用摇：所有材料直接倒在冰上搅拌，再加满可乐。"],
-      tags: ["Citrusy", "Fizzy", "Highball"],
+      tags: ["Citrusy", "Fizzy", "Highball", "Mocktail"],
+      mocktail: "Leave out all five spirits and use {75 ml} strong black tea, cooled, instead: shake it with the lemon juice and syrup, strain over ice, and top with cola. Real iced tea, for once.",
+      mocktailZh: "五种酒都不放，换成 {75 ml} 放凉的浓红茶：和柠檬汁、糖浆摇匀，滤入加冰的杯子，加满可乐。这回是真的冰茶。",
       flavor: { sweet: 3, sour: 2, bitter: 1, strong: 5, refreshing: 4 }
     },
     {
@@ -585,7 +591,9 @@ window.BAR = {
         "把果汁、红石榴糖浆、龙舌兰、伏特加、白朗姆酒、金酒、威士忌和蓝橙力娇酒加冰摇匀。",
         "滤入装满冰的高球杯，加满雪碧或七喜。"
       ],
-      tags: ["Fruity", "Fizzy", "Highball"],
+      tags: ["Fruity", "Fizzy", "Highball", "Mocktail"],
+      mocktail: "Leave out the five spirits and the blue curaçao: shake {100 ml} juice with the grenadine, strain over ice, and top with Sprite or 7UP. (It loses the blue layer.)",
+      mocktailZh: "五种酒和蓝橙力娇酒都不放：{100 ml} 果汁加红石榴糖浆摇匀，滤入加冰的杯子，加满雪碧或七喜。（没有蓝色那一层了。）",
       flavor: { sweet: 4, sour: 1, bitter: 0, strong: 4, refreshing: 4 }
     },
     {
@@ -849,7 +857,9 @@ window.BAR = {
         "最后倒入黑朗姆酒，让它浮在上面。",
         "配薄荷或青柠角上桌。"
       ],
-      tags: ["Tropical", "Citrusy", "Rocks"],
+      tags: ["Tropical", "Citrusy", "Rocks", "Mocktail"],
+      mocktail: "Leave out the rums and orange liqueur: shake the orgeat and lime juice with {2 oz} orange or pineapple juice, strain over ice, and top with {2 oz} club soda.",
+      mocktailZh: "不放朗姆酒和橙皮利口酒：杏仁糖浆、青柠汁加 {2 oz} 橙汁或菠萝汁摇匀，滤入加冰的杯子，再加 {2 oz} 苏打水。",
       flavor: { sweet: 3, sour: 3, bitter: 0, strong: 4, refreshing: 3 }
     },
     {
@@ -960,7 +970,9 @@ window.BAR = {
       ],
       steps: ["Pour the orange juice into a flute.", "Top with sparkling wine.", "Garnish with an orange wheel."],
       stepsZh: ["把橙汁倒入香槟杯。", "加满起泡酒。", "用一片橙子装饰。"],
-      tags: ["Fruity", "Citrusy", "Spritz", "Easy to make"],
+      tags: ["Fruity", "Citrusy", "Spritz", "Easy to make", "Mocktail"],
+      mocktail: "Use ginger ale or Sprite instead of the sparkling wine: a sparkling orange juice.",
+      mocktailZh: "把起泡酒换成干姜水或雪碧，就是气泡橙汁。",
       flavor: { sweet: 3, sour: 2, bitter: 0, strong: 1, refreshing: 5 }
     },
     {
@@ -1205,7 +1217,9 @@ window.BAR = {
         "滤入装满冰的古典杯。",
         "用 3–4 滴苦精、一片橙皮或一颗樱桃装饰。"
       ],
-      tags: ["Sour", "Citrusy", "Egg white", "Rocks"],
+      tags: ["Sour", "Citrusy", "Egg white", "Rocks", "Mocktail"],
+      mocktail: "Use {2 oz} strong black tea, cooled, instead of the whisky, and skip the bitters: a tea sour.",
+      mocktailZh: "用 {2 oz} 放凉的浓红茶代替威士忌，不滴苦精，就是一杯「茶酸」。",
       flavor: { sweet: 3, sour: 3, bitter: 1, strong: 3, refreshing: 2 }
     },
     {
